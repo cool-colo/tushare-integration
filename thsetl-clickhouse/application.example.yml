@@ -1,0 +1,24 @@
+server:
+  address: 127.0.0.1
+  port: 9889
+database:
+  enabled: true
+  default:
+    driver: CLICKHOUSE
+    url: jdbc:clickhouse://cc-2zetn7md9nu9t73q7-clickhouse.clickhouseserver.rds.aliyuncs.com:8123/hf_market_data
+    username: quant_admin
+    password: REPLACE_WITH_CLICKHOUSE_PASSWORD
+    encrypt: false
+ifind:
+  autoCreateTable: true
+  service:
+    address: https://dbpg.51ifind.com:443
+  login:
+    userId: REPLACE_WITH_USER_ID
+    userCode: REPLACE_WITH_CRM_CODE
+    password: REPLACE_WITH_IFIND_PASSWORD
+    encrypt: false
+proxy:
+  enabled: false
+standby:
+  enabled: false
