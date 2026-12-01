@@ -43,34 +43,39 @@ def test_failed_or_quota_paused_download_never_starts_dwd(tmp_path):
     assert not trace.exists()
 
 
-def test_incremental_rollout_is_opt_in_and_keeps_old_dataset_arguments(tmp_path):
+def test_incremental_includes_matrix_and_original_dataset_arguments(tmp_path):
     trace = tmp_path / "trace"
     root = tmp_path / "project"
     scripts = root / "scripts"
     scripts.mkdir(parents=True)
     executable(scripts / "run_ricequant_jobs.sh", 'printf "%s\\n" "$@" >> "$MATRIX_TEST_TRACE"\n')
     dwd = executable(tmp_path / "dwd", "exit 0\n")
-    env = dict(os.environ, PROJECT_DIR=str(root), RICEQUANT_DWD_RUNNER=str(dwd), MATRIX_TEST_TRACE=str(trace), RICEQUANT_INCLUDE_TICK="0", RICEQUANT_INCLUDE_MATRIX="0")
+    env = dict(
+        os.environ, PROJECT_DIR=str(root), RICEQUANT_DWD_RUNNER=str(dwd),
+        MATRIX_TEST_TRACE=str(trace), RICEQUANT_INCLUDE_TICK="0",
+    )
     script = ROOT / "scripts/run_ricequant_incremental.sh"
     assert subprocess.run([str(script)], env=env).returncode == 0
     args = trace.read_text().splitlines()
     assert "stock_daily" in args and "fund_holdings" in args
-    assert not set(MATRIX_SOURCES).intersection(args)
-    trace.unlink()
-    env["RICEQUANT_INCLUDE_MATRIX"] = "1"
-    assert subprocess.run([str(script)], env=env).returncode == 0
-    assert set(MATRIX_SOURCES).issubset(trace.read_text().splitlines())
+    assert "tick" not in args
+    assert all(args.count(dataset) == 1 for dataset in MATRIX_SOURCES)
 
 
-def test_dwd_rollout_defaults_to_original_three_and_allows_explicit_new_table(tmp_path):
+def test_dwd_defaults_to_all_daily_tables_and_allows_an_explicit_table(tmp_path):
     trace = tmp_path / "trace"
     docker = executable(tmp_path / "docker", 'printf "%s\\n" "$@" >> "$MATRIX_TEST_TRACE"\n')
     config = tmp_path / "config.yaml"
     config.write_text("{}\n")
-    env = dict(os.environ, DOCKER_BIN=str(docker), USE_SUDO="0", TUSHARE_CONFIG_FILE=str(config), RICEQUANT_DWD_LOCK_FILE=str(tmp_path / "lock"), MATRIX_TEST_TRACE=str(trace), RICEQUANT_INCLUDE_MATRIX="0")
+    env = dict(
+        os.environ, DOCKER_BIN=str(docker), USE_SUDO="0", TUSHARE_CONFIG_FILE=str(config),
+        RICEQUANT_DWD_LOCK_FILE=str(tmp_path / "lock"), MATRIX_TEST_TRACE=str(trace),
+    )
     script = ROOT / "scripts/run_ricequant_dwd.sh"
     assert subprocess.run([str(script)], env=env, capture_output=True).returncode == 0
-    assert not any("dwd_" + cfg.table in trace.read_text().splitlines() for cfg in MATRIX_SOURCES.values())
+    args = trace.read_text().splitlines()
+    assert all(args.count("dwd_" + cfg.table) == 1 for cfg in MATRIX_SOURCES.values())
+    assert "dwd_ricequant_fund_holding" in args
     trace.unlink()
     assert subprocess.run([str(script), "--table", "dwd_ricequant_stock_shares"], env=env, capture_output=True).returncode == 0
     args = trace.read_text().splitlines()

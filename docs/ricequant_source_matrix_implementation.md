@@ -127,14 +127,11 @@ RICEQUANT_IMAGE=tushare-integration:ricequant-matrix \
   scripts/run_ricequant_dwd.sh --table dwd_ricequant_stock_holder_number
 ```
 
-完成历史回补后，启用新日常任务：
+日常增量固定采集这 10 个数据集，采集成功后同步对应 DWD。完成历史回补后，使用包含这些数据集和 DWD 表定义的镜像运行日常任务。
 
 ```bash
-RICEQUANT_IMAGE=tushare-integration:ricequant-matrix RICEQUANT_INCLUDE_MATRIX=1 \
+RICEQUANT_IMAGE=tushare-integration:ricequant-matrix \
   scripts/run_ricequant_incremental.sh
 ```
 
-crontab 同样显式设置这两个变量；如使用单独DWD镜像也须更新。
-`RICEQUANT_INCLUDE_MATRIX` 默认0，原日常数据集和原三张 DWD 继续照常运行，
-宿主机脚本升级不会要求旧生产镜像识别新接口。开关设1后才加入10个新数据集和对应DWD。
-不覆盖运行中的容器，不修改 Tushare 调度，也未启动生产全量回补。
+crontab 设置对应的 `RICEQUANT_IMAGE`。如使用独立的 `RICEQUANT_DWD_IMAGE`，也须包含这些表的定义。

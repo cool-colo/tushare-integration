@@ -296,8 +296,8 @@ scripts/run_ricequant_incremental.sh
 ```
 
 `run_ricequant_incremental.sh` 显式调度当前已经实现的全部增量数据集，包括股票日线、分钟线、复权/拆股、
-北向席位持股、基金持仓、分红、指数、期权合约/动态属性/日线、概念、行业、板块、四类财务数据和 Tick；交易日历及证券列表由依赖解析自动加入。ODS 成功后脚本独立执行
-`run_ricequant_dwd.sh`，构建 RiceQuant 两张持仓 DWD 和分红 DWD，不进入 Tushare 的 DWD 调度链。Tick 默认开启且可能消耗较多
+北向席位持股、基金持仓、分红、指数、期权合约/动态属性/日线、概念、行业、板块、四类财务数据、[10 项 Matrix 数据](ricequant_source_matrix_implementation.md)和 Tick。交易日历及证券列表由依赖解析自动加入。ODS 成功后脚本独立执行
+`run_ricequant_dwd.sh`，构建两张持仓、分红和 10 张 Matrix DWD。Tick 默认开启且可能消耗较多
 额度；若不需要每日 Tick，可在 crontab 命令前设置 `RICEQUANT_INCLUDE_TICK=0`，其余数据集不受影响。
 wrapper 的标准输出、错误堆栈和最终退出码写入
 `logs/ricequant-incremental-cron-YYYYMMDD.log`；底层任务仍保留自己的
