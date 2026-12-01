@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from datetime import date, datetime
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
@@ -9,9 +10,12 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from ricequant_integration.matrix_sources import MATRIX_SOURCES
+
 
 METADATA = ("_source", "_api_name", "_batch_id", "_ingest_time", "_record_hash")
 SHANGHAI_TZ = ZoneInfo("Asia/Shanghai")
+LOGGER = logging.getLogger(__name__)
 
 
 def _normalise_index(frame: pd.DataFrame) -> pd.DataFrame:
@@ -153,6 +157,83 @@ def dividend_frame(raw: pd.DataFrame, batch_id: str) -> pd.DataFrame:
             raise ValueError("conflicting get_dividend_info rows share one business key")
         result = result.drop_duplicates(keys)
     return result.reset_index(drop=True)[DIVIDEND_COLUMNS]
+
+
+def matrix_source_frame(dataset: str, raw: pd.DataFrame, batch_id: str) -> pd.DataFrame:
+    """Normalize shapes only; retain native fields, units, and missing values."""
+    contract = MATRIX_SOURCES[dataset]
+    columns = [column.name for column in contract.columns]
+    if raw.empty:
+        return conform(add_metadata(pd.DataFrame(), contract.api_name, batch_id), columns + list(METADATA))
+    result = _normalise_index(raw)
+    if contract.date_column == "trading_date":
+        date_name = _find_column(result, ("trading_date", "date", "tradedate"))
+        if date_name is None:
+            raise ValueError(f"{dataset} lacks a source trading date")
+        result = result.rename(columns={date_name: "trading_date"})
+    unknown = set(result) - set(columns)
+    if unknown or result.columns.duplicated().any():
+        raise ValueError(f"{dataset} has unmapped or repeated source fields: {sorted(unknown)}")
+    required = {column.name for column in contract.columns if not column.sql_type.startswith("Nullable")}
+    required.discard("event_key")  # generated solely from the declared source identity
+    if not required.issubset(result):
+        raise ValueError(f"{dataset} lacks source identity fields: {sorted(required - set(result))}")
+    result = conform(result, [column for column in columns if column != "event_key"])
+    infinite_counts = {}
+    for column in contract.columns:
+        name, sql_type = column.name, column.sql_type
+        if name == "event_key":
+            continue
+        if "DateTime" in sql_type:
+            parsed = pd.to_datetime(result[name], format="ISO8601", errors="raise")
+            result[name] = _shanghai_datetime(parsed)
+        elif "Date32" in sql_type:
+            result[name] = pd.to_datetime(result[name], format="ISO8601", errors="raise").dt.date
+        elif "Float64" in sql_type:
+            result[name] = pd.to_numeric(result[name], errors="raise").astype("float64")
+            if np.isinf(result[name]).any():
+                if name not in contract.allow_infinite_fields:
+                    raise ValueError(f"{dataset} contains non-finite {name}")
+                infinite_counts[name] = {
+                    "positive": int(np.isposinf(result[name]).sum()),
+                    "negative": int(np.isneginf(result[name]).sum()),
+                }
+        elif sql_type == "Int64":
+            values_ = pd.to_numeric(result[name], errors="raise")
+            if (values_.isna().any() or not np.isfinite(values_).all() or (values_ % 1 != 0).any()
+                    or (values_ < np.iinfo(np.int64).min).any() or (values_ > np.iinfo(np.int64).max).any()):
+                raise ValueError(f"{dataset} contains an invalid integer identity {name}")
+            result[name] = values_.astype("int64")
+        elif "String" in sql_type:
+            result[name] = result[name].map(lambda value: None if pd.isna(value) else str(value))
+    if result[list(required)].isna().any().any():
+        raise ValueError(f"{dataset} contains a missing source identity")
+    for column in contract.columns:
+        if column.sql_type == "String" and result[column.name].str.strip().eq("").any():
+            raise ValueError(f"{dataset} contains an empty source identity {column.name}")
+    if contract.identity_fields:
+        result["event_key"] = [
+            _record_hash({field: record[field] for field in contract.identity_fields})
+            for record in result.to_dict("records")
+        ]
+    result = add_metadata(result[columns], contract.api_name, batch_id)
+    duplicates = result.duplicated(list(contract.keys), keep=False)
+    if duplicates.any():
+        conflicts = result.loc[duplicates].groupby(list(contract.keys))["_record_hash"].nunique()
+        if (conflicts > 1).any():
+            raise ValueError(f"conflicting {dataset} rows share one business key")
+        result = result.drop_duplicates(list(contract.keys))
+    if infinite_counts:
+        infinite_rows = np.isinf(result[list(infinite_counts)].to_numpy()).any(axis=1)
+        samples = result.loc[
+            infinite_rows, ["order_book_id", contract.date_column, *infinite_counts]
+        ].head(3).to_dict("records")
+        LOGGER.warning(
+            "source_infinity_preserved dataset=%s api=%s batch_id=%s fields=%s rows=%d samples=%s",
+            dataset, contract.api_name, batch_id, infinite_counts,
+            int(infinite_rows.sum()), samples,
+        )
+    return result.reset_index(drop=True)
 
 
 STOCK_CONNECT_HOLDING_COLUMNS = [

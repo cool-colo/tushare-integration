@@ -25,6 +25,9 @@ fund_holding_start_date: "2015-01-01"
 # cycle rechecks all history from this independent start (including delisted A shares).
 stock_dividend_start_date: "2015-01-01"
 stock_dividend_batch_size: 100
+# The seven source_matrix download gaps (10 independent ODS/DWD tables).
+matrix_start_date: "2015-01-01"
+matrix_batch_size: 200
 stock_daily_batch_size: 1000
 stock_minute_batch_size: 200
 option_batch_size: 500

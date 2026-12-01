@@ -1,0 +1,380 @@
+{
+  "checked_on": "2026-11-30",
+  "source_endpoint": "https://api.tushare.pro",
+  "stock": "001331.SZ",
+  "ricequant_code": "001331.XSHE",
+  "comparison": [
+    {
+      "trade_date": "2026-06-25",
+      "local_raw_factor": 2.4011,
+      "local_latest_factor": 2.4011,
+      "local_dwd_factor": 2.4011,
+      "local_wide_factor": null,
+      "current_tushare_factor": 2.4007,
+      "ricequant_factor": 2.39979,
+      "ricequant_event_date": "2025-06-05",
+      "local_batch_id": "308f6212708b11f18ef300163e32d8e8",
+      "local_ingest_time": "2026-06-25 11:44:30.795"
+    },
+    {
+      "trade_date": "2026-06-26",
+      "local_raw_factor": 2.4011,
+      "local_latest_factor": 2.4011,
+      "local_dwd_factor": 2.4011,
+      "local_wide_factor": null,
+      "current_tushare_factor": 3.4842,
+      "ricequant_factor": 3.48268,
+      "ricequant_event_date": "2026-06-26",
+      "local_batch_id": "b52f9798716811f1850600163e32d8e8",
+      "local_ingest_time": "2026-06-26 14:10:24.146"
+    },
+    {
+      "trade_date": "2026-06-29",
+      "local_raw_factor": 2.4011,
+      "local_latest_factor": 2.4011,
+      "local_dwd_factor": 2.4011,
+      "local_wide_factor": 2.4011,
+      "current_tushare_factor": 3.4842,
+      "ricequant_factor": 3.48268,
+      "ricequant_event_date": "2026-06-26",
+      "local_batch_id": "efbafeae73c311f1a5af00163e32d8e8",
+      "local_ingest_time": "2026-06-29 14:08:15.947"
+    },
+    {
+      "trade_date": "2026-06-30",
+      "local_raw_factor": 3.4848,
+      "local_latest_factor": 3.4848,
+      "local_dwd_factor": 3.4848,
+      "local_wide_factor": 3.4848,
+      "current_tushare_factor": 3.4842,
+      "ricequant_factor": 3.48268,
+      "ricequant_event_date": "2026-06-26",
+      "local_batch_id": "1f4c12e2748d11f1a3c100163e32d8e8",
+      "local_ingest_time": "2026-06-30 14:08:25.809"
+    },
+    {
+      "trade_date": "2026-07-01",
+      "local_raw_factor": 3.4848,
+      "local_latest_factor": 3.4848,
+      "local_dwd_factor": 3.4848,
+      "local_wide_factor": 3.4848,
+      "current_tushare_factor": 3.4842,
+      "ricequant_factor": 3.48268,
+      "ricequant_event_date": "2026-06-26",
+      "local_batch_id": "445e3ac8755611f1b52e00163e32d8e8",
+      "local_ingest_time": "2026-07-01 14:08:18.183"
+    }
+  ],
+  "arithmetic": {
+    "dividend_reference_unrounded": 48.08275862068965,
+    "dividend_reference_rounded": 48.08,
+    "ratios": {
+      "price_rounded": 1.4513311148086523,
+      "theoretical_unrounded": 1.4512478485370053,
+      "local_shifted": 1.4513348048810961,
+      "current_tushare": 1.4513266963802225,
+      "ricequant": 1.4512436504860844
+    },
+    "source_rq_after_difference": 0.0004364454959973063,
+    "source_old_after_difference": 0.00017220595832623253,
+    "returns": {
+      "local_original_jun29": -0.26554886787044996,
+      "local_original_jun30": 0.5966098790087064,
+      "local_shifted_jun29": 0.06593449054394074,
+      "local_shifted_jun30": 0.10009756097560985,
+      "source_adjusted_jun29": 0.06592853524629394,
+      "ricequant_adjusted_jun29": 0.06586754209532564,
+      "market_jun29": 0.06593178036605662
+    }
+  },
+  "market": [
+    {
+      "trade_date": "2026-06-25",
+      "local_stocks": 5531,
+      "source_stocks": 5529,
+      "exact_equal": 801,
+      "differences_lt_1pct": 4504,
+      "sh_sz_differences_ge_1pct": 17,
+      "bj_differences_ge_1pct": 207,
+      "source_absent_stocks": [
+        "000638.SZ",
+        "688287.SH"
+      ]
+    },
+    {
+      "trade_date": "2026-06-26",
+      "local_stocks": 5532,
+      "source_stocks": 5528,
+      "exact_equal": 798,
+      "differences_lt_1pct": 4505,
+      "sh_sz_differences_ge_1pct": 18,
+      "bj_differences_ge_1pct": 207,
+      "source_absent_stocks": [
+        "000638.SZ",
+        "600421.SH",
+        "600599.SH",
+        "688287.SH"
+      ]
+    },
+    {
+      "trade_date": "2026-06-29",
+      "local_stocks": 5533,
+      "source_stocks": 5527,
+      "exact_equal": 799,
+      "differences_lt_1pct": 4503,
+      "sh_sz_differences_ge_1pct": 18,
+      "bj_differences_ge_1pct": 207,
+      "source_absent_stocks": [
+        "000638.SZ",
+        "600421.SH",
+        "600599.SH",
+        "600636.SH",
+        "600696.SH",
+        "688287.SH"
+      ]
+    },
+    {
+      "trade_date": "2026-06-30",
+      "local_stocks": 5534,
+      "source_stocks": 5528,
+      "exact_equal": 800,
+      "differences_lt_1pct": 4504,
+      "sh_sz_differences_ge_1pct": 17,
+      "bj_differences_ge_1pct": 207,
+      "source_absent_stocks": [
+        "000638.SZ",
+        "600421.SH",
+        "600599.SH",
+        "600636.SH",
+        "600696.SH",
+        "688287.SH"
+      ]
+    },
+    {
+      "trade_date": "2026-07-01",
+      "local_stocks": 5534,
+      "source_stocks": 5528,
+      "exact_equal": 799,
+      "differences_lt_1pct": 4505,
+      "sh_sz_differences_ge_1pct": 17,
+      "bj_differences_ge_1pct": 207,
+      "source_absent_stocks": [
+        "000638.SZ",
+        "600421.SH",
+        "600599.SH",
+        "600636.SH",
+        "600696.SH",
+        "688287.SH"
+      ]
+    }
+  ],
+  "current_source_changes": [
+    {
+      "previous_trade_date": "2026-06-25",
+      "trade_date": "2026-06-26",
+      "comparable_stocks": 5527,
+      "source_changes_ge_1pct": 64,
+      "codes": [
+        "000030.SZ",
+        "000061.SZ",
+        "000089.SZ",
+        "000400.SZ",
+        "000507.SZ",
+        "000529.SZ",
+        "000537.SZ",
+        "000728.SZ",
+        "000830.SZ",
+        "000932.SZ",
+        "000951.SZ",
+        "001286.SZ",
+        "001312.SZ",
+        "001331.SZ",
+        "002228.SZ",
+        "002478.SZ",
+        "002500.SZ",
+        "002809.SZ",
+        "002847.SZ",
+        "002976.SZ",
+        "003017.SZ",
+        "300003.SZ",
+        "300043.SZ",
+        "300564.SZ",
+        "300973.SZ",
+        "301551.SZ",
+        "600007.SH",
+        "600021.SH",
+        "600027.SH",
+        "600035.SH",
+        "600050.SH",
+        "600098.SH",
+        "600128.SH",
+        "600356.SH",
+        "600380.SH",
+        "600519.SH",
+        "600559.SH",
+        "600573.SH",
+        "600850.SH",
+        "600894.SH",
+        "601019.SH",
+        "601187.SH",
+        "601211.SH",
+        "601225.SH",
+        "601333.SH",
+        "601857.SH",
+        "601899.SH",
+        "601916.SH",
+        "601919.SH",
+        "603082.SH",
+        "603231.SH",
+        "603233.SH",
+        "603284.SH",
+        "603328.SH",
+        "603338.SH",
+        "603515.SH",
+        "603811.SH",
+        "603871.SH",
+        "688013.SH",
+        "688161.SH",
+        "688355.SH",
+        "688370.SH",
+        "920701.BJ",
+        "920786.BJ"
+      ],
+      "001331_source_change": 0.4513266963802225
+    },
+    {
+      "previous_trade_date": "2026-06-26",
+      "trade_date": "2026-06-29",
+      "comparable_stocks": 5526,
+      "source_changes_ge_1pct": 22,
+      "codes": [
+        "000333.SZ",
+        "001339.SZ",
+        "600025.SH",
+        "600137.SH",
+        "600143.SH",
+        "600361.SH",
+        "600517.SH",
+        "600551.SH",
+        "601598.SH",
+        "601825.SH",
+        "601952.SH",
+        "603018.SH",
+        "603060.SH",
+        "603676.SH",
+        "603699.SH",
+        "688188.SH",
+        "688329.SH",
+        "920132.BJ",
+        "920374.BJ",
+        "920566.BJ",
+        "920718.BJ",
+        "920832.BJ"
+      ],
+      "001331_source_change": 0.0
+    },
+    {
+      "previous_trade_date": "2026-06-29",
+      "trade_date": "2026-06-30",
+      "comparable_stocks": 5527,
+      "source_changes_ge_1pct": 24,
+      "codes": [
+        "002010.SZ",
+        "002304.SZ",
+        "003003.SZ",
+        "300041.SZ",
+        "300230.SZ",
+        "300619.SZ",
+        "300743.SZ",
+        "600268.SH",
+        "600305.SH",
+        "600368.SH",
+        "600406.SH",
+        "600479.SH",
+        "600566.SH",
+        "600713.SH",
+        "601699.SH",
+        "601956.SH",
+        "603269.SH",
+        "603280.SH",
+        "605089.SH",
+        "920039.BJ",
+        "920098.BJ",
+        "920729.BJ",
+        "920833.BJ",
+        "920866.BJ"
+      ],
+      "001331_source_change": 0.0
+    },
+    {
+      "previous_trade_date": "2026-06-30",
+      "trade_date": "2026-07-01",
+      "comparable_stocks": 5528,
+      "source_changes_ge_1pct": 17,
+      "codes": [
+        "000719.SZ",
+        "000915.SZ",
+        "000987.SZ",
+        "002088.SZ",
+        "003011.SZ",
+        "300873.SZ",
+        "600009.SH",
+        "600061.SH",
+        "600085.SH",
+        "600170.SH",
+        "603201.SH",
+        "603217.SH",
+        "603235.SH",
+        "605058.SH",
+        "688608.SH",
+        "688623.SH",
+        "920806.BJ"
+      ],
+      "001331_source_change": 0.0
+    }
+  ],
+  "large_changes_without_rq_event": [
+    {
+      "ts_code": "001331.SZ",
+      "trade_date": "2026-06-30",
+      "adj_factor": 3.4848,
+      "prev_date": "2026-06-29",
+      "prev_factor": 2.4011,
+      "relative_change": 0.4513348048810961,
+      "_batch_id": "1f4c12e2748d11f1a3c100163e32d8e8"
+    }
+  ],
+  "raw_rows_checked": 29,
+  "raw_payload_hash_errors": [],
+  "market_input_fingerprints": [
+    {
+      "trade_date": "2026-06-25",
+      "sha256": "ea1affe318ce168419b4d01d31031e001432c9aebd99e407b5fe20a953bf2556",
+      "unchanged": true
+    },
+    {
+      "trade_date": "2026-06-26",
+      "sha256": "e859826a2a6d9a88f429c1d6c860d0bbfe7015683e0544dbeb2c0b00a191a7e9",
+      "unchanged": true
+    },
+    {
+      "trade_date": "2026-06-29",
+      "sha256": "f0b8fd384964605f23fc8fa5b5705ba6f53ceeedba522a9f5b0be7385add81ba",
+      "unchanged": true
+    },
+    {
+      "trade_date": "2026-06-30",
+      "sha256": "c60e5a8860db32220c85bc2cfeecd9d72bb26cca8930a34b3a897bdfc77356df",
+      "unchanged": true
+    },
+    {
+      "trade_date": "2026-07-01",
+      "sha256": "a4c5dcc94b8b0d2f524c696a13b9075844f2791474e19eecca458a4994309b38",
+      "unchanged": true
+    }
+  ],
+  "database_writes": false,
+  "dwd_rebuilt": false,
+  "snapshot_changed": false,
+  "evidence_root": "/home/fanglicheng/.local/state/tushare-integration/audits/001331-ex-date-20261130"
+}

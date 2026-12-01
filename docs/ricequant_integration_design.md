@@ -308,6 +308,10 @@ wrapper 的标准输出、错误堆栈和最终退出码写入
 
 ## 6. 新增数据集流程
 
+`source_matrix.csv` 的7项待下载数据已拆分接入10个独立 ODS/DWD。
+接口契约、2015年历史边界、按月/按股票续传、源单位和安全启用开关见
+[source_matrix 接入说明](ricequant_source_matrix_implementation.md)。已有表待适配与 DWS/v3 换源不在此次范围。
+
 1. 先确认官方 API 的返回形态、配额量级、修订行为、字段单位和 PIT 含义；不得假定同名字段与 Tushare
    可互换。
 2. 在 `specs.py` 声明时间语义、业务键、分区、频率、可变窗口和依赖。

@@ -1,0 +1,63 @@
+id: 3107
+api_name: "get_abnormal_stocks"
+name: ricequant_stock_abnormal
+comment: 米筐独立源层；source_current_daily；不与Tushare补值
+dependencies: []
+primary_key:
+  - order_book_id
+  - trading_date
+  - event_key
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: event_key
+    data_type: str
+    length: 255
+    comment: "由异动类型、窗口和原因形成的源事件身份键"
+  - name: type
+    data_type: str
+    length: 255
+    comment: "源异动类型代码"
+  - name: abnormal_s_date
+    data_type: date
+    nullable: true
+    comment: "源异动窗口开始日"
+  - name: abnormal_e_date
+    data_type: date
+    nullable: true
+    comment: "SDK返回的窗口截止日；3.8.1将其设为上榜日期"
+  - name: reason
+    data_type: str
+    nullable: true
+    length: 255
+    comment: "源上榜原因"
+  - name: volume
+    data_type: float
+    nullable: true
+    comment: "异动窗口成交量，股"
+  - name: total_turnover
+    data_type: float
+    nullable: true
+    comment: "异动窗口成交额，元"
+  - name: change_rate
+    data_type: float
+    nullable: true
+    comment: "保留米筐原比例尺度，不与Tushare百分数自动映射"
+  - name: turnover_rate
+    data_type: float
+    nullable: true
+    comment: "保留米筐原比例尺度，不与Tushare百分数自动映射"
+  - name: amplitude
+    data_type: float
+    nullable: true
+    comment: "保留米筐原比例尺度，不与Tushare百分数自动映射"
+  - name: deviation
+    data_type: float
+    nullable: true
+    comment: "保留米筐原比例尺度，不与Tushare百分数自动映射"

@@ -1,0 +1,22 @@
+{
+  "comparison.csv": {
+    "bytes": 781,
+    "sha256": "97162ff52c1262f7a2837d05dae84b9521764b4d37112db3e355e80c3d70950c"
+  },
+  "summary.json": {
+    "bytes": 9978,
+    "sha256": "a198452c0b3778f582e913cdd9250b485f4fb4679258192a8b35e3801bd80b6a"
+  },
+  "market_differences_ge_1pct.csv": {
+    "bytes": 125851,
+    "sha256": "00cbf94b73399d97959878dad97e8a8655dad6b9036ee463da89823aa223312d"
+  },
+  "market_summary.csv": {
+    "bytes": 658,
+    "sha256": "bf992d6c55b7a259aabe77518c917577258dedfdf8c9c7409eece8616ccd78d3"
+  },
+  "report.md": {
+    "bytes": 7575,
+    "sha256": "d3185f13514788534fda08d5fad153b2f3994f1970649994ed07b3df3ee377db"
+  }
+}

@@ -14,6 +14,8 @@ import pandas as pd
 
 from ricequant_integration.client import RqDataClient
 from ricequant_integration.financial_fields import FINANCIAL_FIELDS_BY_DATASET
+from ricequant_integration.matrix_sources import MATRIX_SOURCES
+from ricequant_integration.matrix_ingestion import sync_matrix_bundle
 from ricequant_integration.planner import (
     DateSlice,
     daily_slices,
@@ -109,6 +111,8 @@ SECTOR_NAMES = {
     "Utilities": "公共服务",
 }
 
+DEFAULT_ESTIMATES.update({name: 8 * 1024 * 1024 for name in MATRIX_SOURCES})
+
 FINANCIAL_DATASETS = tuple(FINANCIAL_FIELDS_BY_DATASET)
 
 
@@ -192,7 +196,7 @@ class RiceQuantRunner:
             "tick",
         }.intersection(selected):
             raise ValueError(
-                "--instrument is supported for stock_ex_factor/stock_split/stock_dividend_info; "
+                "--instrument supports stock factors, splits, dividends and matrix sources; "
                 "partial-universe bar partitions are not publishable as all-market data"
             )
         run_started = monotonic()
@@ -243,6 +247,7 @@ class RiceQuantRunner:
                     "stock_connect_holding_details",
                     "industry_snapshot",
                     *FINANCIAL_DATASETS,
+                    *MATRIX_SOURCES,
                 }
                 if (
                     "instruments" in selected
@@ -292,6 +297,7 @@ class RiceQuantRunner:
                     self._sync_stock_dividends(mode, start, end, plan=dividend_refresh)
                 if "fund_holdings" in selected:
                     self._sync_fund_holdings(mode, start, end)
+                sync_matrix_bundle(self, [dataset for dataset in MATRIX_SOURCES if dataset in selected], mode, start, end)
                 for dataset in FINANCIAL_DATASETS:
                     if dataset in selected:
                         self._sync_financials(dataset, mode, start, end)
@@ -391,6 +397,8 @@ class RiceQuantRunner:
         return max(history_start, min(completed_ends) - timedelta(days=rescan_days))
 
     def _dataset_history_start(self, dataset: str) -> date:
+        if dataset in MATRIX_SOURCES:
+            return date.fromisoformat(self.settings.matrix_start_date)
         if dataset == "index_weights_ex":
             return date.fromisoformat(self.settings.index_weights_ex_start_date)
         if dataset == "stock_daily":
@@ -502,6 +510,7 @@ class RiceQuantRunner:
             "sector_snapshot",
             "tick",
         ]
+        order.extend(MATRIX_SOURCES)
         return [name for name in order if name in requested]
 
     def _fetch(

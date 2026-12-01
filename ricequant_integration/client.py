@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 from ricequant_integration.quota import QuotaSnapshot
+from ricequant_integration.matrix_sources import VALUATION_FIELDS
 
 
 class RqDataClient:
@@ -252,6 +253,36 @@ class RqDataClient:
 
     def sector_members(self, sector_code: str) -> list[str]:
         return list(self.rq.sector(sector_code, market="cn") or [])
+
+    def matrix_instruments(self) -> pd.DataFrame:
+        return self._as_frame(self.rq.all_instruments(type="CS", market="cn"))
+
+    def matrix_data(self, dataset: str, identifiers: list[str], start: date, end: date) -> pd.DataFrame:
+        """Thin, explicit adapters: do not query all public factors or infer fields."""
+        common = {"start_date": start, "end_date": end, "market": "cn"}
+        if dataset == "stock_turnover_rate":
+            result = self.rq.get_turnover_rate(identifiers, expect_df=True, **common)
+        elif dataset == "stock_shares":
+            result = self.rq.get_shares(identifiers, expect_df=True, **common)
+        elif dataset == "stock_valuation":
+            result = self.rq.get_factor(identifiers, factor=list(VALUATION_FIELDS), expect_df=True, **common)
+        elif dataset == "stock_connect":
+            result = self.rq.get_stock_connect(identifiers, start_date=start, end_date=end, expect_df=True)
+        elif dataset == "stock_securities_margin":
+            result = self.rq.get_securities_margin(identifiers, expect_df=True, **common)
+        elif dataset == "stock_holder_number":
+            result = self.rq.get_holder_number(identifiers, **common)
+        elif dataset == "stock_abnormal":
+            result = self.rq.get_abnormal_stocks(**common)
+        elif dataset == "stock_abnormal_detail":
+            result = self.rq.get_abnormal_stocks_detail(identifiers, **common)
+        elif dataset in {"stock_main_shareholder", "stock_main_floatholder"}:
+            result = self.rq.get_main_shareholder(
+                identifiers, is_total=dataset == "stock_main_shareholder", **common
+            )
+        else:
+            raise ValueError(f"unsupported matrix source: {dataset}")
+        return self._as_frame(result)
 
     def dividend_instruments(self) -> pd.DataFrame:
         """Include delisted stocks: date would select only tradable instruments."""

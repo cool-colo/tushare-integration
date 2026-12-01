@@ -1,0 +1,15 @@
+sdk 3.8.1
+benchmark_resolution [{'order_book_id': '000985.XSHG', 'symbol': '中证全指'}]
+benchmark_daily 2 ['volume', 'high', 'prev_close', 'open', 'close', 'total_turnover', 'low'] ['order_book_id', 'date']
+early_daily 1 ['volume', 'limit_down', 'num_trades', 'high', 'prev_close', 'open', 'limit_up', 'close', 'total_turnover', 'low'] ['order_book_id', 'date']
+bse_daily ValueError
+universe_exchange_counts {'XSHE': 2905, 'XSHG': 2319}
+turnover 2 ['today', 'week', 'month', 'year', 'current_year'] ['order_book_id', 'tradedate']
+shares 2 ['total', 'circulation_a', 'non_circulation_a', 'total_a', 'preferred_shares', 'free_circulation', 'rice_create_tm'] ['order_book_id', 'date']
+early_financial 7 ['info_date', 'operating_revenue', 'rice_create_tm', 'if_adjusted'] ['order_book_id', 'quarter']
+float_shareholder 10 ['end_date', 'rank', 'shareholder_name', 'shareholder_attr', 'shareholder_kind', 'shareholder_type', 'hold_percent_total', 'hold_percent_float', 'share_pledge', 'share_freeze', 'rice_create_tm'] ['order_book_id', 'info_date']
+holder_number 1 ['end_date', 'share_holders', 'a_share_holders', 'avg_circulation_share_holders', 'avg_share_holders', 'avg_a_share_holders', 'rice_create_tm'] ['order_book_id', 'info_date']
+top_shareholder 10 ['end_date', 'rank', 'shareholder_name', 'shareholder_attr', 'shareholder_kind', 'shareholder_type', 'hold_percent_total', 'hold_percent_float', 'share_pledge', 'share_freeze', 'rice_create_tm'] ['order_book_id', 'info_date']
+margin 2 ['margin_balance', 'buy_on_margin_value', 'short_sell_quantity', 'margin_repayment', 'short_balance_quantity', 'short_repayment_quantity', 'short_balance', 'total_balance'] ['order_book_id', 'date']
+abnormal 62 ['type', 'abnormal_s_date', 'abnormal_e_date', 'volume', 'total_turnover', 'change_rate', 'turnover_rate', 'amplitude', 'deviation', 'reason'] ['order_book_id', 'date']
+northbound 2 ['shares_holding', 'holding_ratio', 'adjusted_holding_ratio'] ['order_book_id', 'trading_date']

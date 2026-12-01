@@ -1,0 +1,29 @@
+id: 3104
+api_name: "get_stock_connect"
+name: ricequant_stock_connect
+comment: 米筐独立源层；source_current_daily；不与Tushare补值
+dependencies: []
+primary_key:
+  - trading_date
+  - order_book_id
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: shares_holding
+    data_type: float
+    nullable: true
+    comment: "源北向汇总持股数，股"
+  - name: holding_ratio
+    data_type: float
+    nullable: true
+    comment: "源持股比例，百分数；分母与Tushare不可假定相同"
+  - name: adjusted_holding_ratio
+    data_type: float
+    nullable: true
+    comment: "源调整后持股比例，百分数；不替代原比例"

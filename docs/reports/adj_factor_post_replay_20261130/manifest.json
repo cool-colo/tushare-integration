@@ -1,0 +1,38 @@
+{
+  "summary.json": {
+    "bytes": 5617,
+    "sha256": "029f0cd8949d6ecc87fbe45dcbf4bf14d581fa778b9142dca4148ef4e6359e41"
+  },
+  "verification.json": {
+    "bytes": 591,
+    "sha256": "09408f6205a441e64243a6e014f1f77681e16bcc4ce34e44c0221d232ce38da5"
+  },
+  "stock_summary.csv": {
+    "bytes": 164968,
+    "sha256": "7cc1d8f8abfe7b4f84af382ced875f7fcd5cd65b68f3207f8f6d5264d4c2e33b"
+  },
+  "added_non_event_changes_ge_1pct.csv": {
+    "bytes": 798,
+    "sha256": "7d322914ca664c52daf26a91573a7e6a27437d08e1088cd1599c7263bf81a968"
+  },
+  "removed_non_event_changes_ge_1pct.csv": {
+    "bytes": 2057,
+    "sha256": "1a6e3637f6b7fd3e4b8989834ba20a63506bed77fd769f15add2776bb7963f55"
+  },
+  "remaining_candidates_with_lifecycle.csv": {
+    "bytes": 18167,
+    "sha256": "40af087b97bcc9ec774b8856f6629bc527a8541a4e13259b6d365550b19e4674"
+  },
+  "ricequant_reference_issues.csv": {
+    "bytes": 103,
+    "sha256": "dd8fa1ce7f39eb6c294fdeb0e66f9cf2c358e66eb55c46231942c5f4baa25bbd"
+  },
+  "new_cross_source_stock_summary.csv": {
+    "bytes": 369,
+    "sha256": "ed1487b4f343deff2c2afc2cac07f1cf4f2e0774769ca97a27f1fc8d794ece7d"
+  },
+  "report.md": {
+    "bytes": 6939,
+    "sha256": "a098822ee20ba9a2d5d7c4e4a3fc7816936cff46c284e22b1e0e7c69fdddf6be"
+  }
+}

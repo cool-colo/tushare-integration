@@ -253,6 +253,43 @@ class RiceQuantStorage:
             with suppress(Exception):
                 self.client.command(f"DROP TABLE IF EXISTS {self.db}.`{stage}`")
 
+    def publish_source_range_stage(
+        self, spec: DatasetSpec, stage: str, partition_sql: str,
+        date_column: str, lower: date, upper: date,
+        instruments: tuple[str, ...] = (),
+    ) -> PublishResult:
+        """Publish one completed interval without deleting unrequested data.
+
+        The persistent download stage remains intact until the caller records
+        completion. A new publish table on every attempt prevents preserved
+        rows being copied twice after a publish/checkpoint crash.
+        """
+        if date_column not in spec.primary_key:
+            raise ValueError("source range date must be part of the business key")
+        schema = TABLE_SCHEMAS[spec.table]
+        publication = f"_rq_publish_{uuid.uuid4().hex}"
+        within = f"`{date_column}` BETWEEN {quote_string(str(lower))} AND {quote_string(str(upper))}"
+        if instruments:
+            within += " AND order_book_id IN (" + ",".join(quote_string(i) for i in instruments) + ")"
+        wrong_scope = int(self.client.query(
+            f"SELECT count() FROM {self.db}.`{stage}` WHERE NOT ({within})"
+        ).first_row[0])
+        if wrong_scope:
+            raise ValueError("source stage has rows outside the authoritative interval or scope")
+        self.client.command(f"CREATE TABLE {self.db}.`{publication}` AS {self.db}.`{spec.table}`")
+        try:
+            self.client.command(
+                f"INSERT INTO {self.db}.`{publication}` SELECT * FROM {self.db}.`{spec.table}` "
+                f"WHERE {schema.partition_by} = {partition_sql} AND NOT ({within})"
+            )
+            self.client.command(
+                f"INSERT INTO {self.db}.`{publication}` SELECT * FROM {self.db}.`{stage}` WHERE {within}"
+            )
+            return self.publish_partition_stage(spec, publication, partition_sql)
+        finally:
+            with suppress(Exception):
+                self.client.command(f"DROP TABLE IF EXISTS {self.db}.`{publication}`")
+
     def prepare_daily_stage(
         self, spec: DatasetSpec, trading_date: date
     ) -> tuple[str, bool]:

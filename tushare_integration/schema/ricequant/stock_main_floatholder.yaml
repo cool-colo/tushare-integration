@@ -1,0 +1,65 @@
+id: 3110
+api_name: "get_main_shareholder(is_total=False)"
+name: ricequant_stock_main_floatholder
+comment: 米筐独立源层；source_current_disclosure_dated；不与Tushare补值
+dependencies: []
+primary_key:
+  - order_book_id
+  - info_date
+  - end_date
+  - rank
+  - shareholder_name
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: info_date
+    data_type: date
+    comment: "源公告日期；API按此日期筛选"
+  - name: end_date
+    data_type: date
+    comment: "源持股报告截止日；不强制解释为标准季度末"
+  - name: rank
+    data_type: int
+    comment: "源排名；不把排名变化当作源修订历史"
+  - name: shareholder_name
+    data_type: str
+    length: 255
+    comment: "源股东名称；身份键的一部分"
+  - name: shareholder_attr
+    data_type: str
+    nullable: true
+    length: 255
+    comment: "源股东属性"
+  - name: shareholder_kind
+    data_type: str
+    nullable: true
+    length: 255
+    comment: "源股东性质"
+  - name: shareholder_type
+    data_type: str
+    nullable: true
+    length: 255
+    comment: "源股东类型"
+  - name: hold_percent_total
+    data_type: float
+    nullable: true
+    comment: "源持股比例，百分数；分母定义保留米筐口径"
+  - name: hold_percent_float
+    data_type: float
+    nullable: true
+    comment: "源持股比例，百分数；分母定义保留米筐口径"
+  - name: share_pledge
+    data_type: float
+    nullable: true
+    comment: "源质押或冻结股数，股；NULL不补零"
+  - name: share_freeze
+    data_type: float
+    nullable: true
+    comment: "源质押或冻结股数，股；NULL不补零"
+  - name: rice_create_tm
+    data_type: datetime
+    nullable: true
+    comment: "米筐入库时间；不是公开可用时间"
