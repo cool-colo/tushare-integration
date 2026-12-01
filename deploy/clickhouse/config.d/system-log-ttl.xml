@@ -14,4 +14,7 @@
     <processors_profile_log>
         <engine>ENGINE = MergeTree PARTITION BY event_date ORDER BY (event_time) TTL event_date + INTERVAL 7 DAY DELETE</engine>
     </processors_profile_log>
+    <asynchronous_metric_log>
+        <engine>ENGINE = MergeTree PARTITION BY event_date ORDER BY (event_time) TTL event_date + INTERVAL 7 DAY DELETE</engine>
+    </asynchronous_metric_log>
 </clickhouse>
