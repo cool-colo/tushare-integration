@@ -20,10 +20,13 @@ class SLBLenMM(DailySpider):
 
 
 class SLBLen(TushareSpider):
-    # 一把梭直接取完就行
     name = "stock/margin/slb_len"
     api_name = "slb_len"
     custom_settings = {"TABLE_NAME": "slb_len"}
+
+    def start_requests(self):
+        params = {"start_date": "20250101"} if self.is_full_job() else {}
+        yield self.get_scrapy_request(params=params)
 
 
 class SLBSecDetail(DailySpider):

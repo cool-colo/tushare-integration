@@ -58,6 +58,7 @@ class FinaIndicatorSpider(FinancialReportSpider):
 class FinaAuditSpider(TSCodeSpider):
     name = "stock/financial/fina_audit"
     api_name = "fina_audit"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "fina_audit", 'BASIC_TABLE': 'stock_basic'}
 
 

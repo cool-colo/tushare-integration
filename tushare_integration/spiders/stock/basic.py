@@ -1,7 +1,7 @@
 import datetime
 import pandas as pd
 
-from tushare_integration.spiders.tushare import DailySpider, TSCodeSpider, TushareSpider
+from tushare_integration.spiders.tushare import FULL_HISTORY_START, DailySpider, TSCodeSpider, TushareSpider
 from tushare_integration.items import TushareIntegrationItem
 
 
@@ -26,12 +26,11 @@ class StockNameChangeSpider(TushareSpider):
     api_name = "namechange"
 
     def start_requests(self):
-        # 不能用start_date和end_date筛选，部分数据没有ann_date导致无法完整同步数据
-        # 每次拉5000条数据
-        request = self.get_scrapy_request(params={'offset': 0, 'limit': 5000})
-        request.meta["offset"] = 0
-        request.meta["limit"] = 5000
-        yield request
+        params = {"offset": 0, "limit": 5000}
+        if self.is_full_job():
+            # Tushare applies this filter to the announcement date.
+            params["start_date"] = "20250101"
+        yield self.get_scrapy_request(params=params)
 
     def parse(self, response, **kwargs):
         first_page = self.parse_response(response, **kwargs)
@@ -39,11 +38,12 @@ class StockNameChangeSpider(TushareSpider):
             return None
 
         all_data = [first_page["data"]]
-        offset = response.meta["offset"] + response.meta["limit"]
-        limit = response.meta["limit"]
+        params = response.meta["params"]
+        limit = params["limit"]
+        offset = params["offset"] + limit
 
         while True:
-            parsed_data = self.request_with_requests(params={'offset': offset, 'limit': limit})
+            parsed_data = self.request_with_requests(params=params | {"offset": offset})
             if parsed_data["data"].empty:
                 break
             all_data.append(parsed_data["data"])
@@ -169,6 +169,7 @@ class StockManagers(TSCodeSpider):
     name = "stock/basic/stk_managers"
     description = '上市公司管理层'
     api_name = "stk_managers"
+    full_start_date_format = "%Y%m%d"
 
 
 class StockRewards(TSCodeSpider):
@@ -183,8 +184,8 @@ class StockNewShareSpider(TushareSpider):
     api_name = "new_share"
 
     def start_requests(self):
-        # 用start_date和end_date筛选，每次拉取一年的数据
-        for year in range(2010, datetime.datetime.now().year + 1, 5):
+        first_year = FULL_HISTORY_START.year if self.is_full_job() else 2010
+        for year in range(first_year, datetime.datetime.now().year + 1, 5):
             params = {"start_date": str(year) + "0101", "end_date": str(year + 5) + "1231"}
             yield self.get_scrapy_request(params)
 
