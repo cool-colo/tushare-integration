@@ -7,11 +7,6 @@ IMAGE="${RICEQUANT_DWD_IMAGE:-${RICEQUANT_IMAGE:-tushare-integration:ricequant-v
 DOCKER_BIN="${DOCKER_BIN:-docker}"
 USE_SUDO="${USE_SUDO:-auto}"
 LOCK_FILE="${RICEQUANT_DWD_LOCK_FILE:-/tmp/ricequant-dwd-sync.lock}"
-INCLUDE_MATRIX="${RICEQUANT_INCLUDE_MATRIX:-0}"
-case "$INCLUDE_MATRIX" in
-  0|1) ;;
-  *) echo "RICEQUANT_INCLUDE_MATRIX must be 0 or 1" >&2; exit 2 ;;
-esac
 
 if [[ ! -f "$CONFIG_FILE" ]]; then
   echo "Missing DWD config file: $CONFIG_FILE" >&2
@@ -51,7 +46,7 @@ tables=(
   dwd_ricequant_stock_main_floatholder
 )
 
-# No arguments preserves the daily all-RiceQuant behavior. Historical source
+# No arguments syncs all daily RiceQuant DWDs. Historical source
 # jobs may select only their own DWDs rather than rebuild unrelated holdings.
 requested_tables=()
 while [[ "$#" -gt 0 ]]; do
@@ -71,9 +66,6 @@ while [[ "$#" -gt 0 ]]; do
 done
 if [[ "${#requested_tables[@]}" -gt 0 ]]; then
   tables=("${requested_tables[@]}")
-elif [[ "$INCLUDE_MATRIX" != "1" ]]; then
-  # Default three-table behavior remains compatible with existing images.
-  tables=("${tables[@]:0:3}")
 fi
 
 for table in "${tables[@]}"; do
