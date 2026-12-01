@@ -1,0 +1,766 @@
+{
+	"meta":
+	[
+		{
+			"name": "order_book_id",
+			"type": "String"
+		},
+		{
+			"name": "slice_key",
+			"type": "String"
+		},
+		{
+			"name": "status",
+			"type": "String"
+		},
+		{
+			"name": "range_start",
+			"type": "Nullable(String)"
+		},
+		{
+			"name": "range_end",
+			"type": "Nullable(String)"
+		},
+		{
+			"name": "row_count",
+			"type": "UInt64"
+		},
+		{
+			"name": "latest_event_time",
+			"type": "DateTime64(6, 'Asia\/Shanghai')"
+		}
+	],
+
+	"data":
+	[
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:1990-01-01:2026-11-06",
+			"status": "complete",
+			"range_start": "1990-01-01",
+			"range_end": "2026-11-06",
+			"row_count": 21,
+			"latest_event_time": "2026-11-08 01:33:36.102589"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-08:2026-11-09",
+			"status": "complete",
+			"range_start": "2025-05-08",
+			"range_end": "2026-11-09",
+			"row_count": 21,
+			"latest_event_time": "2026-11-10 15:37:51.709254"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-10:2026-11-11",
+			"status": "complete",
+			"range_start": "2025-05-10",
+			"range_end": "2026-11-11",
+			"row_count": 21,
+			"latest_event_time": "2026-11-11 22:05:51.894556"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-11:2026-11-12",
+			"status": "complete",
+			"range_start": "2025-05-11",
+			"range_end": "2026-11-12",
+			"row_count": 21,
+			"latest_event_time": "2026-11-12 22:06:42.228160"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-12:2026-11-13",
+			"status": "complete",
+			"range_start": "2025-05-12",
+			"range_end": "2026-11-13",
+			"row_count": 21,
+			"latest_event_time": "2026-11-13 22:07:42.322703"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-15:2026-11-16",
+			"status": "complete",
+			"range_start": "2025-05-15",
+			"range_end": "2026-11-16",
+			"row_count": 21,
+			"latest_event_time": "2026-11-16 22:07:17.477582"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-16:2026-11-17",
+			"status": "complete",
+			"range_start": "2025-05-16",
+			"range_end": "2026-11-17",
+			"row_count": 21,
+			"latest_event_time": "2026-11-17 23:50:12.953006"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-17:2026-11-18",
+			"status": "complete",
+			"range_start": "2025-05-17",
+			"range_end": "2026-11-18",
+			"row_count": 21,
+			"latest_event_time": "2026-11-18 22:07:21.075733"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-18:2026-11-19",
+			"status": "complete",
+			"range_start": "2025-05-18",
+			"range_end": "2026-11-19",
+			"row_count": 21,
+			"latest_event_time": "2026-11-19 22:08:39.664454"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-19:2026-11-20",
+			"status": "complete",
+			"range_start": "2025-05-19",
+			"range_end": "2026-11-20",
+			"row_count": 21,
+			"latest_event_time": "2026-11-20 22:07:24.957591"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-22:2026-11-23",
+			"status": "complete",
+			"range_start": "2025-05-22",
+			"range_end": "2026-11-23",
+			"row_count": 21,
+			"latest_event_time": "2026-11-23 22:07:25.704076"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-23:2026-11-24",
+			"status": "complete",
+			"range_start": "2025-05-23",
+			"range_end": "2026-11-24",
+			"row_count": 21,
+			"latest_event_time": "2026-11-24 22:05:14.045119"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-24:2026-11-25",
+			"status": "complete",
+			"range_start": "2025-05-24",
+			"range_end": "2026-11-25",
+			"row_count": 21,
+			"latest_event_time": "2026-11-25 22:06:33.258078"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-25:2026-11-26",
+			"status": "complete",
+			"range_start": "2025-05-25",
+			"range_end": "2026-11-26",
+			"row_count": 21,
+			"latest_event_time": "2026-11-26 23:30:53.737400"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-26:2026-11-27",
+			"status": "complete",
+			"range_start": "2025-05-26",
+			"range_end": "2026-11-27",
+			"row_count": 21,
+			"latest_event_time": "2026-11-27 22:07:56.197097"
+		},
+		{
+			"order_book_id": "000793.XSHE",
+			"slice_key": "000793.XSHE:2025-05-29:2026-11-30",
+			"status": "complete",
+			"range_start": "2025-05-29",
+			"range_end": "2026-11-30",
+			"row_count": 21,
+			"latest_event_time": "2026-11-30 22:30:29.176795"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:1990-01-01:2026-11-06",
+			"status": "complete",
+			"range_start": "1990-01-01",
+			"range_end": "2026-11-06",
+			"row_count": 6,
+			"latest_event_time": "2026-11-08 01:37:01.128852"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-08:2026-11-09",
+			"status": "complete",
+			"range_start": "2025-05-08",
+			"range_end": "2026-11-09",
+			"row_count": 6,
+			"latest_event_time": "2026-11-10 15:41:42.436799"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-10:2026-11-11",
+			"status": "complete",
+			"range_start": "2025-05-10",
+			"range_end": "2026-11-11",
+			"row_count": 6,
+			"latest_event_time": "2026-11-11 22:10:05.643562"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-11:2026-11-12",
+			"status": "complete",
+			"range_start": "2025-05-11",
+			"range_end": "2026-11-12",
+			"row_count": 6,
+			"latest_event_time": "2026-11-12 22:12:54.120509"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-12:2026-11-13",
+			"status": "complete",
+			"range_start": "2025-05-12",
+			"range_end": "2026-11-13",
+			"row_count": 6,
+			"latest_event_time": "2026-11-13 22:13:13.700692"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-15:2026-11-16",
+			"status": "complete",
+			"range_start": "2025-05-15",
+			"range_end": "2026-11-16",
+			"row_count": 6,
+			"latest_event_time": "2026-11-16 22:13:41.943637"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-16:2026-11-17",
+			"status": "complete",
+			"range_start": "2025-05-16",
+			"range_end": "2026-11-17",
+			"row_count": 6,
+			"latest_event_time": "2026-11-17 23:54:34.079018"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-17:2026-11-18",
+			"status": "complete",
+			"range_start": "2025-05-17",
+			"range_end": "2026-11-18",
+			"row_count": 6,
+			"latest_event_time": "2026-11-18 22:14:12.775574"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-18:2026-11-19",
+			"status": "complete",
+			"range_start": "2025-05-18",
+			"range_end": "2026-11-19",
+			"row_count": 6,
+			"latest_event_time": "2026-11-19 22:16:08.081189"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-19:2026-11-20",
+			"status": "complete",
+			"range_start": "2025-05-19",
+			"range_end": "2026-11-20",
+			"row_count": 6,
+			"latest_event_time": "2026-11-20 22:12:37.250561"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-22:2026-11-23",
+			"status": "complete",
+			"range_start": "2025-05-22",
+			"range_end": "2026-11-23",
+			"row_count": 6,
+			"latest_event_time": "2026-11-23 22:11:57.191966"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-23:2026-11-24",
+			"status": "complete",
+			"range_start": "2025-05-23",
+			"range_end": "2026-11-24",
+			"row_count": 6,
+			"latest_event_time": "2026-11-24 22:10:06.457113"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-24:2026-11-25",
+			"status": "complete",
+			"range_start": "2025-05-24",
+			"range_end": "2026-11-25",
+			"row_count": 6,
+			"latest_event_time": "2026-11-25 22:11:56.395408"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-25:2026-11-26",
+			"status": "complete",
+			"range_start": "2025-05-25",
+			"range_end": "2026-11-26",
+			"row_count": 6,
+			"latest_event_time": "2026-11-26 23:43:55.043550"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-26:2026-11-27",
+			"status": "complete",
+			"range_start": "2025-05-26",
+			"range_end": "2026-11-27",
+			"row_count": 6,
+			"latest_event_time": "2026-11-27 22:12:04.945404"
+		},
+		{
+			"order_book_id": "600165.XSHG",
+			"slice_key": "600165.XSHG:2025-05-29:2026-11-30",
+			"status": "complete",
+			"range_start": "2025-05-29",
+			"range_end": "2026-11-30",
+			"row_count": 6,
+			"latest_event_time": "2026-11-30 22:35:28.946003"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:1990-01-01:2026-11-06",
+			"status": "complete",
+			"range_start": "1990-01-01",
+			"range_end": "2026-11-06",
+			"row_count": 37,
+			"latest_event_time": "2026-11-08 01:37:27.648687"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-08:2026-11-09",
+			"status": "complete",
+			"range_start": "2025-05-08",
+			"range_end": "2026-11-09",
+			"row_count": 37,
+			"latest_event_time": "2026-11-10 15:42:11.963387"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-10:2026-11-11",
+			"status": "complete",
+			"range_start": "2025-05-10",
+			"range_end": "2026-11-11",
+			"row_count": 37,
+			"latest_event_time": "2026-11-11 22:10:35.970683"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-11:2026-11-12",
+			"status": "complete",
+			"range_start": "2025-05-11",
+			"range_end": "2026-11-12",
+			"row_count": 37,
+			"latest_event_time": "2026-11-12 22:14:02.546325"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-12:2026-11-13",
+			"status": "complete",
+			"range_start": "2025-05-12",
+			"range_end": "2026-11-13",
+			"row_count": 37,
+			"latest_event_time": "2026-11-13 22:13:59.104715"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-15:2026-11-16",
+			"status": "complete",
+			"range_start": "2025-05-15",
+			"range_end": "2026-11-16",
+			"row_count": 37,
+			"latest_event_time": "2026-11-16 22:14:36.377482"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-16:2026-11-17",
+			"status": "complete",
+			"range_start": "2025-05-16",
+			"range_end": "2026-11-17",
+			"row_count": 37,
+			"latest_event_time": "2026-11-17 23:55:07.411124"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-17:2026-11-18",
+			"status": "complete",
+			"range_start": "2025-05-17",
+			"range_end": "2026-11-18",
+			"row_count": 37,
+			"latest_event_time": "2026-11-18 22:14:51.024603"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-18:2026-11-19",
+			"status": "complete",
+			"range_start": "2025-05-18",
+			"range_end": "2026-11-19",
+			"row_count": 37,
+			"latest_event_time": "2026-11-19 22:16:55.936489"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-19:2026-11-20",
+			"status": "complete",
+			"range_start": "2025-05-19",
+			"range_end": "2026-11-20",
+			"row_count": 37,
+			"latest_event_time": "2026-11-20 22:13:19.119458"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-22:2026-11-23",
+			"status": "complete",
+			"range_start": "2025-05-22",
+			"range_end": "2026-11-23",
+			"row_count": 37,
+			"latest_event_time": "2026-11-23 22:12:27.971379"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-23:2026-11-24",
+			"status": "complete",
+			"range_start": "2025-05-23",
+			"range_end": "2026-11-24",
+			"row_count": 37,
+			"latest_event_time": "2026-11-24 22:10:44.091298"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-24:2026-11-25",
+			"status": "complete",
+			"range_start": "2025-05-24",
+			"range_end": "2026-11-25",
+			"row_count": 37,
+			"latest_event_time": "2026-11-25 22:12:41.686991"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-25:2026-11-26",
+			"status": "complete",
+			"range_start": "2025-05-25",
+			"range_end": "2026-11-26",
+			"row_count": 37,
+			"latest_event_time": "2026-11-26 23:45:47.052711"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-26:2026-11-27",
+			"status": "complete",
+			"range_start": "2025-05-26",
+			"range_end": "2026-11-27",
+			"row_count": 37,
+			"latest_event_time": "2026-11-27 22:12:35.704691"
+		},
+		{
+			"order_book_id": "600611.XSHG",
+			"slice_key": "600611.XSHG:2025-05-29:2026-11-30",
+			"status": "complete",
+			"range_start": "2025-05-29",
+			"range_end": "2026-11-30",
+			"row_count": 37,
+			"latest_event_time": "2026-11-30 22:36:06.002458"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:1990-01-01:2026-11-06",
+			"status": "complete",
+			"range_start": "1990-01-01",
+			"range_end": "2026-11-06",
+			"row_count": 32,
+			"latest_event_time": "2026-11-08 01:37:34.391775"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-08:2026-11-09",
+			"status": "complete",
+			"range_start": "2025-05-08",
+			"range_end": "2026-11-09",
+			"row_count": 32,
+			"latest_event_time": "2026-11-10 15:42:19.312644"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-10:2026-11-11",
+			"status": "complete",
+			"range_start": "2025-05-10",
+			"range_end": "2026-11-11",
+			"row_count": 32,
+			"latest_event_time": "2026-11-11 22:10:43.906800"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-11:2026-11-12",
+			"status": "complete",
+			"range_start": "2025-05-11",
+			"range_end": "2026-11-12",
+			"row_count": 32,
+			"latest_event_time": "2026-11-12 22:14:27.955936"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-12:2026-11-13",
+			"status": "complete",
+			"range_start": "2025-05-12",
+			"range_end": "2026-11-13",
+			"row_count": 32,
+			"latest_event_time": "2026-11-13 22:14:11.190610"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-15:2026-11-16",
+			"status": "complete",
+			"range_start": "2025-05-15",
+			"range_end": "2026-11-16",
+			"row_count": 32,
+			"latest_event_time": "2026-11-16 22:14:47.525269"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-16:2026-11-17",
+			"status": "complete",
+			"range_start": "2025-05-16",
+			"range_end": "2026-11-17",
+			"row_count": 32,
+			"latest_event_time": "2026-11-17 23:55:17.077897"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-17:2026-11-18",
+			"status": "complete",
+			"range_start": "2025-05-17",
+			"range_end": "2026-11-18",
+			"row_count": 32,
+			"latest_event_time": "2026-11-18 22:14:59.134531"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-18:2026-11-19",
+			"status": "complete",
+			"range_start": "2025-05-18",
+			"range_end": "2026-11-19",
+			"row_count": 32,
+			"latest_event_time": "2026-11-19 22:17:07.850569"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-19:2026-11-20",
+			"status": "complete",
+			"range_start": "2025-05-19",
+			"range_end": "2026-11-20",
+			"row_count": 32,
+			"latest_event_time": "2026-11-20 22:13:29.220856"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-22:2026-11-23",
+			"status": "complete",
+			"range_start": "2025-05-22",
+			"range_end": "2026-11-23",
+			"row_count": 32,
+			"latest_event_time": "2026-11-23 22:12:36.134604"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-23:2026-11-24",
+			"status": "complete",
+			"range_start": "2025-05-23",
+			"range_end": "2026-11-24",
+			"row_count": 32,
+			"latest_event_time": "2026-11-24 22:10:53.844154"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-24:2026-11-25",
+			"status": "complete",
+			"range_start": "2025-05-24",
+			"range_end": "2026-11-25",
+			"row_count": 32,
+			"latest_event_time": "2026-11-25 22:12:53.246015"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-25:2026-11-26",
+			"status": "complete",
+			"range_start": "2025-05-25",
+			"range_end": "2026-11-26",
+			"row_count": 32,
+			"latest_event_time": "2026-11-26 23:46:07.429977"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-26:2026-11-27",
+			"status": "complete",
+			"range_start": "2025-05-26",
+			"range_end": "2026-11-27",
+			"row_count": 32,
+			"latest_event_time": "2026-11-27 22:12:43.734431"
+		},
+		{
+			"order_book_id": "600717.XSHG",
+			"slice_key": "600717.XSHG:2025-05-29:2026-11-30",
+			"status": "complete",
+			"range_start": "2025-05-29",
+			"range_end": "2026-11-30",
+			"row_count": 32,
+			"latest_event_time": "2026-11-30 22:36:16.019681"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:1990-01-01:2026-11-06",
+			"status": "complete",
+			"range_start": "1990-01-01",
+			"range_end": "2026-11-06",
+			"row_count": 12,
+			"latest_event_time": "2026-11-08 01:37:45.238246"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-08:2026-11-09",
+			"status": "complete",
+			"range_start": "2025-05-08",
+			"range_end": "2026-11-09",
+			"row_count": 12,
+			"latest_event_time": "2026-11-10 15:42:30.964278"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-10:2026-11-11",
+			"status": "complete",
+			"range_start": "2025-05-10",
+			"range_end": "2026-11-11",
+			"row_count": 12,
+			"latest_event_time": "2026-11-11 22:10:59.015444"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-11:2026-11-12",
+			"status": "complete",
+			"range_start": "2025-05-11",
+			"range_end": "2026-11-12",
+			"row_count": 12,
+			"latest_event_time": "2026-11-12 22:15:03.811558"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-12:2026-11-13",
+			"status": "complete",
+			"range_start": "2025-05-12",
+			"range_end": "2026-11-13",
+			"row_count": 12,
+			"latest_event_time": "2026-11-13 22:14:30.675848"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-15:2026-11-16",
+			"status": "complete",
+			"range_start": "2025-05-15",
+			"range_end": "2026-11-16",
+			"row_count": 12,
+			"latest_event_time": "2026-11-16 22:15:05.219514"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-16:2026-11-17",
+			"status": "complete",
+			"range_start": "2025-05-16",
+			"range_end": "2026-11-17",
+			"row_count": 12,
+			"latest_event_time": "2026-11-17 23:55:31.447110"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-17:2026-11-18",
+			"status": "complete",
+			"range_start": "2025-05-17",
+			"range_end": "2026-11-18",
+			"row_count": 12,
+			"latest_event_time": "2026-11-18 22:15:13.307795"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-18:2026-11-19",
+			"status": "complete",
+			"range_start": "2025-05-18",
+			"range_end": "2026-11-19",
+			"row_count": 12,
+			"latest_event_time": "2026-11-19 22:17:29.560896"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-19:2026-11-20",
+			"status": "complete",
+			"range_start": "2025-05-19",
+			"range_end": "2026-11-20",
+			"row_count": 12,
+			"latest_event_time": "2026-11-20 22:13:46.560104"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-22:2026-11-23",
+			"status": "complete",
+			"range_start": "2025-05-22",
+			"range_end": "2026-11-23",
+			"row_count": 12,
+			"latest_event_time": "2026-11-23 22:12:49.604909"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-23:2026-11-24",
+			"status": "complete",
+			"range_start": "2025-05-23",
+			"range_end": "2026-11-24",
+			"row_count": 12,
+			"latest_event_time": "2026-11-24 22:11:09.787006"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-24:2026-11-25",
+			"status": "complete",
+			"range_start": "2025-05-24",
+			"range_end": "2026-11-25",
+			"row_count": 12,
+			"latest_event_time": "2026-11-25 22:13:11.003684"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-25:2026-11-26",
+			"status": "complete",
+			"range_start": "2025-05-25",
+			"range_end": "2026-11-26",
+			"row_count": 12,
+			"latest_event_time": "2026-11-26 23:46:38.381063"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-26:2026-11-27",
+			"status": "complete",
+			"range_start": "2025-05-26",
+			"range_end": "2026-11-27",
+			"row_count": 13,
+			"latest_event_time": "2026-11-27 22:12:56.931080"
+		},
+		{
+			"order_book_id": "600882.XSHG",
+			"slice_key": "600882.XSHG:2025-05-29:2026-11-30",
+			"status": "complete",
+			"range_start": "2025-05-29",
+			"range_end": "2026-11-30",
+			"row_count": 13,
+			"latest_event_time": "2026-11-30 22:36:31.540741"
+		}
+	],
+
+	"rows": 80,
+
+	"statistics":
+	{
+		"elapsed": 0.019682629,
+		"rows_read": 117228,
+		"bytes_read": 9726985
+	}
+}

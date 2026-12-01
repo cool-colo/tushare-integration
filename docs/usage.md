@@ -176,7 +176,42 @@ python main.py run job stock/quotes --update-type full
 UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 ```
 
-`fund/portfolio` 及其 `dwd_fund_portfolio` 同步只在 `UPDATE_TYPE=full` 时调度；工作日的 `UPDATE_TYPE=incremental` 批次不再运行该长任务。
+### 工作日财务与公告增量
+
+每日脚本在工作日 DWD 阶段固定采集下列各表的增量，再按原规则同步 DWD。基金持仓按 `config.yaml` 的 `disclosure_incremental.fund_codes` 采集，名单为空时跳过。周六 `UPDATE_TYPE=full` 保留原有采集和发布流程。
+
+| DWD 表 | 工作日请求范围 |
+|---|---|
+| `dwd_stock_balance_sheet`、`dwd_stock_cashflow`、`dwd_stock_income` | 5 个已结束季末，每季 12 种报表类型 |
+| `dwd_stock_financial_indicator` | 5 个已结束季末 |
+| `dwd_stock_main_business`、`dwd_stock_top10_holders`、`dwd_stock_top10_floatholders` | 2 个已结束季末 |
+| `dwd_stock_dividend` | 7 个自然日，分别查询公告日和实施公告日 |
+| `dwd_stock_research_report` | 15 个自然日，按报告日分页 |
+| `dwd_stock_share_float` | 7 个自然日，按公告日分页 |
+| `dwd_fund_portfolio` | 重要基金名单，按报告期回扫 60 个自然日 |
+
+自然日窗口包含批次开始的北京时间当天。20:00 后更新的当日分红可由下一次工作日回扫收录。基金报告期退出 60 天窗口后，新增披露和修订由全量任务采集。
+
+以下示例配置 5 只宽基 ETF 和 5 只场外基金。
+
+```yaml
+disclosure_incremental:
+  fund_codes:
+    - '510300.SH'  # 华泰柏瑞沪深300ETF
+    - '510500.SH'  # 南方中证500ETF
+    - '510050.SH'  # 华夏上证50ETF
+    - '159915.SZ'  # 易方达创业板ETF
+    - '588000.SH'  # 华夏科创50ETF
+    - '005827.OF'  # 易方达蓝筹精选混合
+    - '110022.OF'  # 易方达消费行业股票
+    - '003095.OF'  # 中欧医疗健康混合A
+    - '161725.OF'  # 招商中证白酒指数（LOF）A
+    - '000001.OF'  # 华夏成长混合
+```
+
+按季末取数时，根据 Tushare 返回的 `has_more` 分页并检查跨页重复。非空响应缺少该标记时，只有返回行数低于 `row_limits` 中为该 DWD 表配置的已核实上限才能判为完整。分红使用公开上限 2,000 行。上线前用获授权的测试账号验证各接口续页，以及基金 `start_date/end_date` 确实按报告期筛选。
+
+当一张表的采集失败时，同批次的其他表继续运行。待重试范围记录在 `logs/disclosure-incremental`，再次运行时优先重试。增量回扫通过原有 RAW/ODS 和 DWD 版本逻辑入库。
 
 ### 按指定日期重新采集
 

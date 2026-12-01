@@ -1,0 +1,32 @@
+{
+  "source_local_exact_keys": 19,
+  "cases": 5,
+  "ricequant_overlaps": [
+    "600882.SH"
+  ],
+  "evidence_dir": "/home/fanglicheng/.local/state/tushare-integration/audits/adj-factor-public-check-20261201",
+  "pdf_sha256_verified": 10,
+  "snapshot_tushare_dates": "Selected dates through 2026-11-27",
+  "cross_source_difference_formula": "(Tushare / RiceQuant - 1) * 100",
+  "cumulative_value_validation": "Latest events verified; full historical cumulative bases not certified",
+  "files_sha256": {
+    "local_tushare_factors.json": "4bd437024d50f3e5639d910171255437e189730c36ba0e0463f88372e9d322d8",
+    "local_ricequant_events.json": "901a1da60d39e519dcc7a7be6237ce5c63e0eb6f3d97a704f9d6e7c55a69f310",
+    "pdf_manifest.json": "1184d7c23a098ce4194295d81d015cfc2798f46be89ccdb60b862083cfb69517",
+    "current_tushare_000793.SZ_20260617_20260623.json": "e8e7a0516bc395fb0cb3bd820a5f1eaa810ce1b1de4a48ab6b6ecbb05eb2b14f",
+    "current_tushare_600882.SH_20261126_20261127.json": "03cc24beb2e27da44e1d66e9ed11362937f6cf6b978348c71a5fac21c975716e",
+    "current_tushare_600165.SH_20251209_20251212.json": "4c2e18701dcef99c70c7a6d4ec1955defd6d3ad343d4c5c9f146fc457ed2e7b3",
+    "current_tushare_600717.SH_20260616_20260623.json": "f9709f12f79004cbacaa598f8aababa9bf748a412a742f7a334f7b41ca8314cd",
+    "current_tushare_600611.SH_20260709_20260714.json": "8de59a67ff810713b652cf37d908cd0cf1cd1bd016dfad9e0dcb337ac88088ac",
+    "600717_bonus.json": "f9b76e260359a511de37600b4f73370b013ea8d3bcca34d2938d6264e116a5b1",
+    "600717_sina.json": "bc69dc1eb4304d6380b7e4ab9444e7cc93d38de5018fd37303e7e5206d791f15",
+    "600611_bonus.json": "fe72471c4462c6da0eadf0fc2608037ffc1420c9721a4d3b731a16e760ef5b72",
+    "600611_sina.json": "0ab120e0d0d83360ac967e1a1cac121cdeb2f284b903f12b8e022a5bfa88581c",
+    "600165_bonus.json": "ddc52e5c082c5157461d261c64c686fb22e67b3c5da5ee7149a29b7af8c04aa5",
+    "600165_sina.json": "cf8ced3614ea2acfa32aef65271bf7d72e106ed57d2432909c1fa9617f388d61",
+    "000793_bonus.json": "30a0824ae0d016b7cd9f069f62c21f76d6303156ce9ceee6894b6f4f7273fe45",
+    "000793_sina.json": "49ac783e8845751aef701caa8dd2d24164aa62cb55150a3b795909eb990d1694",
+    "600882_bonus.json": "2a9fd55a80032aeca91a14c895d046954c87847537a66361b89409b9f9d35f3b",
+    "600882_sina.json": "77ae6167905ec1b3a68babd36c4ebb0f0f31f56a741a05616b3dc9e5c7c6d153"
+  }
+}

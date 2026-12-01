@@ -1,0 +1,24 @@
+{
+  "api_name": "get_ex_factor",
+  "sdk_version": "3.8.1",
+  "params": {
+    "order_book_ids": [
+      "600882.XSHG"
+    ],
+    "start_date": "2014-09-01",
+    "end_date": "2014-09-30",
+    "market": "cn"
+  },
+  "observed_at_utc": "2026-12-01T02:43:13.846270+00:00",
+  "response_records": [
+    {
+      "ex_date": "2014-09-03",
+      "order_book_id": "600882.XSHG",
+      "announcement_date": "2014-09-02",
+      "ex_cum_factor": 2.27853,
+      "ex_end_date": "2026-11-26",
+      "ex_factor": 1.0583391006674625,
+      "rice_create_tm": "2019-07-16T21:04:05"
+    }
+  ]
+}

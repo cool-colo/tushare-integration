@@ -169,12 +169,18 @@ run_job() {
 }
 
 run_dwd_sync() {
-  local container="$1" image="$2" table="$3"
+  local container="$1" image="$2" table="$3" disclosure_as_of="${4:-}"
   local container_id exit_code logs_pid
+  local mounts=(-v "$CONFIG_FILE:/code/app/config.yaml:ro")
+  local command=(python main.py dwd sync "$table")
+  if [[ -n "$disclosure_as_of" ]]; then
+    mounts+=(-v "$LOG_DIR:/code/app/logs:rw")
+    command=(python main.py dwd sync-disclosure "$table" --as-of-date "$disclosure_as_of")
+  fi
 
   echo "[$(date '+%F %T')] Starting DWD sync $table with $image as $container"
   docker_cmd rm -f "$container" >/dev/null 2>&1 || true
-  container_id="$(docker_cmd run -d --name "$container" --net=host -v "$CONFIG_FILE:/code/app/config.yaml:ro" "$image" python main.py dwd sync "$table")"
+  container_id="$(docker_cmd run -d --name "$container" --net=host "${mounts[@]}" "$image" "${command[@]}")"
   echo "[$(date '+%F %T')] Container started: $container_id"
   ACTIVE_CONTAINER="$container"
   docker_cmd logs -f "$container" &
@@ -185,6 +191,12 @@ run_dwd_sync() {
   ACTIVE_LOGS_PID=""
   ACTIVE_CONTAINER=""
 
+  if [[ -n "$disclosure_as_of" && "$exit_code" == "20" ]]; then
+    echo "[$(date '+%F %T')] Weekday disclosure failed for $table. Continuing with the other tables."
+    notify_dingtalk "工作日公告增量失败 [$RUN_LABEL]" \
+      "$table ($disclosure_as_of)"$'\n\n'"$(container_log_tail "$container")"
+    return 0
+  fi
   if [[ "$exit_code" != "0" ]]; then
     echo "[$(date '+%F %T')] DWD sync failed: $table exited with code $exit_code"
     DWD_SYNC_HAD_FAILURE=1

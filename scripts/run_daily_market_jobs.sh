@@ -73,6 +73,13 @@ main() {
       "tushare-dwd-sync-fund-portfolio|$DWD_SYNC_IMAGE|dwd_fund_portfolio"
     )
   fi
+  local disclosure_as_of=""
+  if [[ "$UPDATE_TYPE" == "incremental" ]]; then
+    disclosure_as_of="$(TZ=Asia/Shanghai date +%F)"
+    dwd_sync_tasks+=(
+      "tushare-dwd-sync-fund-portfolio|$DWD_SYNC_IMAGE|dwd_fund_portfolio"
+    )
+  fi
   dwd_sync_tasks+=(
     "tushare-dwd-sync-dc-concept|$DWD_SYNC_IMAGE|dwd_dc_concept"
     "tushare-dwd-sync-dc-concept-cons|$DWD_SYNC_IMAGE|dwd_dc_concept_cons"
@@ -102,6 +109,16 @@ main() {
   echo "[$(date '+%F %T')] DWD sync tasks started."
   for entry in "${dwd_sync_tasks[@]}"; do
     IFS="|" read -r container image table <<< "$entry"
+    if [[ -n "$disclosure_as_of" ]]; then
+      case "$table" in
+        dwd_stock_financial_indicator|dwd_stock_income|dwd_stock_balance_sheet|dwd_stock_cashflow|dwd_stock_dividend|\
+        dwd_stock_share_float|dwd_stock_research_report|dwd_stock_top10_holders|dwd_stock_top10_floatholders|\
+        dwd_stock_main_business|dwd_fund_portfolio)
+          run_dwd_sync "$container" "$image" "$table" "$disclosure_as_of"
+          continue
+          ;;
+      esac
+    fi
     run_dwd_sync "$container" "$image" "$table"
   done
   if [[ "$DWD_SYNC_HAD_FAILURE" != "0" ]]; then
