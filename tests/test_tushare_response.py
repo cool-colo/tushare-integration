@@ -681,12 +681,16 @@ class TushareResponseTest(unittest.TestCase):
         self.assertEqual(post.call_count, 2)
         sleep.assert_called_once_with(60)
 
-    def test_cyq_chips_skips_only_confirmed_completed_windows(self):
+    def test_cyq_chips_uses_latest_trade_date_by_default(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(database=SimpleNamespace(db_name="default"))
         fake_db = DummyDB(
             [
-                pd.DataFrame({"start_date": [pd.Timestamp("2018-01-02")], "end_date": [pd.Timestamp("2026-05-08")]}),
+                pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-05-08")]}),
                 pd.DataFrame({"trade_date": pd.to_datetime(["2026-05-11"])}),
             ]
         )
@@ -694,11 +698,15 @@ class TushareResponseTest(unittest.TestCase):
         trade_dates = spider.get_missing_trade_dates(fake_db, "000565.SZ")
 
         self.assertEqual(trade_dates["trade_date"].dt.strftime("%Y%m%d").tolist(), ["20260511"])
-        self.assertIn("trade_date <= '2026-05-08'", fake_db.queries[-1])
+        self.assertIn("trade_date > '2026-05-08'", fake_db.queries[-1])
         self.assertNotIn("NOT IN", fake_db.queries[-1])
 
     def test_cyq_chips_can_opt_into_gap_backfill(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(database=SimpleNamespace(db_name="default"))
         spider.custom_settings = spider.custom_settings | {"BACKFILL_GAPS": True}
         fake_db = DummyDB([pd.DataFrame({"trade_date": pd.to_datetime(["2022-05-24"])})])
@@ -706,14 +714,18 @@ class TushareResponseTest(unittest.TestCase):
         trade_dates = spider.get_missing_trade_dates(fake_db, "000565.SZ")
 
         self.assertEqual(trade_dates["trade_date"].dt.strftime("%Y%m%d").tolist(), ["20220524"])
-        self.assertNotIn("AND NOT", fake_db.queries[-1])
+        self.assertIn("trade_date NOT IN", fake_db.queries[-1])
 
     def test_cyq_chips_bounds_missing_dates_to_listing_window(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(database=SimpleNamespace(db_name="default"))
         fake_db = DummyDB(
             [
-                pd.DataFrame(columns=["start_date", "end_date"]),
+                pd.DataFrame({"latest_trade_date": [pd.NaT]}),
                 pd.DataFrame({"trade_date": pd.to_datetime(["2021-12-15"])}),
             ]
         )
@@ -731,6 +743,10 @@ class TushareResponseTest(unittest.TestCase):
 
     def test_cyq_chips_start_requests_uses_current_stock_code(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(database=SimpleNamespace(db_name="default"))
         fake_db = DummyDB(
             [
@@ -741,7 +757,7 @@ class TushareResponseTest(unittest.TestCase):
                         "delist_date": [pd.NaT],
                     }
                 ),
-                pd.DataFrame({"start_date": [pd.Timestamp("2018-01-02")], "end_date": [pd.Timestamp("2026-05-08")]}),
+                pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-05-08")]}),
                 pd.DataFrame({"trade_date": pd.to_datetime(["2026-05-11"])}),
             ]
         )
@@ -757,6 +773,10 @@ class TushareResponseTest(unittest.TestCase):
 
     def test_cyq_chips_chunks_trade_dates_into_range_requests(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(
             database=SimpleNamespace(db_name="default"),
             cyq_chips_request_chunk_trade_days=2,
@@ -770,7 +790,7 @@ class TushareResponseTest(unittest.TestCase):
                         "delist_date": [pd.NaT],
                     }
                 ),
-                pd.DataFrame({"start_date": [pd.Timestamp("2018-01-02")], "end_date": [pd.Timestamp("2026-05-08")]}),
+                pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-05-08")]}),
                 pd.DataFrame(
                     {"trade_date": pd.to_datetime(["2026-05-11", "2026-05-12", "2026-05-13"])}
                 ),
@@ -790,6 +810,10 @@ class TushareResponseTest(unittest.TestCase):
 
     def test_cyq_chips_respects_per_run_request_cap(self):
         spider = CyqChipsSpider()
+        spider.progress_store = mock.Mock()
+        spider.progress_store.get_completed_windows.return_value = []
+        spider.progress_store.get_pending_windows.return_value = []
+        spider.progress_store.get_last_attempts.return_value = {}
         spider.spider_settings = DummySpiderSettings(
             database=SimpleNamespace(db_name="default"),
             cyq_chips_request_chunk_trade_days=1,
@@ -804,7 +828,7 @@ class TushareResponseTest(unittest.TestCase):
                         "delist_date": [pd.NaT],
                     }
                 ),
-                pd.DataFrame({"start_date": [pd.Timestamp("2018-01-02")], "end_date": [pd.Timestamp("2026-05-08")]}),
+                pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-05-08")]}),
                 pd.DataFrame({"trade_date": pd.to_datetime(["2026-05-11", "2026-05-12"])}),
             ]
         )
