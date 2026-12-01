@@ -178,7 +178,7 @@ UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 
 ### 工作日财务与公告增量
 
-在 `config.yaml` 的 `disclosure_incremental.enabled_tables` 中列出已验证的 DWD 表名，即可在工作日 DWD 阶段先采集该表的增量，再按原规则同步 DWD。默认名单为空。周六 `UPDATE_TYPE=full` 保留原有采集和发布流程。
+每日脚本在工作日 DWD 阶段固定采集下列各表的增量，再按原规则同步 DWD。基金持仓按 `config.yaml` 的 `disclosure_incremental.fund_codes` 采集，名单为空时跳过。周六 `UPDATE_TYPE=full` 保留原有采集和发布流程。
 
 | DWD 表 | 工作日请求范围 |
 |---|---|
@@ -192,22 +192,10 @@ UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 
 自然日窗口包含批次开始的北京时间当天。20:00 后更新的当日分红可由下一次工作日回扫收录。基金报告期退出 60 天窗口后，新增披露和修订由全量任务采集。
 
-以下示例启用 11 项，并配置 5 只宽基 ETF 和 5 只场外基金。
+以下示例配置 5 只宽基 ETF 和 5 只场外基金。
 
 ```yaml
 disclosure_incremental:
-  enabled_tables:
-    - dwd_stock_balance_sheet
-    - dwd_stock_cashflow
-    - dwd_stock_income
-    - dwd_stock_financial_indicator
-    - dwd_stock_main_business
-    - dwd_stock_dividend
-    - dwd_stock_research_report
-    - dwd_stock_share_float
-    - dwd_stock_top10_holders
-    - dwd_stock_top10_floatholders
-    - dwd_fund_portfolio
   fund_codes:
     - '510300.SH'  # 华泰柏瑞沪深300ETF
     - '510500.SH'  # 南方中证500ETF
@@ -221,7 +209,7 @@ disclosure_incremental:
     - '000001.OF'  # 华夏成长混合
 ```
 
-按季末取数时，根据 Tushare 返回的 `has_more` 分页并检查跨页重复。非空响应缺少该标记时，只有返回行数低于 `row_limits` 中为该 DWD 表配置的已核实上限才能判为完整。分红使用公开上限 2,000 行。启用前用获授权的测试账号验证各接口续页，以及基金 `start_date/end_date` 确实按报告期筛选。基金需同时启用 `dwd_fund_portfolio` 并填写 `fund_codes`。
+按季末取数时，根据 Tushare 返回的 `has_more` 分页并检查跨页重复。非空响应缺少该标记时，只有返回行数低于 `row_limits` 中为该 DWD 表配置的已核实上限才能判为完整。分红使用公开上限 2,000 行。上线前用获授权的测试账号验证各接口续页，以及基金 `start_date/end_date` 确实按报告期筛选。
 
 当一张表的采集失败时，同批次的其他表继续运行。待重试范围记录在 `logs/disclosure-incremental`，再次运行时优先重试。增量回扫通过原有 RAW/ODS 和 DWD 版本逻辑入库。
 

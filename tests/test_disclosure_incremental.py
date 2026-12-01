@@ -146,7 +146,7 @@ def test_retry_publishes_nothing_until_all_scopes_succeed(monkeypatch, tmp_path)
     table = disclosure.DIVIDEND_TABLE
     manager = Mock()
     manager.settings = SimpleNamespace(
-        disclosure_incremental=DisclosureIncrementalConfig(enabled_tables=[table]),
+        disclosure_incremental=DisclosureIncrementalConfig(),
         tushare_point=10000,
         get_download_delay=lambda: 0,
     )
@@ -194,9 +194,9 @@ def test_retry_publishes_nothing_until_all_scopes_succeed(monkeypatch, tmp_path)
     manager.sync_table.assert_called_once_with(table)
 
 
-def test_cli_isolates_enabled_failure_and_disabled_fund_does_not_publish(monkeypatch, tmp_path):
+def test_cli_always_collects_scheduled_tables_and_skips_funds_with_empty_list(monkeypatch, tmp_path):
     manager = Mock()
-    manager.settings.disclosure_incremental = DisclosureIncrementalConfig(enabled_tables=[RESEARCH, disclosure.FUND_TABLE])
+    manager.settings.disclosure_incremental = DisclosureIncrementalConfig()
     monkeypatch.setattr(commands, "DWDManager", lambda: manager)
     sync = Mock(side_effect=RuntimeError("source failed"))
     monkeypatch.setattr(disclosure, "sync_incremental", sync)
@@ -209,14 +209,23 @@ def test_cli_isolates_enabled_failure_and_disabled_fund_does_not_publish(monkeyp
     assert sync.call_args.args == (manager, RESEARCH, dt.date(2026, 1, 1), tmp_path)
     assert runner.invoke(commands.dwd_app, ["sync-disclosure", disclosure.FUND_TABLE]).exit_code == 0
     manager.sync_table.assert_not_called()
+    sync.assert_called_once()
+
+    # An old config can still be mounted while upgrading. Its switch has no effect.
+    old = {"enabled_tables": [], "fund_codes": ["000001.OF"]}
+    manager.settings.disclosure_incremental = DisclosureIncrementalConfig.model_validate(old)
+    assert manager.settings.disclosure_incremental.model_dump() == {"row_limits": {}, "fund_codes": ["000001.OF"]}
+    sync.side_effect = None
     assert runner.invoke(commands.dwd_app, ["sync-disclosure", BALANCE]).exit_code == 0
-    manager.sync_table.assert_called_once_with(BALANCE)
+    assert sync.call_args.args[1] == BALANCE
+    assert runner.invoke(commands.dwd_app, ["sync-disclosure", disclosure.FUND_TABLE]).exit_code == 0
+    assert sync.call_args.args[1] == disclosure.FUND_TABLE
 
 
 def test_staged_data_reuses_raw_and_ods_writes_with_actual_batch_metadata(monkeypatch, tmp_path):
     manager = Mock()
     manager.settings = SimpleNamespace(
-        disclosure_incremental=DisclosureIncrementalConfig(enabled_tables=[RESEARCH]),
+        disclosure_incremental=DisclosureIncrementalConfig(),
         tushare_point=10000,
         get_download_delay=lambda: 0,
     )
@@ -264,11 +273,12 @@ def test_all_specs_have_a_daily_command_route_and_matching_source_columns():
         assert table in script[script.index('case "$table"'):script.index("esac")]
 
 
-def test_documented_config_enables_the_full_weekday_set_and_ten_distinct_funds():
+def test_documented_config_has_ten_distinct_funds_and_no_table_switch():
     doc = (Path(__file__).resolve().parents[1] / "docs/usage.md").read_text()
     example = "disclosure_incremental:\n" + doc.split("disclosure_incremental:\n", 1)[1].split("```", 1)[0]
-    config = DisclosureIncrementalConfig.model_validate(yaml.safe_load(example)["disclosure_incremental"])
-    assert set(config.enabled_tables) == disclosure.PULLS.keys()
+    settings = yaml.safe_load(example)["disclosure_incremental"]
+    assert "enabled_tables" not in settings
+    config = DisclosureIncrementalConfig.model_validate(settings)
     assert len(set(config.fund_codes)) == 10
 
 

@@ -370,7 +370,7 @@ def sync_dwd_table(
     manager.sync_table(table_name, validation_mode=resolved_mode, skip_validation=skip_validation)
 
 
-@dwd_app.command('sync-disclosure', help="Collect an enabled weekday disclosure window, then sync its DWD")
+@dwd_app.command('sync-disclosure', help="Collect a weekday disclosure window, then sync its DWD")
 def sync_disclosure(
     table_name: str,
     as_of_date: str | None = typer.Option(None, "--as-of-date"),
@@ -381,14 +381,8 @@ def sync_disclosure(
     if table_name not in PULLS:
         raise typer.BadParameter(f"Unsupported disclosure table: {table_name}")
     manager = DWDManager()
-    config = manager.settings.disclosure_incremental
-    if set(config.enabled_tables) - PULLS.keys():
-        raise typer.BadParameter("disclosure_incremental.enabled_tables contains an unknown DWD table")
-    if table_name not in config.enabled_tables or (table_name == FUND_TABLE and not config.fund_codes):
-        if table_name == FUND_TABLE:
-            print("Weekday fund holdings skipped. Enable the table and configure important funds to collect it.")
-        else:
-            manager.sync_table(table_name)
+    if table_name == FUND_TABLE and not manager.settings.disclosure_incremental.fund_codes:
+        print("Weekday fund holdings skipped. Configure important funds to collect it.")
         return
 
     today = dt.datetime.now(BEIJING).date()

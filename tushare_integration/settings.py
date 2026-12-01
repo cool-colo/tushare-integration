@@ -11,7 +11,7 @@ from math import floor
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, Field, PositiveInt
+from pydantic import BaseModel, BeforeValidator, Field, PositiveInt, model_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 point_frequency = [
@@ -123,11 +123,17 @@ class QualityConfig(BaseModel):
 
 
 class DisclosureIncrementalConfig(BaseModel):
-    enabled_tables: list[str] = Field(default_factory=list)
     row_limits: dict[str, PositiveInt] = Field(default_factory=dict)
     fund_codes: list[str] = Field(default_factory=list)
 
     model_config = SettingsConfigDict(extra='forbid')
+
+    @model_validator(mode="before")
+    @classmethod
+    def remove_legacy_table_switch(cls, value):
+        if isinstance(value, dict) and "enabled_tables" in value:
+            return {key: setting for key, setting in value.items() if key != "enabled_tables"}
+        return value
 
 
 # 使用pydantic定义数据模型
