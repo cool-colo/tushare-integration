@@ -16,6 +16,7 @@ class ReportRCSpider(TSCodeSpider):
     # 更新日期不固定，定期用TSCodeSpider更新
     name = "stock/special/report_rc"
     api_name = "report_rc"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "report_rc", "BASIC_TABLE": "stock_basic"}
 
 
@@ -342,6 +343,7 @@ class HKHoldSpider(DailySpider):
 class StkSurvSpider(TSCodeSpider):
     name = "stock/special/stk_surv"
     api_name = "stk_surv"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "stk_surv", "BASIC_TABLE": "stock_basic"}
 
 

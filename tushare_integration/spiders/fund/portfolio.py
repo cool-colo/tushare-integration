@@ -5,7 +5,7 @@ import json
 import pandas as pd
 
 from tushare_integration.items import TushareIntegrationItem
-from tushare_integration.spiders.tushare import TushareRequestRateLimiter, TushareSpider
+from tushare_integration.spiders.tushare import FULL_HISTORY_START, TushareRequestRateLimiter, TushareSpider
 
 
 class FundPortfolioSpider(TushareSpider):
@@ -41,6 +41,10 @@ class FundPortfolioSpider(TushareSpider):
 
     def get_request_end_date(self):
         return datetime.date.today()
+
+    def get_history_start_date(self) -> datetime.date:
+        configured = pd.to_datetime(self.spider_settings.default_min_cal_date).date()
+        return max(configured, FULL_HISTORY_START) if self.is_full_job() else configured
 
     def start_requests(self):
         self.logger.info(
@@ -145,9 +149,12 @@ class FundPortfolioSpider(TushareSpider):
             # Start holdings only after both source markets reach an explicit
             # empty page. A discovery failure must not begin a partial-universe
             # ingestion.
+            date_filter = {}
+            if self.is_full_job():
+                date_filter["start_date"] = self.get_history_start_date().strftime("%Y%m%d")
             for ts_code in sorted(self.fund_codes):
                 yield self.get_scrapy_request(
-                    params={"ts_code": ts_code, "offset": 0, "limit": self.PAGE_LIMIT}
+                    params={"ts_code": ts_code, "offset": 0, "limit": self.PAGE_LIMIT} | date_filter
                 )
 
     def parse(self, response, **kwargs):
@@ -195,7 +202,7 @@ class FundPortfolioSpider(TushareSpider):
         progress["pages"] += 1
         progress["source_rows"] += len(data)
 
-        start_date = pd.to_datetime(self.spider_settings.default_min_cal_date).date()
+        start_date = self.get_history_start_date()
         eligible_data = data.loc[end_dates.dt.date >= start_date].copy()
         progress["stored_rows"] += len(eligible_data)
         unique_rows = eligible_data.drop_duplicates()
@@ -220,9 +227,7 @@ class FundPortfolioSpider(TushareSpider):
             ts_code, offset, len(data), len(eligible_data), progress["source_rows"], progress["stored_rows"],
         )
 
-        # Send eligible rows to the normal storage pipeline immediately. The
-        # API is queried for full per-fund history because ts_code is mandatory;
-        # preserve the configured historical boundary locally.
+        # Apply the history boundary locally as well as in full-job requests.
         if not eligible_data.empty:
             yield TushareIntegrationItem(data=eligible_data)
         # Follow-up pages stay in Scrapy so timeouts, retries and interruption

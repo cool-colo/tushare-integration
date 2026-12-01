@@ -213,17 +213,11 @@ class StkAuctionCSpider(DailySpider):
 class StkNineTurnSpider(TSCodeSpider):
     name = "stock/quotes/stk_nineturn"
     api_name = "stk_nineturn"
+    full_start_date_format = "%Y-%m-%d %H:%M:%S"
     custom_settings = {"TABLE_NAME": "stk_nineturn", "BASIC_TABLE": "stock_basic"}
 
-    def start_requests(self):
-        table_name = self.custom_settings.get('BASIC_TABLE')
-        conn = self.get_db_engine()
-        db_name = self.spider_settings.database.db_name
-
-        ts_codes = conn.query_df(f"SELECT ts_code FROM {db_name}.{table_name}")
-
-        for ts_code in ts_codes['ts_code']:
-            yield self.get_scrapy_request(params={"ts_code": ts_code, "freq": "daily"})
+    def get_ts_code_params(self, ts_code: str) -> dict[str, str]:
+        return super().get_ts_code_params(ts_code) | {"freq": "daily"}
 
 
 class StkAHComparisonSpider(DailySpider):

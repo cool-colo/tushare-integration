@@ -29,6 +29,7 @@ TUSHARE_EMPTY_DATA_MESSAGE_FRAGMENTS = (
     "暂无数据",
     "无数据",
 )
+FULL_HISTORY_START = datetime.date(2015, 1, 1)
 
 
 class TushareRequestRateLimiter:
@@ -88,6 +89,9 @@ class TushareSpider(scrapy.Spider):
 
     def start_requests(self):
         yield self.get_scrapy_request()
+
+    def is_full_job(self) -> bool:
+        return getattr(self, "job_update_type", None) == "full"
 
     def parse(self, response, **kwargs):
         item = self.parse_response(response, **kwargs)
@@ -365,6 +369,13 @@ class DailySpider(TushareSpider):
 class TSCodeSpider(TushareSpider):
     name: str
     custom_settings = {'BASIC_TABLE': 'stock_basic'}
+    full_start_date_format: str | None = None
+
+    def get_ts_code_params(self, ts_code: str) -> dict[str, str]:
+        params = {"ts_code": ts_code}
+        if self.full_start_date_format and self.is_full_job():
+            params["start_date"] = FULL_HISTORY_START.strftime(self.full_start_date_format)
+        return params
 
     def start_requests(self):
         table_name = self.custom_settings.get('BASIC_TABLE')
@@ -374,7 +385,7 @@ class TSCodeSpider(TushareSpider):
         ts_codes = conn.query_df(f"SELECT ts_code FROM {db_name}.{table_name}")
 
         for ts_code in ts_codes['ts_code']:
-            yield self.get_scrapy_request(params={"ts_code": ts_code})
+            yield self.get_scrapy_request(params=self.get_ts_code_params(ts_code))
 
 
 class FinancialReportSpider(TushareSpider):
@@ -388,11 +399,11 @@ class FinancialReportSpider(TushareSpider):
         else:
             return self.request_with_ts_code()
 
-    @staticmethod
-    def get_all_period():
+    def get_all_period(self):
         # 获取所有的period
         periods = []
-        for year in range(2010, datetime.datetime.now().year + 1):
+        first_year = FULL_HISTORY_START.year if self.is_full_job() else 2010
+        for year in range(first_year, datetime.datetime.now().year + 1):
             for end_date in [f"{year}0331", f"{year}0630", f"{year}0930", f"{year}1231"]:
                 periods.append(end_date)
         return periods

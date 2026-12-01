@@ -10,11 +10,11 @@ python main.py run spider stock/basic/trade_cal
 python main.py dwd sync dwd_fund_portfolio --validation-mode strict
 ```
 
-`jobs.yaml` registers the full holdings refresh. The weekday batch can collect [configured important funds](usage.md#工作日财务与公告增量) over the last 60 calendar days of report periods. It skips weekday fund collection when the important-fund list is empty. Tushare began enforcing `ts_code` on `fund_portfolio` requests on 2026-11-05 even though its parameter description still said that `period` alone was accepted. The full spider obtains the fund universe from Tushare `fund_basic` and requests each source fund's holdings history.
+`jobs.yaml` registers the full holdings refresh. The weekday batch can collect [configured important funds](usage.md#工作日财务与公告增量) over the last 60 calendar days of report periods. It skips weekday fund collection when the important-fund list is empty. Tushare began enforcing `ts_code` on `fund_portfolio` requests on 2026-11-05 even though its parameter description still said that `period` alone was accepted. The full spider obtains the fund universe from Tushare `fund_basic` and requests each fund's holdings from report periods beginning on 2015-01-01.
 
 Fund discovery explicitly requests both `E` (exchange-traded) and `O` (off-exchange) markets. `fund_basic` documents a 15,000-row single-request maximum, so each market is paginated with `limit=15000` and increasing offsets until an explicit empty page. A short page is not treated as completion because the server can impose a lower effective cap. A repeated discovery page, blank code, empty market, or page safety limit fails the run instead of silently accepting a truncated universe. Codes repeated by the source are logged and scheduled only once. Holdings requests begin only after both markets complete, so a discovery failure cannot start a partial-universe ingestion.
 
-Each `fund_portfolio` request includes one `ts_code`, `offset`, and `limit=8000`; subsequent offsets advance by the number of source rows until an empty response. Short pages do not prove completion. A row for another fund, an invalid report date, or a future report date fails the run. The API call returns the fund's history, so the spider locally retains only rows whose `end_date` is on or after `default_min_cal_date` (default `2010-01-01`). This preserves the configured history boundary without treating another data source as a fallback. Tushare documents 200 requests/minute at 5000 points and 500 at 8000; the spider applies that endpoint allowance with the configured safety ratio and respects any slower user limit.
+Each `fund_portfolio` request includes one `ts_code`, `offset`, and `limit=8000`. Full jobs also send `start_date` on every page. The spider applies the same report-period lower bound to the returned `end_date` before writing. Offsets advance by the number of source rows until an empty response. A row for another fund, an invalid report date, or a future report date fails the run. Tushare documents 200 requests/minute at 5000 points and 500 at 8000. The spider applies that endpoint allowance with the configured safety ratio and respects any slower user limit.
 
 Although Tushare describes the endpoint as quarterly updated, the source also returns legitimate first-period snapshots whose `end_date` is not a calendar quarter end. Observed examples include `159146.SZ` (`end_date=20260113`, `ann_date=20260115`) and `159849.SZ` (`end_date=20210223`, `ann_date=20210225`), both near fund inception. These rows are retained as distinct source observations. Date validation requires a real report date no later than its announcement; it does not rewrite or discard the source date.
 
@@ -24,13 +24,13 @@ Each eligible page is immediately yielded to the normal storage pipeline. Follow
 
 At startup the spider logs `per-fund streaming pagination`, page limits, and the loaded code path. Requests without `ts_code` identify an old image. Code changes take effect only after restarting that process, or rebuilding and restarting its image when using Docker.
 
-`DEFAULT_MIN_CAL_DATE` can narrow which returned rows are stored for a one-off backfill. It no longer avoids requesting older source history because Tushare requires the per-fund query shape. For example, to store only reports after `20230630`:
+`DEFAULT_MIN_CAL_DATE` can move the full-job start date later for a single run. For example, to request and store reports beginning on `20230701`:
 
 ```shell
 DEFAULT_MIN_CAL_DATE=2023-07-01 python main.py run job fund/portfolio --update-type full
 ```
 
-Stop the previous process first; running processes do not load code edits. This override narrows stored rows for that invocation only. Later regular full refreshes should retain the normal configured start date so old source corrections can still be observed.
+The override applies to that invocation only.
 
 The business key is `(ts_code, ann_date, end_date, symbol)`. `ts_code` identifies the fund and `symbol` the held stock. Different funds and announcements are preserved separately. DWD uses `stock:<symbol>` for `instrument_id`, retains the fund code, and adds `fund:<ts_code>` as `fund_id`; the fund is not treated as a stock. `fund_basic` is used only as the Tushare code-universe request and is not substituted for holdings data.
 

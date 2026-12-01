@@ -112,6 +112,29 @@ class FundPortfolioTest(unittest.TestCase):
                 self.fund_basic_response(["510300.SH", "001753.OF"], offset=2)
             ))
 
+    def test_full_job_requests_report_period_start_on_every_page(self):
+        self.spider.job_update_type = "full"
+        self.spider.spider_settings.default_min_cal_date = "2010-01-01"
+        self.spider.completed_fund_markets.add("E")
+        list(self.spider.parse_fund_basic(self.fund_basic_response(["001753.OF"], market="O")))
+        [request] = list(self.spider.parse_fund_basic(self.fund_basic_response([], market="O", offset=1)))
+        params = json.loads(request.body)["params"]
+        self.assertEqual(params, {"ts_code": "001753.OF", "start_date": "20150101", "offset": 0, "limit": 8000})
+
+        old, boundary = self.row(), self.row()
+        old[2] = "20141231"
+        boundary[2] = "20150101"
+        response = TextResponse(
+            url=request.url, request=request,
+            body=json.dumps({"code": 0, "data": {"fields": self.fields, "items": [old, boundary]}}).encode(),
+            encoding="utf-8",
+        )
+        item, continuation = list(self.spider.parse(response))
+        self.assertEqual(item["data"]["end_date"].tolist(), ["20150101"])
+        self.assertEqual(json.loads(continuation.body)["params"], params | {"offset": 2})
+        self.spider.spider_settings.default_min_cal_date = "2023-07-01"
+        self.assertEqual(self.spider.get_history_start_date().isoformat(), "2023-07-01")
+
     def test_empty_fund_basic_market_fails_instead_of_running_partial_universe(self):
         with self.assertRaisesRegex(RuntimeError, "no fund codes for market=O"):
             list(self.spider.parse_fund_basic(self.fund_basic_response([], market="O")))

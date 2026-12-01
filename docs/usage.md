@@ -176,6 +176,8 @@ python main.py run job stock/quotes --update-type full
 UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 ```
 
+周六全量从 2015 年起按报告期重扫财报、财务指标、主营业务、预约披露及两张前十大股东表，新股从 2015 年起按日期区间请求。基金持仓和支持起始日期的逐股请求也以 2015 年为下限。股票更名和转融资交易汇总从 2025 年起请求。股票更名筛选使用公告日，公告日缺失的记录可能无法通过该窗口补采。已有历史记录继续保留。
+
 ### 工作日财务与公告增量
 
 每日脚本在工作日 DWD 阶段固定采集下列各表的增量，再按原规则同步 DWD。基金持仓按 `config.yaml` 的 `disclosure_incremental.fund_codes` 采集，名单为空时跳过。周六 `UPDATE_TYPE=full` 保留原有采集和发布流程。

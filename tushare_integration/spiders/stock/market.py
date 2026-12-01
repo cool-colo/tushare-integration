@@ -51,18 +51,21 @@ class PledgeStatSpider(TSCodeSpider):
 class PledgeDetailSpider(TSCodeSpider):
     name = "stock/market/pledge_detail"
     api_name = "pledge_detail"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "pledge_detail", "BASIC_TABLE": "stock_basic"}
 
 
 class RepurchaseSpider(TSCodeSpider):
     name = "stock/market/repurchase"
     api_name = "repurchase"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "repurchase", "BASIC_TABLE": "stock_basic"}
 
 
 class ShareFloatSpider(TSCodeSpider):
     name = "stock/market/share_float"
     api_name = "share_float"
+    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "share_float", "BASIC_TABLE": "stock_basic"}
 
     # The endpoint silently caps a response at 6,000 rows. A single IPO can
@@ -77,13 +80,11 @@ class ShareFloatSpider(TSCodeSpider):
         )
 
         for ts_code in ts_codes["ts_code"]:
-            yield self.get_scrapy_request(
-                params={"ts_code": ts_code, "offset": 0, "limit": self.PAGE_LIMIT}
-            )
+            params = self.get_ts_code_params(ts_code) | {"offset": 0, "limit": self.PAGE_LIMIT}
+            yield self.get_scrapy_request(params=params)
 
     def parse(self, response, **kwargs):
         params = response.meta.get("params", {})
-        ts_code = params["ts_code"]
         limit = int(params.get("limit", self.PAGE_LIMIT))
         offset = int(params.get("offset", 0))
 
@@ -97,7 +98,7 @@ class ShareFloatSpider(TSCodeSpider):
 
             offset += limit
             page = self.request_with_requests(
-                params={"ts_code": ts_code, "offset": offset, "limit": limit}
+                params=params | {"offset": offset, "limit": limit}
             )
 
         if not all_data:
