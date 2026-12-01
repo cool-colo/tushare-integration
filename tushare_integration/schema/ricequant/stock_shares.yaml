@@ -1,0 +1,45 @@
+id: 3102
+api_name: "get_shares"
+name: ricequant_stock_shares
+comment: 米筐独立源层；source_current_sdk_daily_expanded；不与Tushare补值
+dependencies: []
+primary_key:
+  - trading_date
+  - order_book_id
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: total
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: circulation_a
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: non_circulation_a
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: total_a
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: preferred_shares
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: free_circulation
+    data_type: float
+    nullable: true
+    comment: "股本，股；SDK向交易日展开的当前权威值"
+  - name: rice_create_tm
+    data_type: datetime
+    nullable: true
+    comment: "米筐入库时间；不是公开可用时间"

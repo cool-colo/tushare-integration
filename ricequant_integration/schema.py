@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ricequant_integration.financial_fields import FINANCIAL_FIELDS_BY_DATASET
+from ricequant_integration.matrix_sources import MATRIX_SOURCES
 
 
 @dataclass(frozen=True)
@@ -553,6 +554,15 @@ CREATE TABLE IF NOT EXISTS `{database}`.`ricequant_run_event` (
 PARTITION BY toYYYYMM(event_time)
 ORDER BY (run_id, event_time, event_id)
 """
+
+
+for _source in MATRIX_SOURCES.values():
+    TABLE_SCHEMAS[_source.table] = TableSchema(
+        name=_source.table,
+        columns_sql=",\n".join(f"`{column.name}` {column.sql_type}" for column in _source.columns) + ",\n" + METADATA_COLUMNS,
+        partition_by=f"toYYYYMM({_source.date_column})",
+        order_by=_source.keys,
+    )
 
 
 ESTIMATE_DDL = """

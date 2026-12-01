@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
+from ricequant_integration.matrix_sources import MATRIX_SOURCES
+
 
 class TimeSemantics(StrEnum):
     TRADING_DATE = "trading_date"
@@ -12,6 +14,7 @@ class TimeSemantics(StrEnum):
     SOURCE_UPDATE_TIME = "source_update_time"
     SNAPSHOT = "snapshot"
     EFFECTIVE_DATE = "effective_date"
+    ANNOUNCEMENT_DATE = "announcement_date"
 
 
 @dataclass(frozen=True)
@@ -331,6 +334,17 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
         dependencies=("trading_calendar", "instruments"),
     ),
 }
+
+
+for _name, _source in MATRIX_SOURCES.items():
+    DATASET_SPECS[_name] = DatasetSpec(
+        name=_name, table=_source.table,
+        time_semantics=(TimeSemantics.ANNOUNCEMENT_DATE if _source.announcement else TimeSemantics.TRADING_DATE),
+        primary_key=_source.keys,
+        partition_expression=f"toYYYYMM({_source.date_column})",
+        cadence="monthly", mutable_days=_source.rescan_days,
+        dependencies=("trading_calendar", "instruments"),
+    )
 
 
 DEFAULT_INDEXES: tuple[str, ...] = (

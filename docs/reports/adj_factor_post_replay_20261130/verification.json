@@ -1,0 +1,15 @@
+{
+  "interval_endpoints_independently_checked": 177534,
+  "interval_category_stock_counts_match": true,
+  "direct_latest_endpoint_checks": 186,
+  "latest_endpoint_value_and_batch_mismatches": 0,
+  "known_source_discrepancy_dates_in_2015_scope": 7910,
+  "known_source_dates_still_different_ge_1pct": 0,
+  "known_source_dates_exactly_match": 7910,
+  "before_non_event_changes_ge_1pct_same_dates": 126,
+  "after_non_event_changes_ge_1pct_same_dates": 97,
+  "remaining_non_event_lifecycle": {
+    "on_or_after_recorded_delisting_date": 87,
+    "needs_company_action_or_lifecycle_check": 10
+  }
+}

@@ -335,6 +335,26 @@ calendar_map AS (
         calendar_lookup_select = (
             f",\n        {spec['calendar_date_expr']} AS _calendar_lookup_date" if spec.get("calendar_date_expr") else ""
         )
+        if spec.get("source_current_values"):
+            if detect_conflicts or quarantine:
+                raise ValueError("current-value sources cannot fabricate observation-version chains")
+            # New RiceQuant ODS tables publish unique authoritative keys, not a
+            # raw version log. Avoid two full-table window sorts, and do not
+            # represent our daily observations as source revision histories.
+            return f"""
+INSERT INTO {db_name}.{target_table_name}
+{with_clause}
+SELECT
+    {source_column_select},
+    {derived_column_select}
+FROM (
+    SELECT {source_alias}.*, {FAR_FUTURE_TS_SQL} AS _next_sys_from
+        {calendar_lookup_select}
+    FROM {db_name}.{spec['source']['table_name']} {source_alias}
+    WHERE {source_filter_sql}
+) {source_alias}
+{calendar_join}
+"""
         conflict_select = ""
         previous_time_select = ""
         conflict_filter = ""

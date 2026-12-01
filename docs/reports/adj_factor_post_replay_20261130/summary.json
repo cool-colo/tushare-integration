@@ -1,0 +1,215 @@
+{
+  "compared_rows": 11871700,
+  "compared_stocks": 5383,
+  "categories": {
+    "difference_ge_1pct": 1137473,
+    "difference_ge_01pct": 1571361,
+    "difference_lt_01pct": 6431819,
+    "equal_at_4dp": 2100103,
+    "exact_equal": 630943,
+    "ambiguous_ricequant_interval": 1
+  },
+  "stocks_with_difference_ge_1pct": 425,
+  "mean_absolute_relative_difference": 0.015344551338309663,
+  "non_event_changes": 2480,
+  "non_event_changes_ge_1pct": 97,
+  "fixed_reference_comparison": {
+    "common_rows": 11861382,
+    "before_categories": {
+      "difference_ge_1pct": 1138510,
+      "difference_ge_01pct": 1586887,
+      "difference_lt_01pct": 7966920,
+      "equal_at_4dp": 641848,
+      "exact_equal": 527217
+    },
+    "after_categories": {
+      "difference_ge_1pct": 1136748,
+      "difference_ge_01pct": 1569833,
+      "difference_lt_01pct": 6426123,
+      "equal_at_4dp": 2097930,
+      "exact_equal": 630748
+    },
+    "valid_common_rows": 11861382,
+    "before_mean_absolute_relative_difference": 0.015434773622019313,
+    "after_mean_absolute_relative_difference": 0.01534857101168477,
+    "current_ricequant_reference_changed_rows": 0,
+    "transitions": [
+      {
+        "before": "difference_ge_01pct",
+        "after": "difference_ge_01pct",
+        "rows": 1514291
+      },
+      {
+        "before": "difference_ge_01pct",
+        "after": "difference_ge_1pct",
+        "rows": 835
+      },
+      {
+        "before": "difference_ge_01pct",
+        "after": "difference_lt_01pct",
+        "rows": 71325
+      },
+      {
+        "before": "difference_ge_01pct",
+        "after": "equal_at_4dp",
+        "rows": 432
+      },
+      {
+        "before": "difference_ge_01pct",
+        "after": "exact_equal",
+        "rows": 4
+      },
+      {
+        "before": "difference_ge_1pct",
+        "after": "difference_ge_01pct",
+        "rows": 1
+      },
+      {
+        "before": "difference_ge_1pct",
+        "after": "difference_ge_1pct",
+        "rows": 1135023
+      },
+      {
+        "before": "difference_ge_1pct",
+        "after": "difference_lt_01pct",
+        "rows": 3486
+      },
+      {
+        "before": "difference_lt_01pct",
+        "after": "difference_ge_01pct",
+        "rows": 55541
+      },
+      {
+        "before": "difference_lt_01pct",
+        "after": "difference_ge_1pct",
+        "rows": 890
+      },
+      {
+        "before": "difference_lt_01pct",
+        "after": "difference_lt_01pct",
+        "rows": 6118200
+      },
+      {
+        "before": "difference_lt_01pct",
+        "after": "equal_at_4dp",
+        "rows": 1662031
+      },
+      {
+        "before": "difference_lt_01pct",
+        "after": "exact_equal",
+        "rows": 130258
+      },
+      {
+        "before": "equal_at_4dp",
+        "after": "difference_lt_01pct",
+        "rows": 206381
+      },
+      {
+        "before": "equal_at_4dp",
+        "after": "equal_at_4dp",
+        "rows": 435467
+      },
+      {
+        "before": "exact_equal",
+        "after": "difference_lt_01pct",
+        "rows": 26731
+      },
+      {
+        "before": "exact_equal",
+        "after": "exact_equal",
+        "rows": 500486
+      }
+    ],
+    "baseline_scoped_rows": 11861382,
+    "missing_current_keys": 0,
+    "not_in_current_comparison": 0,
+    "baseline_cutoff_utc": "2026-11-26 13:10:37.576",
+    "baseline_end_date": "2026-11-25",
+    "before_stocks_ge_1pct": 441,
+    "after_stocks_ge_1pct": 425,
+    "stocks_no_longer_ge_1pct": [
+      "000430.SZ",
+      "000615.SZ",
+      "000691.SZ",
+      "000697.SZ",
+      "000908.SZ",
+      "000998.SZ",
+      "001331.SZ",
+      "002200.SZ",
+      "002713.SZ",
+      "002742.SZ",
+      "002822.SZ",
+      "300091.SZ",
+      "300093.SZ",
+      "300125.SZ",
+      "300159.SZ",
+      "300176.SZ",
+      "300506.SZ"
+    ],
+    "stocks_newly_ge_1pct": [
+      "000693.SZ"
+    ]
+  },
+  "start_date": "2015-01-01",
+  "end_date": "2026-11-27",
+  "baseline_directory": "/home/fanglicheng/.local/state/tushare-integration/audits/adj-factor-ricequant-20261126",
+  "completed_at_utc": "2026-11-30T09:02:19.675465+00:00",
+  "rq_only_stocks": [
+    "601313.SH"
+  ],
+  "input_stable": true,
+  "database_writes": false,
+  "input_fingerprints": [
+    {
+      "source": "baseline_raw",
+      "rows": 19320461,
+      "checksum": "4609804264595607824"
+    },
+    {
+      "source": "ricequant_coverage",
+      "rows": 87760,
+      "checksum": "9182177052276181382"
+    },
+    {
+      "source": "ricequant_events",
+      "rows": 59041,
+      "checksum": "16377170591942098514"
+    },
+    {
+      "source": "tushare",
+      "rows": 19319642,
+      "checksum": "15542189398370044590"
+    }
+  ],
+  "ricequant_reference_issues": [
+    {
+      "ts_code": "600882.SH",
+      "first_date": "2026-11-27",
+      "last_date": "2026-11-27",
+      "quality": "overlap",
+      "affected_observations": 1
+    }
+  ],
+  "non_event_candidate_comparison": {
+    "comparable": true,
+    "before_count": 126,
+    "after_count": 97,
+    "removed_count": 34,
+    "added_count": 5
+  },
+  "verification": {
+    "interval_endpoints_independently_checked": 177534,
+    "interval_category_stock_counts_match": true,
+    "direct_latest_endpoint_checks": 186,
+    "latest_endpoint_value_and_batch_mismatches": 0,
+    "known_source_discrepancy_dates_in_2015_scope": 7910,
+    "known_source_dates_still_different_ge_1pct": 0,
+    "known_source_dates_exactly_match": 7910,
+    "before_non_event_changes_ge_1pct_same_dates": 126,
+    "after_non_event_changes_ge_1pct_same_dates": 97,
+    "remaining_non_event_lifecycle": {
+      "on_or_after_recorded_delisting_date": 87,
+      "needs_company_action_or_lifecycle_check": 10
+    }
+  }
+}

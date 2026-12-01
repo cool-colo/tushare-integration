@@ -1,0 +1,37 @@
+id: 3101
+api_name: "get_turnover_rate"
+name: ricequant_stock_turnover_rate
+comment: 米筐独立源层；source_current_daily；不与Tushare补值
+dependencies: []
+primary_key:
+  - trading_date
+  - order_book_id
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: today
+    data_type: float
+    nullable: true
+    comment: "米筐换手率，百分数；保留各平均窗口定义"
+  - name: week
+    data_type: float
+    nullable: true
+    comment: "米筐换手率，百分数；保留各平均窗口定义"
+  - name: month
+    data_type: float
+    nullable: true
+    comment: "米筐换手率，百分数；保留各平均窗口定义"
+  - name: year
+    data_type: float
+    nullable: true
+    comment: "米筐换手率，百分数；保留各平均窗口定义"
+  - name: current_year
+    data_type: float
+    nullable: true
+    comment: "米筐换手率，百分数；保留各平均窗口定义"

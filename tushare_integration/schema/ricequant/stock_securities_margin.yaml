@@ -1,0 +1,49 @@
+id: 3105
+api_name: "get_securities_margin"
+name: ricequant_stock_securities_margin
+comment: 米筐独立源层；source_current_daily；不与Tushare补值
+dependencies: []
+primary_key:
+  - trading_date
+  - order_book_id
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: margin_balance
+    data_type: float
+    nullable: true
+    comment: "源融资融券金额，人民币元；沪深字段覆盖不同，NULL不推算"
+  - name: buy_on_margin_value
+    data_type: float
+    nullable: true
+    comment: "源融资融券金额，人民币元；沪深字段覆盖不同，NULL不推算"
+  - name: margin_repayment
+    data_type: float
+    nullable: true
+    comment: "源融资融券金额，人民币元；沪深字段覆盖不同，NULL不推算"
+  - name: short_balance
+    data_type: float
+    nullable: true
+    comment: "源融资融券金额，人民币元；沪深字段覆盖不同，NULL不推算"
+  - name: total_balance
+    data_type: float
+    nullable: true
+    comment: "源融资融券金额，人民币元；沪深字段覆盖不同，NULL不推算"
+  - name: short_balance_quantity
+    data_type: float
+    nullable: true
+    comment: "源融券数量，股"
+  - name: short_sell_quantity
+    data_type: float
+    nullable: true
+    comment: "源融券数量，股"
+  - name: short_repayment_quantity
+    data_type: float
+    nullable: true
+    comment: "源融券数量，股"

@@ -16,7 +16,10 @@
 实际配置为 `client/thsetl-2.3.8-linux/application.yml`，权限 600，由 `.gitignore` 排除。
 同花顺服务地址、登录信息及代理配置从现有文件下载客户端复制；数据库密码已写入实际配置。
 不含凭据的模板为 `application.example.yml`。
-未配置 CSV 或 GP 文件下载路径，本环境按数据库同步准备。
+逐笔数据采用先下载 GP 文件、解压 CSV、再加载到 ClickHouse 的流程。
+GP 本地目录为 `/oss_data/public/transaction`，日期格式为 `yyyy-MM-dd`，
+`expireDays: -1` 表示不自动删除。数据库同步及自动建表保持开启。
+未配置普通 CSV 文件下载模块；GP 落地文件是高频数据入库流程的一部分。
 
 ## 启动
 
@@ -57,3 +60,15 @@ SHOW GRANTS 返回建表、写入等授权；本次未执行 DDL 或写入数据
 用户已确认逐笔数据支持写入 ClickHouse。尚未启动同步，未验证客户端 JDBC、自动建表和数据落地。
 启动后需核对实际表结构、字段类型、时间时区、
 金额与数量单位、精度、更新和删除语义以及全量/增量记录，防止仅凭行数判断同步正确。
+
+## 2026-11-30 GP 目录迁移
+
+应用户要求停止 ClickHouse 客户端，将 GP 路径由缺省的 `null` 改为
+`/oss_data/public/transaction`。迁移源为客户端目录下的 `null/`，保持日期目录和文件名。
+迁移程序逐文件比较源与目标 SHA-256，全部验证通过后才移除源文件。
+校验清单保存在 `backups/migration-20261130.json`，配置备份也保存在 `backups/`。
+完成后不自动启动客户端。
+
+此前日志存在 ClickHouse 自动建表失败：Nullable 排序键与
+`allow_nullable_key` 默认关闭冲突。本次仅迁移 GP 目录，未修改数据库表结构或该设置。
+重新启动后需继续核对失败任务的建表及入库情况。

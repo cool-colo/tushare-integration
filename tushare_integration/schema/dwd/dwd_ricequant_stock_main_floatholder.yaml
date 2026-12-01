@@ -1,0 +1,48 @@
+id: 3110
+name: dwd_ricequant_stock_main_floatholder
+comment: 米筐独立标准层；source_current_disclosure_dated；不宣称完整源修订PIT
+builder: raw_versioned
+source_current_values: true
+availability_mode: partial_unknown_disclosure
+disclosure_date_column: info_date
+source:
+  table_name: ricequant_stock_main_floatholder
+  schema_name: ricequant/stock_main_floatholder
+business_key:
+  - order_book_id
+  - info_date
+  - end_date
+  - rank
+  - shareholder_name
+source_filters:
+  - "src.order_book_id != ''"
+instrument_type: stock
+instrument_id_expr: "concat('stock:', src.order_book_id)"
+source_code_expr: src.order_book_id
+exchange_expr: "arrayElement(splitByChar('.', assumeNotNull(src.order_book_id)), 2)"
+event_date_expr: src.end_date
+calendar_date_expr: src.info_date
+calendar_source_table: ricequant_trading_calendar
+available_trade_date_expr: "if(isNull(src.info_date), CAST(NULL, 'Nullable(Date32)'), calendar_map.next_trade_date)"
+extra_columns:
+  - name: availability_basis
+    data_type: str
+    length: 64
+    comment: 源公告日后的下一交易日；缺失不补值
+    expr: "multiIf(isNull(src.info_date), 'missing_info_date', isNull(calendar_map.next_trade_date), 'missing_calendar_date', 'info_date_next_trade_day')"
+  - name: source_history_basis
+    data_type: str
+    length: 64
+    comment: 源当前权威值的历史语义；禁止伪造修订版本
+    expr: "'source_current_disclosure_dated'"
+partition_key:
+  - toYear(event_date)
+indexes:
+  - name: dwd_ricequant_stock_main_floatholder_idx
+    columns:
+      - order_book_id
+      - info_date
+      - end_date
+      - rank
+      - shareholder_name
+      - sys_from

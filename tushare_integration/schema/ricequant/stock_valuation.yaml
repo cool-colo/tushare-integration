@@ -1,0 +1,181 @@
+id: 3103
+api_name: "get_factor"
+name: ricequant_stock_valuation
+comment: 米筐独立源层；source_current_vendor_factor；不与Tushare补值
+dependencies: []
+primary_key:
+  - trading_date
+  - order_book_id
+indexes: []
+columns:
+  - name: order_book_id
+    data_type: str
+    length: 255
+    comment: "米筐证券代码"
+  - name: trading_date
+    data_type: date
+    comment: "源日频观察日期；不代表真实公告或修订时间"
+  - name: pe_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pe_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ep_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ep_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pcf_ratio_total_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pcf_ratio_total_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pcf_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pcf_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: cfp_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: cfp_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_lf
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_1_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_1_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: pb_ratio_1_lf
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: book_to_market_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: book_to_market_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: book_to_market_ratio_lf
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: dividend_yield_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: peg_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: peg_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ps_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ps_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: sp_ratio_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: sp_ratio_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: market_cap
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: market_cap_2
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: market_cap_3
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: a_share_market_val_3
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: a_share_market_val_in_circulation
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_lf
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_no_cash_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_no_cash_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_no_cash_lf
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_to_ebitda_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_to_ebitda_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_no_cash_to_ebit_lyr
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"
+  - name: ev_no_cash_to_ebit_ttm
+    data_type: float
+    nullable: true
+    comment: "米筐估值因子原值；比率不乘100，市值及EV单位元；不映射Tushare同名指标"

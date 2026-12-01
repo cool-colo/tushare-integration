@@ -18,6 +18,11 @@ ifind:
     userCode: REPLACE_WITH_CRM_CODE
     password: REPLACE_WITH_IFIND_PASSWORD
     encrypt: false
+  gp:
+    enabled: true
+    baseDir: /oss_data/public/transaction
+    dateFormat: yyyy-MM-dd
+    expireDays: -1
 proxy:
   enabled: false
 standby:
