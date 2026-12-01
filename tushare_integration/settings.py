@@ -11,7 +11,7 @@ from math import floor
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, Field, PositiveInt
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 point_frequency = [
@@ -122,6 +122,14 @@ class QualityConfig(BaseModel):
     model_config = SettingsConfigDict(extra='ignore')
 
 
+class DisclosureIncrementalConfig(BaseModel):
+    enabled_tables: list[str] = Field(default_factory=list)
+    row_limits: dict[str, PositiveInt] = Field(default_factory=dict)
+    fund_codes: list[str] = Field(default_factory=list)
+
+    model_config = SettingsConfigDict(extra='forbid')
+
+
 # 使用pydantic定义数据模型
 class TushareIntegrationSettings(BaseSettings):
     # Tushare相关的配置项
@@ -140,6 +148,7 @@ class TushareIntegrationSettings(BaseSettings):
 
     database: DatabaseConfig = Field(..., description='数据库配置')
     quality: QualityConfig = Field(default_factory=QualityConfig, description='数据质量校验配置')
+    disclosure_incremental: DisclosureIncrementalConfig = Field(default_factory=DisclosureIncrementalConfig)
 
     reporters: list[str] = Field([], description='报告模块')
     feishu_webhook: Annotated[str, env_variable('FEISHU_WEBHOOK')] = Field(..., description='飞书webhook')

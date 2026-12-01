@@ -1,0 +1,12 @@
+{
+  "order_book_id": "600882.XSHG",
+  "ex_date": "2014-09-03",
+  "api_narrow_ex_end_date": "2026-11-26",
+  "api_full_ex_end_date": "2026-11-26",
+  "local_ex_end_date": null,
+  "api_ex_cum_factor": 2.27853,
+  "local_ex_cum_factor": 2.27853,
+  "date_range_independent_end_date": true,
+  "observed_at_utc": "2026-12-01T02:43:13.985165+00:00",
+  "database_written": false
+}

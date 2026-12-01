@@ -1,0 +1,254 @@
+[
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19930616",
+    "local_factor": 18.015,
+    "source_factor": 18.0149,
+    "difference_pct": 0.0005550960593625476
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19930615",
+    "local_factor": 18.015,
+    "source_factor": 18.0149,
+    "difference_pct": 0.0005550960593625476
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19930614",
+    "local_factor": 18.015,
+    "source_factor": 18.0149,
+    "difference_pct": 0.0005550960593625476
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19930611",
+    "local_factor": 10,
+    "source_factor": 10.0,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19950117",
+    "local_factor": 36.93,
+    "source_factor": 36.9301,
+    "difference_pct": -0.00027078182838202736
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19950116",
+    "local_factor": 36.93,
+    "source_factor": 36.9301,
+    "difference_pct": -0.00027078182838202736
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19950113",
+    "local_factor": 18.336,
+    "source_factor": 18.336,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19961008",
+    "local_factor": 46.394,
+    "source_factor": 46.3937,
+    "difference_pct": 0.0006466395221726984
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19961007",
+    "local_factor": 46.394,
+    "source_factor": 46.3937,
+    "difference_pct": 0.0006466395221726984
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19961004",
+    "local_factor": 46.394,
+    "source_factor": 46.3937,
+    "difference_pct": 0.0006466395221726984
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "19961003",
+    "local_factor": 37.949,
+    "source_factor": 37.9492,
+    "difference_pct": -0.0005270203324414524
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "20011221",
+    "local_factor": 106.912,
+    "source_factor": 106.9117,
+    "difference_pct": 0.0002806053968074096
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "20011220",
+    "local_factor": 106.912,
+    "source_factor": 106.9117,
+    "difference_pct": 0.0002806053968074096
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "20011219",
+    "local_factor": 106.912,
+    "source_factor": 106.9117,
+    "difference_pct": 0.0002806053968074096
+  },
+  {
+    "ts_code": "600611.SH",
+    "trade_date": "20011218",
+    "local_factor": 95.671,
+    "source_factor": 95.6714,
+    "difference_pct": -0.0004180977805301467
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "19971205",
+    "local_factor": 1.745,
+    "source_factor": 1.7449,
+    "difference_pct": 0.005730987449159564
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "19971204",
+    "local_factor": 1.745,
+    "source_factor": 1.7449,
+    "difference_pct": 0.005730987449159564
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "19971203",
+    "local_factor": 1.416,
+    "source_factor": 1.416,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20000127",
+    "local_factor": 2.601,
+    "source_factor": 2.6009,
+    "difference_pct": 0.0038448229458865057
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20000126",
+    "local_factor": 2.601,
+    "source_factor": 2.6009,
+    "difference_pct": 0.0038448229458865057
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20000125",
+    "local_factor": 2.482,
+    "source_factor": 2.4819,
+    "difference_pct": 0.004029171199482207
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20040310",
+    "local_factor": 5.266,
+    "source_factor": 5.266,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20040309",
+    "local_factor": 5.266,
+    "source_factor": 5.266,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600717.SH",
+    "trade_date": "20040308",
+    "local_factor": 4.921,
+    "source_factor": 4.9212,
+    "difference_pct": -0.004064049418828208
+  },
+  {
+    "ts_code": "600165.SH",
+    "trade_date": "20010207",
+    "local_factor": 1.79,
+    "source_factor": 1.7904,
+    "difference_pct": -0.022341376228773857
+  },
+  {
+    "ts_code": "600165.SH",
+    "trade_date": "20010206",
+    "local_factor": 1.79,
+    "source_factor": 1.7904,
+    "difference_pct": -0.022341376228773857
+  },
+  {
+    "ts_code": "600165.SH",
+    "trade_date": "20010205",
+    "local_factor": 1.6,
+    "source_factor": 1.6004,
+    "difference_pct": -0.024993751562107924
+  },
+  {
+    "ts_code": "000793.SZ",
+    "trade_date": "20000315",
+    "local_factor": 2.246,
+    "source_factor": 2.2458,
+    "difference_pct": 0.008905512512247249
+  },
+  {
+    "ts_code": "000793.SZ",
+    "trade_date": "20000314",
+    "local_factor": 2.246,
+    "source_factor": 2.2458,
+    "difference_pct": 0.008905512512247249
+  },
+  {
+    "ts_code": "000793.SZ",
+    "trade_date": "20000313",
+    "local_factor": 2,
+    "source_factor": 2.0,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "000793.SZ",
+    "trade_date": "20000310",
+    "local_factor": 2,
+    "source_factor": 2.0,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600882.SH",
+    "trade_date": "19970627",
+    "local_factor": 1.289,
+    "source_factor": 1.289,
+    "difference_pct": 0.0
+  },
+  {
+    "ts_code": "600882.SH",
+    "trade_date": "19970626",
+    "local_factor": 1.2,
+    "source_factor": 1.2005,
+    "difference_pct": -0.04164931278632933
+  },
+  {
+    "ts_code": "600882.SH",
+    "trade_date": "19991028",
+    "local_factor": 1.435,
+    "source_factor": 1.4354,
+    "difference_pct": -0.027866796711717434
+  },
+  {
+    "ts_code": "600882.SH",
+    "trade_date": "19991027",
+    "local_factor": 1.435,
+    "source_factor": 1.4354,
+    "difference_pct": -0.027866796711717434
+  },
+  {
+    "ts_code": "600882.SH",
+    "trade_date": "19991026",
+    "local_factor": 1.33,
+    "source_factor": 1.3305,
+    "difference_pct": -0.03757985719653467
+  }
+]
