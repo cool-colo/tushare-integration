@@ -111,17 +111,36 @@ def test_period_request_without_has_more_requires_verified_short_response():
     assert len(list(disclosure.collect_scope(fetch, fields, scope, pull, 2))) == 1
 
 
-def test_fund_pages_can_repeat_before_new_rows_and_respect_report_period():
-    fields = ["ts_code", "end_date", "symbol"]
-    scope = disclosure.request_scopes(disclosure.FUND_TABLE, AS_OF, ["000001.OF"])[0]
-    row = ["000001.OF", "20261003", "600001.SH"]
-    fetch = Mock(side_effect=[payload(fields, [row]), payload(fields, [row]), payload(fields, [])])
+def test_fund_pages_can_repeat_and_include_older_reports_announced_in_window():
+    fields = ["ts_code", "ann_date", "end_date", "symbol"]
+    scope = disclosure.request_scopes(disclosure.FUND_TABLE, AS_OF, ["510300.SH"])[0]
+    first_row = ["510300.SH", "20261027", "20260930", "600001.SH"]
+    later_row = ["510300.SH", "20261201", "20260930", "600002.SH"]
+    fetch = Mock(side_effect=[
+        payload(fields, [first_row]), payload(fields, [first_row]), payload(fields, [later_row]), payload(fields, []),
+    ])
     frames = list(disclosure.collect_scope(
         fetch, fields, scope, disclosure.PULLS[disclosure.FUND_TABLE], None, allow_repeated_pages=True,
     ))
-    assert len(frames) == 2
-    with pytest.raises(RuntimeError, match="outside requested end_date"):
-        disclosure.page_frame(payload(fields, [["000001.OF", "20260930", "600001.SH"]]), fields, scope, 0)
+    assert [frame.iloc[0].tolist() for frame in frames] == [first_row, first_row, later_row]
+    assert [call.args[0]["offset"] for call in fetch.call_args_list] == [0, 1, 2, 3]
+
+
+@pytest.mark.parametrize(
+    "ann_date,end_date,error",
+    [
+        ("20261002", "20260930", "outside requested ann_date"),
+        ("20261202", "20260930", "outside requested ann_date"),
+        (None, "20260930", "outside requested ann_date"),
+        ("20261003", None, "invalid end_date"),
+        ("20261027", "20261202", "invalid end_date"),
+    ],
+)
+def test_fund_rejects_invalid_announcement_scope_or_report_date(ann_date, end_date, error):
+    fields = ["ts_code", "ann_date", "end_date"]
+    scope = disclosure.request_scopes(disclosure.FUND_TABLE, AS_OF, ["510300.SH"])[0]
+    with pytest.raises(RuntimeError, match=error):
+        disclosure.page_frame(payload(fields, [["510300.SH", ann_date, end_date]]), fields, scope, 0)
 
 
 def test_scopes_reject_ignored_selectors_missing_data_and_ambiguous_api_errors():
@@ -265,7 +284,12 @@ def test_all_specs_have_a_daily_command_route_and_matching_source_columns():
             (root / f"tushare_integration/schema/{spec['source']['schema_name']}.yaml").read_text(),
         )
         fields = {column["name"] for column in schema["columns"]}
-        required = {"end_date"} if pull.date_fields in {("period",), ("start_date", "end_date")} else set(pull.date_fields)
+        if table == disclosure.FUND_TABLE:
+            required = {"ann_date", "end_date"}
+        elif pull.date_fields == ("period",):
+            required = {"end_date"}
+        else:
+            required = set(pull.date_fields)
         if pull.report_types:
             required.add("report_type")
         assert required <= fields
