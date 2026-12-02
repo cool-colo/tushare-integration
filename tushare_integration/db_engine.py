@@ -124,6 +124,8 @@ class ClickhouseEngine(DBEngine):
         settings: TushareIntegrationSettings,
         send_receive_timeout: int | None = None,
         query_settings: dict[str, object] | None = None,
+        *,
+        autogenerate_session_id: bool | None = None,
     ):
         super().__init__(settings)
 
@@ -139,6 +141,8 @@ class ClickhouseEngine(DBEngine):
             client_kwargs["send_receive_timeout"] = send_receive_timeout
         if query_settings:
             client_kwargs["settings"] = query_settings
+        if autogenerate_session_id is not None:
+            client_kwargs["autogenerate_session_id"] = autogenerate_session_id
 
         self.client = clickhouse_connect.get_client(**client_kwargs)
 

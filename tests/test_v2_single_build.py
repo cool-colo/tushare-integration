@@ -106,15 +106,37 @@ class V2CandidateTest(unittest.TestCase):
             engine_type.return_value = mock.Mock()
             path = Path(tmp) / "report.json"
             with self.assertRaisesRegex(RuntimeError, "OOM"):
-                execute_build(self.manager, "candidate", report_path=path, batch_count=3)
+                execute_build(self.manager, "candidate", report_path=path, batch_count=3, monitor_resources=True)
             report = json.loads(path.read_text())
         self.assertEqual([row["status"] for row in report["batches"]], ["built", "failed", "pending"])
         self.assertEqual(report["batch_count"], 3)
+        engine_type.assert_called_once_with(self.manager.settings, send_receive_timeout=3, autogenerate_session_id=False)
         self.assertEqual(run.call_count, 2)
         self.assertEqual(run.call_args.args[3]["max_memory_usage"], 360 * (1 << 30))
         for call, stock in zip(self.manager.render_sync_sql.call_args_list, ("a", "b"), strict=True):
             self.assertEqual(call.kwargs, {"target_table_name": "candidate", "instrument_ids": [stock],
                                            "fixed_dates": dates, "build_time_ms": report["build_time_ms"]})
+
+    def test_daily_batch_build_runs_without_resource_polling_or_host_stop(self):
+        dates = {"first_day": "2010-01-01"}
+        plan = [([stock], 2) for stock in ("a", "b", "c", "d")]
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(self.manager.settings.database, "host", "clickhouse.internal"),
+              mock.patch("tushare_integration.v2_build._stock_plan", return_value=(dates, plan)),
+              mock.patch("tushare_integration.v2_build._host_used_bytes", return_value=HOST_MEMORY_LIMIT) as host_memory,
+              mock.patch("tushare_integration.v2_build._run_guarded_batch") as guarded):
+            result = execute_build(self.manager, "candidate", report_path=Path(tmp) / "report.json", batch_count=4)
+        self.assertEqual(result["status"], "validated")
+        self.assertEqual([batch["status"] for batch in result["batches"]], ["built"] * 4)
+        self.assertNotIn("host_peak_bytes", result)
+        self.assertNotIn("query_metrics", result)
+        host_memory.assert_not_called()
+        guarded.assert_not_called()
+        calls = self.engine.query.call_args_list
+        self.assertEqual(len(calls), 5)
+        for call, batch in zip(calls[1:], result["batches"], strict=True):
+            self.assertEqual(call.kwargs["settings"]["max_memory_usage"], BATCH_MEMORY_LIMIT)
+            self.assertEqual(call.kwargs["settings"]["query_id"], batch["query_id"])
 
     def test_host_guard_cancels_only_current_batch_at_limit(self):
         monitor = mock.Mock()
@@ -124,6 +146,19 @@ class V2CandidateTest(unittest.TestCase):
                 _run_guarded_batch(self.engine, monitor, "INSERT", {"max_memory_usage": BATCH_MEMORY_LIMIT}, batch, {})
         monitor.query.assert_called_once_with("KILL QUERY WHERE query_id='abc' SYNC")
         self.engine.query.assert_called_once_with("INSERT", settings={"max_memory_usage": BATCH_MEMORY_LIMIT, "query_id": "abc"})
+
+    def test_poll_error_does_not_override_a_completed_insert(self):
+        monitor = mock.Mock()
+        monitor.query.side_effect = RuntimeError("poll timed out")
+        batch = {"number": 1, "query_id": "abc"}
+        with (mock.patch("tushare_integration.v2_build._host_used_bytes", return_value=0),
+              mock.patch("tushare_integration.v2_build.ThreadPoolExecutor") as executor):
+            future = executor.return_value.__enter__.return_value.submit.return_value
+            future.done.return_value = True
+            _run_guarded_batch(self.engine, monitor, "INSERT", {"max_memory_usage": BATCH_MEMORY_LIMIT}, batch, {})
+        future.result.assert_called_once_with()
+        monitor.query.assert_called_once()
+        self.assertEqual(batch["monitor_error_count"], 1)
 
     def test_source_inventory_accepts_plain_merge_but_rejects_mutation_or_new_rows(self):
         def part(first, last, level, rows):

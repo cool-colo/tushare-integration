@@ -30,7 +30,7 @@ def main():
         return
     result = manager.build_v2_candidate(args.target_table, instrument_ids=args.instrument,
                                         report_path=args.report_path, validation_mode=args.validation_mode,
-                                        batch_count=args.batch_count)
+                                        batch_count=args.batch_count, monitor_resources=True)
     print(f"Candidate {result['target']}: {result['status']}; report={result['report_path']}")
 
 

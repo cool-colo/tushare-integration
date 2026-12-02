@@ -2549,7 +2549,7 @@ FROM quarter_candidates
     def build_v2_candidate(
         self, target_table_name: str | None = None, *, instrument_ids: list[str] | None = None,
         report_path: Path | None = None, validation_mode: ValidationMode = "warn_only",
-        batch_count: int | None = None,
+        batch_count: int | None = None, monitor_resources: bool = False,
     ) -> dict:
         """Build one isolated candidate; never publish."""
         from tushare_integration.v2_build import execute_build
@@ -2557,7 +2557,7 @@ FROM quarter_candidates
         return execute_build(
             self, target_table_name, instrument_ids=instrument_ids,
             report_path=report_path, validation_mode=validation_mode,
-            batch_count=batch_count,
+            batch_count=batch_count, monitor_resources=monitor_resources,
         )
 
     def get_required_source_tables(self, spec: dict[str, Any]) -> list[str]:

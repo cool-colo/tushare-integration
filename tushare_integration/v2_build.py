@@ -210,8 +210,13 @@ def _run_guarded_batch(engine, monitor, sql: str, settings: dict, batch: dict, r
                         if written:
                             batch.setdefault("first_sampled_write_seconds", elapsed)
                     errors = 0
-                except Exception:
+                except Exception as error:
+                    batch["monitor_error_count"] = batch.get("monitor_error_count", 0) + 1
+                    batch["last_monitor_error"] = repr(error)
                     errors += 1
+                    if future.done():
+                        future.result()
+                        return
                     if errors >= 3:
                         raise
                 try:
@@ -238,7 +243,7 @@ def _run_guarded_batch(engine, monitor, sql: str, settings: dict, batch: dict, r
 
 def execute_build(manager, target_table: str | None = None, *, instrument_ids: list[str] | None = None,
                   report_path: Path | None = None, validation_mode: str = "warn_only",
-                  batch_count: int | None = None) -> dict:
+                  batch_count: int | None = None, monitor_resources: bool = False) -> dict:
     if manager.settings.database.db_type != "clickhouse":
         raise ValueError("V2 candidates require ClickHouse")
     if validation_mode not in {"strict", "warn_only"}:
@@ -246,6 +251,9 @@ def execute_build(manager, target_table: str | None = None, *, instrument_ids: l
     if batch_count is not None:
         if batch_count < 1:
             raise ValueError("V2 batch count must be positive")
+    if monitor_resources:
+        if batch_count is None:
+            raise ValueError("V2 resource monitoring requires a batch count")
         if manager.settings.database.host not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Run the guarded V2 build on the ClickHouse server with a loopback DB_HOST")
     run_id = uuid.uuid4().hex
@@ -275,11 +283,12 @@ def execute_build(manager, target_table: str | None = None, *, instrument_ids: l
             save_report(path, report)
             path.with_suffix(".sql").write_text(sql + ";\n", encoding="utf-8")
         else:
-            used = _host_used_bytes()
-            report.update(execution="serial_stock_batches", requested_batch_count=batch_count,
-                          host_limit_bytes=HOST_MEMORY_LIMIT, host_peak_bytes=used)
-            if used >= HOST_MEMORY_LIMIT:
-                raise RuntimeError("Host memory reached the 800 GiB stop limit before planning")
+            report.update(execution="serial_stock_batches", requested_batch_count=batch_count)
+            if monitor_resources:
+                used = _host_used_bytes()
+                report.update(host_limit_bytes=HOST_MEMORY_LIMIT, host_peak_bytes=used)
+                if used >= HOST_MEMORY_LIMIT:
+                    raise RuntimeError("Host memory reached the 800 GiB stop limit before planning")
             plan_started = time.monotonic()
             bounds, plan = _stock_plan(engine, db, instrument_ids, batch_count)
             report["batch_count"] = len(plan)
@@ -293,7 +302,9 @@ def execute_build(manager, target_table: str | None = None, *, instrument_ids: l
                 "max_memory_usage": BATCH_MEMORY_LIMIT, "max_threads": 16, "max_block_size": 8192,
                 "max_joined_block_size_rows": 8192, "max_expanded_ast_elements": 1_200_000,
             }
-            monitor = ClickhouseEngine(manager.settings, send_receive_timeout=3)
+            if monitor_resources:
+                # A timed-out poll can still hold a server-side HTTP session lock.
+                monitor = ClickhouseEngine(manager.settings, send_receive_timeout=3, autogenerate_session_id=False)
         create = engine.templates["create"].render(db_name=db, table_name=target, **schema,
                                                    template_params=manager.settings.database.template_params)
         # Fail atomically on an existing name, even if created after the check above.
@@ -323,7 +334,10 @@ def execute_build(manager, target_table: str | None = None, *, instrument_ids: l
                           f"query_id={batch['query_id']}", flush=True)
                     batch_started = time.monotonic()
                     try:
-                        _run_guarded_batch(engine, monitor, sql, settings, batch, report)
+                        if monitor is None:
+                            engine.query(sql, settings={**settings, "query_id": batch["query_id"]})
+                        else:
+                            _run_guarded_batch(engine, monitor, sql, settings, batch, report)
                         batch["candidate_parts"] = _candidate_parts(engine, db, target)
                         batch["status"] = "built"
                     except BaseException:
@@ -378,10 +392,11 @@ def execute_build(manager, target_table: str | None = None, *, instrument_ids: l
         raise
     finally:
         report["wall_seconds"] = time.monotonic() - started
-        try:
-            report["query_metrics"] = collect_query_metrics(engine, run_id)
-        except Exception as exc:
-            report["query_metrics_error"] = repr(exc)
+        if monitor_resources:
+            try:
+                report["query_metrics"] = collect_query_metrics(engine, run_id)
+            except Exception as exc:
+                report["query_metrics_error"] = repr(exc)
         save_report(path, report)
         if monitor is not None:
             monitor.client.close()
