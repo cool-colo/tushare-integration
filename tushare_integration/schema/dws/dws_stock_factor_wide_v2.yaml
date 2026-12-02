@@ -7905,3 +7905,855 @@ schema:
     data_type: str
     length: 32
     comment: 来源记录哈希
+  - name: lt_amort_deferred_exp_lyr_0
+    data_type: float
+    nullable: true
+    comment: "最近可见年报的长期待摊费用摊销；lt_amort_deferred_exp；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_1
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_2
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_3
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_4
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_5
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_6
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: c_paid_to_for_empl_mrq_7
+    data_type: float
+    nullable: true
+    comment: "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_0
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_1
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_2
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_3
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_4
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_5
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_6
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: non_oper_income_mrq_7
+    data_type: float
+    nullable: true
+    comment: "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  - name: contract_liab_mrq_1
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: contract_liab_mrq_2
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: contract_liab_mrq_3
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: contract_liab_mrq_5
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: contract_liab_mrq_6
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: income_tax_mrq_0
+    data_type: float
+    nullable: true
+    comment: "本季及上年同季所得税费用；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_4
+    data_type: float
+    nullable: true
+    comment: "本季及上年同季所得税费用；income_tax；V2固定报告期及PIT"
+  - name: n_income_mrq_1
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_income_mrq_2
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_income_mrq_3
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_income_mrq_5
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_income_mrq_6
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_income_mrq_7
+    data_type: float
+    nullable: true
+    comment: "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_0
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_1
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_2
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_3
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_4
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_5
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_6
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_mrq_7
+    data_type: float
+    nullable: true
+    comment: "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: use_right_asset_dep_ttm_0
+    data_type: float
+    nullable: true
+    comment: "最近四个自然季度使用权资产折旧；use_right_asset_dep；V2固定报告期及PIT"
+  - name: revenue_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报的盈利、现金流、资产和权益分项；revenue；V2固定报告期及PIT"
+  - name: oper_cost_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报的盈利、现金流、资产和权益分项；oper_cost；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报的盈利、现金流、资产和权益分项；n_cashflow_act；V2固定报告期及PIT"
+  - name: total_assets_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报的盈利、现金流、资产和权益分项；total_assets；V2固定报告期及PIT"
+  - name: total_hldr_eqy_exc_min_int_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报的盈利、现金流、资产和权益分项；total_hldr_eqy_exc_min_int；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: n_cashflow_act_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  - name: total_assets_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: total_assets_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_5
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: accounts_receiv_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  - name: inventories_lyr_5
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: inventories_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  - name: acct_payable_lyr_5
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: acct_payable_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_5
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_6
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_7
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_8
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_9
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_10
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_11
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: taxes_payable_lyr_12
+    data_type: float
+    nullable: true
+    comment: "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  - name: n_income_attr_p_lyr_5
+    data_type: float
+    nullable: true
+    comment: "五年前年报归母净利润；n_income_attr_p；V2固定报告期及PIT"
+  - name: bench_total_ret
+    data_type: float
+    nullable: true
+    comment: "中证全指全收益指数日收益率，比例"
+  - name: total_revenue_ttm_0
+    data_type: float
+    nullable: true
+    comment: "营业总收入 TTM；total_revenue；V2固定报告期及PIT"
+  - name: total_revenue_ttm_1
+    data_type: float
+    nullable: true
+    comment: "营业总收入 TTM；total_revenue；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_9
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_10
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_11
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_12
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_13
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_14
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_15
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_16
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_17
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_18
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_19
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: n_income_attr_p_ttm_20
+    data_type: float
+    nullable: true
+    comment: "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  - name: total_assets_mrq_9
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_10
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_11
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_12
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_13
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_14
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_15
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_16
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_17
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_18
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_19
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: total_assets_mrq_20
+    data_type: float
+    nullable: true
+    comment: "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  - name: revenue_ttm_9
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_10
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_11
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_13
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_14
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_15
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_16
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_17
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_18
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_19
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: revenue_ttm_20
+    data_type: float
+    nullable: true
+    comment: "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  - name: n_income_attr_p_mrq_13
+    data_type: float
+    nullable: true
+    comment: "归母单季净利润第 13 个固定槽；n_income_attr_p；V2固定报告期及PIT"
+  - name: revenue_mrq_13
+    data_type: float
+    nullable: true
+    comment: "单季营业收入第 13 个固定槽；revenue；V2固定报告期及PIT"
+  - name: oper_cost_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季营业成本切期槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季营业成本切期槽；oper_cost；V2固定报告期及PIT"
+  - name: operate_profit_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_4
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_ttm_1
+    data_type: float
+    nullable: true
+    comment: "购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_ttm_5
+    data_type: float
+    nullable: true
+    comment: "购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: citic_l1_code
+    data_type: str
+    nullable: true
+    comment: "中信一级行业代码"
+  - name: st_risk_last_60d
+    data_type: int
+    nullable: true
+    comment: "近60交易日ST风险，1/0，覆盖未验证为空"
+  - name: analyst_np_consensus_same_target_lag_3m_cny
+    data_type: float
+    nullable: true
+    comment: "同一目标自然年三个月前自建净利润共识，元"
+  - name: cash_dps_trailing_12m
+    data_type: float
+    nullable: true
+    comment: "过去12个月已实施且已除息的税前每股现金股息，元/股"
+  - name: oth_eqt_tools_p_shr_mrq_1
+    data_type: float
+    nullable: true
+    comment: "优先股权益相邻固定槽；oth_eqt_tools_p_shr；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_lyr_0
+    data_type: float
+    nullable: true
+    comment: "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_lyr_1
+    data_type: float
+    nullable: true
+    comment: "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_lyr_2
+    data_type: float
+    nullable: true
+    comment: "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_mrq_0
+    data_type: float
+    nullable: true
+    comment: "季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_mrq_1
+    data_type: float
+    nullable: true
+    comment: "季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: c_cash_equ_end_period_mrq_2
+    data_type: float
+    nullable: true
+    comment: "季度期末现金及现金等价物补位；c_cash_equ_end_period；V2固定报告期及PIT"
+  - name: n_cashflow_inv_act_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT"
+  - name: n_cashflow_inv_act_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_0
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_1
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_2
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_3
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_4
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: revenue_ps_lyr_5
+    data_type: float
+    nullable: true
+    comment: "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_lyr_0
+    data_type: float
+    nullable: true
+    comment: "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_lyr_1
+    data_type: float
+    nullable: true
+    comment: "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_lyr_2
+    data_type: float
+    nullable: true
+    comment: "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_lyr_3
+    data_type: float
+    nullable: true
+    comment: "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: total_share_lyr_0
+    data_type: float
+    nullable: true
+    comment: "财年末总股本；total_share；V2固定报告期及PIT"
+  - name: total_share_lyr_1
+    data_type: float
+    nullable: true
+    comment: "财年末总股本；total_share；V2固定报告期及PIT"
+  - name: total_share_lyr_2
+    data_type: float
+    nullable: true
+    comment: "财年末总股本；total_share；V2固定报告期及PIT"
+  - name: total_share_lyr_3
+    data_type: float
+    nullable: true
+    comment: "财年末总股本；total_share；V2固定报告期及PIT"
+  - name: float_share_lyr_0
+    data_type: float
+    nullable: true
+    comment: "年末最后交易日流通股本，股"
+  - name: float_share_lyr_1
+    data_type: float
+    nullable: true
+    comment: "年末最后交易日流通股本，股"
+  - name: float_share_lyr_2
+    data_type: float
+    nullable: true
+    comment: "年末最后交易日流通股本，股"
+  - name: float_share_lyr_3
+    data_type: float
+    nullable: true
+    comment: "年末最后交易日流通股本，股"
+  - name: c_pay_acq_const_fiolta_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_mrq_2
+    data_type: float
+    nullable: true
+    comment: "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_mrq_3
+    data_type: float
+    nullable: true
+    comment: "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_pay_acq_const_fiolta_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  - name: c_recp_borrow_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT"
+  - name: c_recp_borrow_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT"
+  - name: proc_issue_bonds_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT"
+  - name: proc_issue_bonds_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT"
+  - name: c_prepay_amt_borr_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT"
+  - name: c_prepay_amt_borr_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT"
+  - name: income_tax_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_2
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_3
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_6
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_7
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_8
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_9
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_10
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_11
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_12
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: income_tax_mrq_13
+    data_type: float
+    nullable: true
+    comment: "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  - name: invest_income_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT"
+  - name: invest_income_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT"
+  - name: fv_value_chg_gain_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT"
+  - name: fv_value_chg_gain_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT"
+  - name: rd_exp_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季研发费用切期槽；rd_exp；V2固定报告期及PIT"
+  - name: rd_exp_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季研发费用切期槽；rd_exp；V2固定报告期及PIT"
+  - name: oper_cost_mrq_2
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_3
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_6
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_7
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_8
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_9
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_10
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_11
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_12
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: oper_cost_mrq_13
+    data_type: float
+    nullable: true
+    comment: "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  - name: c_paid_goods_s_mrq_0
+    data_type: float
+    nullable: true
+    comment: "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  - name: c_paid_goods_s_mrq_1
+    data_type: float
+    nullable: true
+    comment: "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  - name: c_paid_goods_s_mrq_4
+    data_type: float
+    nullable: true
+    comment: "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  - name: c_paid_goods_s_mrq_5
+    data_type: float
+    nullable: true
+    comment: "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  - name: basic_eps_mrq_13
+    data_type: float
+    nullable: true
+    comment: "单季度基本每股收益第 13 固定槽；basic_eps；V2固定报告期及PIT"
+  - name: st_risk_flag
+    data_type: int
+    nullable: true
+    comment: "当日ST风险，1/0，覆盖未验证为空"

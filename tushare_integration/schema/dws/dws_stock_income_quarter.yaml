@@ -177,3 +177,7 @@ schema:
       data_type: str
       length: 32
       comment: 来源记录哈希；当期记录与用于差分的上一季度记录哈希拼接后MD5
+    - name: total_revenue
+      data_type: float
+      nullable: true
+      comment: "营业总收入，累计合并报表的单季差分，元"

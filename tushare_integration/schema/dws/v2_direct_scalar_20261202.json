@@ -1,0 +1,3563 @@
+[
+  {
+    "name": "lt_amort_deferred_exp_lyr_0",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "lt_amort_deferred_exp",
+    "api": "cashflow",
+    "suffix": "lyr_0",
+    "comment": "最近可见年报的长期待摊费用摊销；lt_amort_deferred_exp；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_1",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_2",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_3",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_4",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_5",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_6",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_to_for_empl_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_paid_to_for_empl",
+    "api": "cashflow",
+    "suffix": "mrq_7",
+    "comment": "过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_0",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_2",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_3",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_4",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_6",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "non_oper_income_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "non_oper_income",
+    "api": "income",
+    "suffix": "mrq_7",
+    "comment": "最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_1",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_2",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_3",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_5",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_6",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_0",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_0",
+    "comment": "本季及上年同季所得税费用；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_4",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_4",
+    "comment": "本季及上年同季所得税费用；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_2",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_3",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_6",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income",
+    "api": "income",
+    "suffix": "mrq_7",
+    "comment": "历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_0",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_0",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_1",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_1",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_2",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_2",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_3",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_3",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_4",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_4",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_5",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_5",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_6",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "mrq_7",
+    "comment": "连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "use_right_asset_dep_ttm_0",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "use_right_asset_dep",
+    "api": "cashflow_native",
+    "suffix": "ttm_0",
+    "comment": "最近四个自然季度使用权资产折旧；use_right_asset_dep；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_lyr_5",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_income",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "lyr_5",
+    "comment": "五年前年报的盈利、现金流、资产和权益分项；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_income",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "lyr_5",
+    "comment": "五年前年报的盈利、现金流、资产和权益分项；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_5",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_5",
+    "comment": "五年前年报的盈利、现金流、资产和权益分项；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "五年前年报的盈利、现金流、资产和权益分项；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_hldr_eqy_exc_min_int_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_hldr_eqy_exc_min_int",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "五年前年报的盈利、现金流、资产和权益分项；total_hldr_eqy_exc_min_int；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "api": "cashflow",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "accounts_receiv_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "accounts_receiv",
+    "api": "balancesheet",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "inventories_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "inventories",
+    "api": "balancesheet",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "acct_payable_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "acct_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_5",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_6",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_7",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_8",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_9",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_10",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_11",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "taxes_payable_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "taxes_payable",
+    "api": "balancesheet",
+    "suffix": "lyr_12",
+    "comment": "第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT"
+  },
+  {
+    "name": "enterprise_free_cash_flow_ttm_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "roe_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roe_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_roe",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "roa_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "q_npta",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "accrual_operating_profit_to_equity_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "cash_operating_profit_to_assets_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "gross_profit_to_assets_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_1",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_2",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_3",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_4",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_6",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "net_payout_ratio_mrq_7",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "n_income_attr_p_lyr_5",
+    "documents": [
+      1,
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_income",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "lyr_5",
+    "comment": "五年前年报归母净利润；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "qmj_accruals_ratio_lyr_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "qmj_accruals_ratio_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "ohlson_o_score_lyr_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "share_repurchase_amount_lyr_0",
+    "documents": [
+      1
+    ],
+    "status": "blocked",
+    "data_type": "float",
+    "source": "repurchase_raw",
+    "field": "amount",
+    "comment": "缺经验证的回购方案身份和跨年实际实施金额归属"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_0",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_1",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_2",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_3",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_4",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_5",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_6",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_7",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_8",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_9",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_10",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_11",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "other_operating_net_assets_lyr_12",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "actual_earnings_n_income_attr_p",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_rank_weighted_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_rank_weight_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_inverse_mae_weighted_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_inverse_mae_weight_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_one_plus_mae_weighted_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_one_plus_mae_weight_sum",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_revision_rank_org_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_profit_announcement_180d_below_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_profit_announcement_180d_above_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_profit_announcement_180d_total_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_annual_announcement_180d_below_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_annual_announcement_180d_above_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_pre_annual_announcement_180d_total_count",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "analyst_np_consensus_pre_annual_announcement",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "actual_earnings_prior_5y_mad",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "actual_earnings_prior_5y_abs_median",
+    "documents": [
+      1
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "bench_total_ret",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_index_eod_price",
+    "field": "pct_chg",
+    "comment": "中证全指全收益指数日收益率，比例"
+  },
+  {
+    "name": "total_revenue_ttm_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "total_revenue",
+    "api": "income",
+    "suffix": "ttm_0",
+    "comment": "营业总收入 TTM；total_revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_revenue_ttm_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "total_revenue",
+    "api": "income",
+    "suffix": "ttm_1",
+    "comment": "营业总收入 TTM；total_revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_9",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_9",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_10",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_10",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_11",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_11",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_12",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_12",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_13",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_14",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_14",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_15",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_15",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_16",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_16",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_17",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_17",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_18",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_18",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_19",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_19",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_ttm_20",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "ttm_20",
+    "comment": "归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_9",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_9",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_10",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_10",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_11",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_11",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_12",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_12",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_13",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_14",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_14",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_15",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_15",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_16",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_16",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_17",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_17",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_18",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_18",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_19",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_19",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_assets_mrq_20",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_assets",
+    "api": "balancesheet",
+    "suffix": "mrq_20",
+    "comment": "总资产季度末余额长历史；total_assets；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_9",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_9",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_10",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_10",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_11",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_11",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_13",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_14",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_14",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_15",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_15",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_16",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_16",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_17",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_17",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_18",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_18",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_19",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_19",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ttm_20",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "ttm_20",
+    "comment": "营业收入 TTM 长历史；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_income_attr_p_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "n_income_attr_p",
+    "api": "income",
+    "suffix": "mrq_13",
+    "comment": "归母单季净利润第 13 个固定槽；n_income_attr_p；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "revenue",
+    "api": "income",
+    "suffix": "mrq_13",
+    "comment": "单季营业收入第 13 个固定槽；revenue；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季营业成本切期槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "单季营业成本切期槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_0",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_4",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_4",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_ttm_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "ttm_1",
+    "comment": "购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_ttm_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "ttm_5",
+    "comment": "购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "citic_l1_code",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "str",
+    "source": "dwd_ci_industry_member",
+    "field": "l1_code",
+    "comment": "中信一级行业代码"
+  },
+  {
+    "name": "st_risk_last_60d",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "int",
+    "source": "dwd_stock_st",
+    "field": "type",
+    "comment": "近60交易日ST风险，1/0，覆盖未验证为空"
+  },
+  {
+    "name": "analyst_np_consensus_same_target_lag_3m_cny",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_research_report",
+    "field": "np",
+    "comment": "同一目标自然年三个月前自建净利润共识，元"
+  },
+  {
+    "name": "analyst_roe_consensus_cy",
+    "documents": [
+      2
+    ],
+    "status": "blocked",
+    "data_type": "float",
+    "source": "dwd_stock_research_report",
+    "field": "roe",
+    "comment": "源注释标元，需核实原始ROE单位"
+  },
+  {
+    "name": "analyst_roe_consensus_same_target_lag_3m",
+    "documents": [
+      2
+    ],
+    "status": "blocked",
+    "data_type": "float",
+    "source": "dwd_stock_research_report",
+    "field": "roe",
+    "comment": "源注释标元，需核实原始ROE单位"
+  },
+  {
+    "name": "cash_dps_trailing_12m",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_dividend",
+    "field": "cash_div_tax",
+    "comment": "过去12个月已实施且已除息的税前每股现金股息，元/股"
+  },
+  {
+    "name": "common_equity_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "common_equity_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "oth_eqt_tools_p_shr_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "oth_eqt_tools_p_shr",
+    "api": "balancesheet",
+    "suffix": "mrq_1",
+    "comment": "优先股权益相邻固定槽；oth_eqt_tools_p_shr；V2固定报告期及PIT"
+  },
+  {
+    "name": "long_term_interest_bearing_debt_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "long_term_interest_bearing_debt_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "c_cash_equ_end_period_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "lyr_0",
+    "comment": "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_cash_equ_end_period_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "lyr_1",
+    "comment": "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_cash_equ_end_period_lyr_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "lyr_2",
+    "comment": "近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_cash_equ_end_period_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "mrq_0",
+    "comment": "季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_cash_equ_end_period_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "mrq_1",
+    "comment": "季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_cash_equ_end_period_mrq_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_cash_equ_end_period",
+    "api": "cashflow",
+    "suffix": "mrq_2",
+    "comment": "季度期末现金及现金等价物补位；c_cash_equ_end_period；V2固定报告期及PIT"
+  },
+  {
+    "name": "depreciation_amortization_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "daa",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "depreciation_amortization_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "conditional",
+    "source": "dwd_stock_financial_indicator",
+    "field": "daa",
+    "reason": "需验收指标单位、期间及公式口径"
+  },
+  {
+    "name": "depreciation_amortization_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "季度指标缺少可用单字段且累计差分覆盖不足"
+  },
+  {
+    "name": "depreciation_amortization_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "季度指标缺少可用单字段且累计差分覆盖不足"
+  },
+  {
+    "name": "n_cashflow_inv_act_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_inv_act",
+    "api": "cashflow",
+    "suffix": "mrq_0",
+    "comment": "单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_inv_act_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "n_cashflow_inv_act",
+    "api": "cashflow",
+    "suffix": "mrq_1",
+    "comment": "单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_0",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_1",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_2",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_3",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_4",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_4",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "revenue_ps_lyr_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_financial_indicator",
+    "field": "revenue_ps",
+    "api": "fina_indicator",
+    "suffix": "lyr_5",
+    "comment": "每股营业收入年度值；revenue_ps；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "lyr_0",
+    "comment": "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "lyr_1",
+    "comment": "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_lyr_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "lyr_2",
+    "comment": "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_lyr_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "lyr_3",
+    "comment": "年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_share_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_share",
+    "api": "balancesheet",
+    "suffix": "lyr_0",
+    "comment": "财年末总股本；total_share；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_share_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_share",
+    "api": "balancesheet",
+    "suffix": "lyr_1",
+    "comment": "财年末总股本；total_share；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_share_lyr_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_share",
+    "api": "balancesheet",
+    "suffix": "lyr_2",
+    "comment": "财年末总股本；total_share；V2固定报告期及PIT"
+  },
+  {
+    "name": "total_share_lyr_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "total_share",
+    "api": "balancesheet",
+    "suffix": "lyr_3",
+    "comment": "财年末总股本；total_share；V2固定报告期及PIT"
+  },
+  {
+    "name": "float_share_lyr_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_eod_quote_metrics",
+    "field": "float_share",
+    "suffix": "lyr_0",
+    "comment": "年末最后交易日流通股本，股"
+  },
+  {
+    "name": "float_share_lyr_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_eod_quote_metrics",
+    "field": "float_share",
+    "suffix": "lyr_1",
+    "comment": "年末最后交易日流通股本，股"
+  },
+  {
+    "name": "float_share_lyr_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_eod_quote_metrics",
+    "field": "float_share",
+    "suffix": "lyr_2",
+    "comment": "年末最后交易日流通股本，股"
+  },
+  {
+    "name": "float_share_lyr_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_eod_quote_metrics",
+    "field": "float_share",
+    "suffix": "lyr_3",
+    "comment": "年末最后交易日流通股本，股"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "mrq_1",
+    "comment": "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_mrq_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "mrq_2",
+    "comment": "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_mrq_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "mrq_3",
+    "comment": "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_pay_acq_const_fiolta_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_cashflow_quarter",
+    "field": "c_pay_acq_const_fiolta",
+    "api": "cashflow",
+    "suffix": "mrq_5",
+    "comment": "单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_recp_borrow_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_recp_borrow",
+    "api": "cashflow_native",
+    "suffix": "mrq_0",
+    "comment": "单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_recp_borrow_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_recp_borrow",
+    "api": "cashflow_native",
+    "suffix": "mrq_1",
+    "comment": "单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT"
+  },
+  {
+    "name": "proc_issue_bonds_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "proc_issue_bonds",
+    "api": "cashflow_native",
+    "suffix": "mrq_0",
+    "comment": "单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT"
+  },
+  {
+    "name": "proc_issue_bonds_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "proc_issue_bonds",
+    "api": "cashflow_native",
+    "suffix": "mrq_1",
+    "comment": "单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_prepay_amt_borr_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_prepay_amt_borr",
+    "api": "cashflow_native",
+    "suffix": "mrq_0",
+    "comment": "单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_prepay_amt_borr_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_prepay_amt_borr",
+    "api": "cashflow_native",
+    "suffix": "mrq_1",
+    "comment": "单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季所得税费用；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "单季所得税费用；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_2",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_3",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_6",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_6",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_7",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_7",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_8",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_8",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_9",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_9",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_10",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_10",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_11",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_11",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_12",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_12",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "income_tax_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "income_tax",
+    "api": "income",
+    "suffix": "mrq_13",
+    "comment": "单季所得税费用长历史槽；income_tax；V2固定报告期及PIT"
+  },
+  {
+    "name": "invest_income_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "invest_income",
+    "api": "income",
+    "suffix": "mrq_0",
+    "comment": "单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "invest_income_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "invest_income",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT"
+  },
+  {
+    "name": "fv_value_chg_gain_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "fv_value_chg_gain",
+    "api": "income",
+    "suffix": "mrq_0",
+    "comment": "单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT"
+  },
+  {
+    "name": "fv_value_chg_gain_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "fv_value_chg_gain",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT"
+  },
+  {
+    "name": "rd_exp_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "rd_exp",
+    "api": "income",
+    "suffix": "mrq_1",
+    "comment": "单季研发费用切期槽；rd_exp；V2固定报告期及PIT"
+  },
+  {
+    "name": "rd_exp_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "rd_exp",
+    "api": "income",
+    "suffix": "mrq_5",
+    "comment": "单季研发费用切期槽；rd_exp；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_2",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_2",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_3",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_3",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_6",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_6",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_7",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_7",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_8",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_8",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_9",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_9",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_10",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_10",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_11",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_11",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_12",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_12",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "oper_cost_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "oper_cost",
+    "api": "income",
+    "suffix": "mrq_13",
+    "comment": "单季营业成本长历史槽；oper_cost；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_goods_s_mrq_0",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_paid_goods_s",
+    "api": "cashflow_native",
+    "suffix": "mrq_0",
+    "comment": "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_goods_s_mrq_1",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_paid_goods_s",
+    "api": "cashflow_native",
+    "suffix": "mrq_1",
+    "comment": "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_goods_s_mrq_4",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_paid_goods_s",
+    "api": "cashflow_native",
+    "suffix": "mrq_4",
+    "comment": "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  },
+  {
+    "name": "c_paid_goods_s_mrq_5",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "c_paid_goods_s",
+    "api": "cashflow_native",
+    "suffix": "mrq_5",
+    "comment": "单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT"
+  },
+  {
+    "name": "basic_eps_mrq_13",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "basic_eps",
+    "api": "income",
+    "suffix": "mrq_13",
+    "comment": "单季度基本每股收益第 13 固定槽；basic_eps；V2固定报告期及PIT"
+  },
+  {
+    "name": "st_risk_flag",
+    "documents": [
+      2
+    ],
+    "status": "ready",
+    "data_type": "int",
+    "source": "dwd_stock_st",
+    "field": "type",
+    "comment": "当日ST风险，1/0，覆盖未验证为空"
+  },
+  {
+    "name": "analyst_target_price_consensus_pit",
+    "documents": [
+      2
+    ],
+    "status": "excluded",
+    "reason": "多字段或跨表业务加工，或者公告事件输入"
+  }
+]

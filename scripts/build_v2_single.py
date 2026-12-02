@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an isolated V2 candidate with one INSERT SELECT; never publish or drop."""
+"""Build an isolated V2 candidate in serial stock batches."""
 import argparse
 import json
 from pathlib import Path
@@ -7,13 +7,15 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tushare_integration.dws import DWSManager
-from tushare_integration.v2_build import collect_query_metrics, save_report
+from tushare_integration.v2_build import DEFAULT_BATCH_COUNT, collect_query_metrics, save_report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target-table", help="New candidate name; generated if omitted")
     parser.add_argument("--instrument", action="append", help="Scope a trial to stock IDs; omit for full market")
+    parser.add_argument("--batch-count", type=int, default=DEFAULT_BATCH_COUNT,
+                        help="Number of serial stock batches (default: %(default)s)")
     parser.add_argument("--validation-mode", choices=["strict", "warn_only"], default="warn_only")
     parser.add_argument("--report-path", type=Path)
     parser.add_argument("--refresh-report", type=Path, help="Only refresh asynchronously flushed query metrics")
@@ -27,7 +29,8 @@ def main():
         print(f"Updated {args.refresh_report}")
         return
     result = manager.build_v2_candidate(args.target_table, instrument_ids=args.instrument,
-                                        report_path=args.report_path, validation_mode=args.validation_mode)
+                                        report_path=args.report_path, validation_mode=args.validation_mode,
+                                        batch_count=args.batch_count)
     print(f"Candidate {result['target']}: {result['status']}; report={result['report_path']}")
 
 

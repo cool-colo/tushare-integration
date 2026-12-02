@@ -6,6 +6,7 @@ from tushare_integration.dws import (
     V2_CALCULATED_FACTOR_COLUMNS,
     V2_FINANCIAL_FEATURE_COLUMNS,
 )
+from tushare_integration import v2_direct_scalars as direct
 
 
 class StockFactorWideV2Test(unittest.TestCase):
@@ -24,6 +25,21 @@ class StockFactorWideV2Test(unittest.TestCase):
         self.assertNotIn("non_cur_liab_due_1y_mrq_8", columns)
         self.assertTrue({"fin_exp_int_exp_mrq_0", "fin_exp_int_exp_mrq_4"} <= columns)
         self.assertNotIn("fin_exp_int_exp_mrq_1", columns)
+
+    def test_direct_fields_use_separate_exact_slot_sets_and_keep_market_st_calendar(self):
+        spec = self.manager.load_spec("dws_stock_factor_wide_v2")
+        columns = [c["name"] for c in spec["schema"]["columns"]]
+        manifest_names = {item["name"] for item in direct.FIELDS}
+        self.assertEqual(len(manifest_names), 213)
+        self.assertEqual(len(columns), len(set(columns)))
+        self.assertTrue(manifest_names <= set(columns))
+        self.assertNotIn("share_repurchase_amount_lyr_0", columns)
+        self.assertNotIn("analyst_np_consensus_pre_annual_announcement", columns)
+        sql = self.manager.render_sync_sql("dws_stock_factor_wide_v2", instrument_ids=["stock:000001.SZ"])
+        self.assertIn("ARRAY JOIN range(16) AS report_offset", sql)
+        self.assertIn("ARRAY JOIN [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]", sql)
+        self.assertIn("FROM default.dwd_stock_st AS whole_market", sql)
+        self.assertIn("AND src.report_type IN ('2', '3')", sql)
 
     def test_v2_schema_keeps_raw_tushare_ttm_fields_and_groups_prefixes(self):
         spec = self.manager.load_spec("dws_stock_factor_wide_v2")
@@ -167,6 +183,23 @@ class StockFactorWideV2Test(unittest.TestCase):
             self.manager.render_sync_sql("dws_stock_income_quarter", instrument_ids=["stock:000001.SZ"])
         with self.assertRaisesRegex(ValueError, "at least one instrument"):
             self.manager.render_sync_sql("dws_stock_factor_wide_v2", instrument_ids=[])
+
+    def test_batched_sql_uses_one_stock_list_and_fixed_dates(self):
+        sql = self.manager.render_sync_sql(
+            "dws_stock_factor_wide_v2", instrument_ids=["stock:000001.SZ", "stock:600519.SH"],
+            fixed_dates={"first_cutoff": "2010-01-05", "last_cutoff": "2026-12-02",
+                         "first_day": "2010-01-04", "last_day": "2026-12-01"},
+            build_time_ms=1796200000000,
+        )
+        self.assertEqual(sql.count("stock:000001.SZ"), 1)
+        self.assertIn("WHERE instrument_id IN (v2_batch_instruments)", sql)
+        bounds = sql.split("\ndirect_bounds AS (", 1)[1].split("\n),", 1)[0]
+        self.assertIn("toDate32('2010-01-05') AS first_cutoff", bounds)
+        self.assertIn("toDate32('2026-12-01') AS last_day", bounds)
+        self.assertIn("v2_batch_instruments AS instruments", bounds)
+        self.assertIn("fromUnixTimestamp64Milli(1796200000000) AS `build_time`", sql)
+        self.assertIn("FROM default.dwd_stock_st AS whole_market", sql)
+        self.assertIn("FROM default.dwd_index_weight WHERE index_code = '000906.SH'", sql)
 
 
 if __name__ == "__main__":

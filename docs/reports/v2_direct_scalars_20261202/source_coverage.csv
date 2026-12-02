@@ -1,0 +1,308 @@
+column,status,source,field,suffix,method,audited_source,periods_per_cutoff,post2017_periods_per_cutoff,q2_q4_periods_per_cutoff,native_nonnull,diff_or_balance_nonnull,both_nonnull,differing,first_native,first_diff_or_balance,post2017_native,post2017_diff_or_balance,q2_q4_native,q2_q4_diff_or_balance,ttm_four_native,ttm_four_diff,ttm_existing_rule_native,ttm_existing_rule_diff,first_ttm_four_native,first_ttm_four_diff,detail
+lt_amort_deferred_exp_lyr_0,ready,dwd_stock_cashflow,lt_amort_deferred_exp,lyr_0,annual,,,,,,,,,,,,,,,,,,,,,最近可见年报的长期待摊费用摊销；lt_amort_deferred_exp；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_1,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_1,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_2,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_2,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_3,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_3,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_4,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_4,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_5,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_5,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_6,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_6,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+c_paid_to_for_empl_mrq_7,ready,dws_stock_cashflow_quarter,c_paid_to_for_empl,mrq_7,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466266,441062,440646,1692,232744,217039,356649,341468,349641,325783,,,,,,,过去七个季度分别支付给职工及为职工支付的现金；c_paid_to_for_empl；V2固定报告期及PIT
+non_oper_income_mrq_0,ready,dws_stock_income_quarter,non_oper_income,mrq_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_1,ready,dws_stock_income_quarter,non_oper_income,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_2,ready,dws_stock_income_quarter,non_oper_income,mrq_2,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_3,ready,dws_stock_income_quarter,non_oper_income,mrq_3,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_4,ready,dws_stock_income_quarter,non_oper_income,mrq_4,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_5,ready,dws_stock_income_quarter,non_oper_income,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_6,ready,dws_stock_income_quarter,non_oper_income,mrq_6,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+non_oper_income_mrq_7,ready,dws_stock_income_quarter,non_oper_income,mrq_7,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,451036,431411,428018,3288,224965,212177,343018,333558,341959,321531,,,,,,,最近八个季度的单季营业外收入；non_oper_income；V2固定报告期及PIT
+contract_liab_mrq_1,ready,dwd_stock_balance_sheet,contract_liab,mrq_1,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,283255,0,0,0,141616,0,283243,0,216048,,,,,,,对应历史季末合同负债；contract_liab；V2固定报告期及PIT
+contract_liab_mrq_2,ready,dwd_stock_balance_sheet,contract_liab,mrq_2,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,283255,0,0,0,141616,0,283243,0,216048,,,,,,,对应历史季末合同负债；contract_liab；V2固定报告期及PIT
+contract_liab_mrq_3,ready,dwd_stock_balance_sheet,contract_liab,mrq_3,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,283255,0,0,0,141616,0,283243,0,216048,,,,,,,对应历史季末合同负债；contract_liab；V2固定报告期及PIT
+contract_liab_mrq_5,ready,dwd_stock_balance_sheet,contract_liab,mrq_5,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,283255,0,0,0,141616,0,283243,0,216048,,,,,,,对应历史季末合同负债；contract_liab；V2固定报告期及PIT
+contract_liab_mrq_6,ready,dwd_stock_balance_sheet,contract_liab,mrq_6,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,283255,0,0,0,141616,0,283243,0,216048,,,,,,,对应历史季末合同负债；contract_liab；V2固定报告期及PIT
+income_tax_mrq_0,ready,dws_stock_income_quarter,income_tax,mrq_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,本季及上年同季所得税费用；income_tax；V2固定报告期及PIT
+income_tax_mrq_4,ready,dws_stock_income_quarter,income_tax,mrq_4,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,本季及上年同季所得税费用；income_tax；V2固定报告期及PIT
+n_income_mrq_1,ready,dws_stock_income_quarter,n_income,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_income_mrq_2,ready,dws_stock_income_quarter,n_income,mrq_2,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_income_mrq_3,ready,dws_stock_income_quarter,n_income,mrq_3,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_income_mrq_5,ready,dws_stock_income_quarter,n_income,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_income_mrq_6,ready,dws_stock_income_quarter,n_income,mrq_6,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_income_mrq_7,ready,dws_stock_income_quarter,n_income,mrq_7,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467413,454945,451427,6691,233056,223597,357398,354526,350420,336600,,,,,,,历史单季净利润总额，含少数股东损益；n_income；V2固定报告期及PIT
+n_cashflow_act_mrq_0,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_0,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_1,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_1,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_2,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_2,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_3,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_3,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_4,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_4,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_5,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_5,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_6,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_6,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_mrq_7,ready,dws_stock_cashflow_quarter,n_cashflow_act,mrq_7,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,466669,442076,441307,2531,232940,217520,356953,342322,349885,326425,,,,,,,连续八季单季经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+use_right_asset_dep_ttm_0,ready,dwd_stock_cashflow,use_right_asset_dep,ttm_0,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,4419,1990,1880,1,2357,1079,4419,1990,3226,1247,879,161,3341,1405,444,83,最近四个自然季度使用权资产折旧；use_right_asset_dep；V2固定报告期及PIT
+revenue_lyr_5,ready,dwd_stock_income,revenue,lyr_5,annual,,,,,,,,,,,,,,,,,,,,,五年前年报的盈利、现金流、资产和权益分项；revenue；V2固定报告期及PIT
+oper_cost_lyr_5,ready,dwd_stock_income,oper_cost,lyr_5,annual,,,,,,,,,,,,,,,,,,,,,五年前年报的盈利、现金流、资产和权益分项；oper_cost；V2固定报告期及PIT
+n_cashflow_act_lyr_5,ready,dwd_stock_cashflow,n_cashflow_act,lyr_5,annual,,,,,,,,,,,,,,,,,,,,,五年前年报的盈利、现金流、资产和权益分项；n_cashflow_act；V2固定报告期及PIT
+total_assets_lyr_5,ready,dwd_stock_balance_sheet,total_assets,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,五年前年报的盈利、现金流、资产和权益分项；total_assets；V2固定报告期及PIT
+total_hldr_eqy_exc_min_int_lyr_5,ready,dwd_stock_balance_sheet,total_hldr_eqy_exc_min_int,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,五年前年报的盈利、现金流、资产和权益分项；total_hldr_eqy_exc_min_int；V2固定报告期及PIT
+n_cashflow_act_lyr_6,ready,dwd_stock_cashflow,n_cashflow_act,lyr_6,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_7,ready,dwd_stock_cashflow,n_cashflow_act,lyr_7,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_8,ready,dwd_stock_cashflow,n_cashflow_act,lyr_8,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_9,ready,dwd_stock_cashflow,n_cashflow_act,lyr_9,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_10,ready,dwd_stock_cashflow,n_cashflow_act,lyr_10,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_11,ready,dwd_stock_cashflow,n_cashflow_act,lyr_11,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+n_cashflow_act_lyr_12,ready,dwd_stock_cashflow,n_cashflow_act,lyr_12,annual,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的经营活动现金流量净额；n_cashflow_act；V2固定报告期及PIT
+total_assets_lyr_6,ready,dwd_stock_balance_sheet,total_assets,lyr_6,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_7,ready,dwd_stock_balance_sheet,total_assets,lyr_7,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_8,ready,dwd_stock_balance_sheet,total_assets,lyr_8,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_9,ready,dwd_stock_balance_sheet,total_assets,lyr_9,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_10,ready,dwd_stock_balance_sheet,total_assets,lyr_10,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_11,ready,dwd_stock_balance_sheet,total_assets,lyr_11,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+total_assets_lyr_12,ready,dwd_stock_balance_sheet,total_assets,lyr_12,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的总资产；total_assets；V2固定报告期及PIT
+accounts_receiv_lyr_5,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_6,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_6,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_7,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_7,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_8,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_8,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_9,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_9,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_10,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_10,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_11,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_11,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+accounts_receiv_lyr_12,ready,dwd_stock_balance_sheet,accounts_receiv,lyr_12,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应收账款；accounts_receiv；V2固定报告期及PIT
+inventories_lyr_5,ready,dwd_stock_balance_sheet,inventories,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_6,ready,dwd_stock_balance_sheet,inventories,lyr_6,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_7,ready,dwd_stock_balance_sheet,inventories,lyr_7,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_8,ready,dwd_stock_balance_sheet,inventories,lyr_8,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_9,ready,dwd_stock_balance_sheet,inventories,lyr_9,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_10,ready,dwd_stock_balance_sheet,inventories,lyr_10,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_11,ready,dwd_stock_balance_sheet,inventories,lyr_11,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+inventories_lyr_12,ready,dwd_stock_balance_sheet,inventories,lyr_12,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的存货；inventories；V2固定报告期及PIT
+acct_payable_lyr_5,ready,dwd_stock_balance_sheet,acct_payable,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_6,ready,dwd_stock_balance_sheet,acct_payable,lyr_6,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_7,ready,dwd_stock_balance_sheet,acct_payable,lyr_7,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_8,ready,dwd_stock_balance_sheet,acct_payable,lyr_8,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_9,ready,dwd_stock_balance_sheet,acct_payable,lyr_9,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_10,ready,dwd_stock_balance_sheet,acct_payable,lyr_10,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_11,ready,dwd_stock_balance_sheet,acct_payable,lyr_11,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+acct_payable_lyr_12,ready,dwd_stock_balance_sheet,acct_payable,lyr_12,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应付账款；acct_payable；V2固定报告期及PIT
+taxes_payable_lyr_5,ready,dwd_stock_balance_sheet,taxes_payable,lyr_5,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_6,ready,dwd_stock_balance_sheet,taxes_payable,lyr_6,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_7,ready,dwd_stock_balance_sheet,taxes_payable,lyr_7,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_8,ready,dwd_stock_balance_sheet,taxes_payable,lyr_8,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_9,ready,dwd_stock_balance_sheet,taxes_payable,lyr_9,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_10,ready,dwd_stock_balance_sheet,taxes_payable,lyr_10,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_11,ready,dwd_stock_balance_sheet,taxes_payable,lyr_11,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+taxes_payable_lyr_12,ready,dwd_stock_balance_sheet,taxes_payable,lyr_12,period_balance,,,,,,,,,,,,,,,,,,,,,第五至第十二个往期财年的应交税费；taxes_payable；V2固定报告期及PIT
+enterprise_free_cash_flow_ttm_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+roe_mrq_0,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_1,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_2,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_3,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_4,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_5,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_6,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roe_mrq_7,conditional,dwd_stock_financial_indicator,q_roe,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_0,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_1,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_2,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_3,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_4,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_5,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_6,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+roa_mrq_7,conditional,dwd_stock_financial_indicator,q_npta,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+accrual_operating_profit_to_equity_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_2,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_3,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_4,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_6,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+accrual_operating_profit_to_equity_mrq_7,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_2,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_3,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_4,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_6,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+cash_operating_profit_to_assets_mrq_7,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_2,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_3,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_4,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_6,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+gross_profit_to_assets_mrq_7,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_2,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_3,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_4,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_6,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+net_payout_ratio_mrq_7,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+n_income_attr_p_lyr_5,ready,dwd_stock_income,n_income_attr_p,lyr_5,annual,,,,,,,,,,,,,,,,,,,,,五年前年报归母净利润；n_income_attr_p；V2固定报告期及PIT
+qmj_accruals_ratio_lyr_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+qmj_accruals_ratio_lyr_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+ohlson_o_score_lyr_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+share_repurchase_amount_lyr_0,blocked,repurchase_raw,amount,,,,,,,,,,,,,,,,,,,,,,,缺经验证的回购方案身份和跨年实际实施金额归属
+other_operating_net_assets_lyr_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_2,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_3,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_4,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_5,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_6,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_7,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_8,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_9,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_10,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_11,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+other_operating_net_assets_lyr_12,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+actual_earnings_n_income_attr_p,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_rank_weighted_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_rank_weight_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_inverse_mae_weighted_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_inverse_mae_weight_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_one_plus_mae_weighted_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_one_plus_mae_weight_sum,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_revision_rank_org_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_profit_announcement_180d_below_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_profit_announcement_180d_above_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_profit_announcement_180d_total_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_annual_announcement_180d_below_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_annual_announcement_180d_above_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_pre_annual_announcement_180d_total_count,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+analyst_np_consensus_pre_annual_announcement,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+actual_earnings_prior_5y_mad,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+actual_earnings_prior_5y_abs_median,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+bench_total_ret,ready,dwd_index_eod_price,pct_chg,,selected_state,,,,,,,,,,,,,,,,,,,,,中证全指全收益指数日收益率，比例
+total_revenue_ttm_0,ready,dws_stock_income_quarter,total_revenue,ttm_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466880,454616,450827,4498,232788,223415,357092,354305,350077,336343,406426,402057,406855,413448,194311,191748,营业总收入 TTM；total_revenue；V2固定报告期及PIT
+total_revenue_ttm_1,ready,dws_stock_income_quarter,total_revenue,ttm_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466880,454616,450827,4498,232788,223415,357092,354305,350077,336343,406426,402057,406855,413448,194311,191748,营业总收入 TTM；total_revenue；V2固定报告期及PIT
+n_income_attr_p_ttm_9,ready,dws_stock_income_quarter,n_income_attr_p,ttm_9,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_10,ready,dws_stock_income_quarter,n_income_attr_p,ttm_10,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_11,ready,dws_stock_income_quarter,n_income_attr_p,ttm_11,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_12,ready,dws_stock_income_quarter,n_income_attr_p,ttm_12,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_13,ready,dws_stock_income_quarter,n_income_attr_p,ttm_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_14,ready,dws_stock_income_quarter,n_income_attr_p,ttm_14,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_15,ready,dws_stock_income_quarter,n_income_attr_p,ttm_15,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_16,ready,dws_stock_income_quarter,n_income_attr_p,ttm_16,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_17,ready,dws_stock_income_quarter,n_income_attr_p,ttm_17,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_18,ready,dws_stock_income_quarter,n_income_attr_p,ttm_18,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_19,ready,dws_stock_income_quarter,n_income_attr_p,ttm_19,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+n_income_attr_p_ttm_20,ready,dws_stock_income_quarter,n_income_attr_p,ttm_20,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,407045,402587,407057,413719,194590,192014,归母净利润 TTM 长历史；n_income_attr_p；V2固定报告期及PIT
+total_assets_mrq_9,ready,dwd_stock_balance_sheet,total_assets,mrq_9,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_10,ready,dwd_stock_balance_sheet,total_assets,mrq_10,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_11,ready,dwd_stock_balance_sheet,total_assets,mrq_11,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_12,ready,dwd_stock_balance_sheet,total_assets,mrq_12,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_13,ready,dwd_stock_balance_sheet,total_assets,mrq_13,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_14,ready,dwd_stock_balance_sheet,total_assets,mrq_14,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_15,ready,dwd_stock_balance_sheet,total_assets,mrq_15,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_16,ready,dwd_stock_balance_sheet,total_assets,mrq_16,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_17,ready,dwd_stock_balance_sheet,total_assets,mrq_17,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_18,ready,dwd_stock_balance_sheet,total_assets,mrq_18,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_19,ready,dwd_stock_balance_sheet,total_assets,mrq_19,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+total_assets_mrq_20,ready,dwd_stock_balance_sheet,total_assets,mrq_20,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,471682,0,0,0,235840,0,364058,0,365236,,,,,,,总资产季度末余额长历史；total_assets；V2固定报告期及PIT
+revenue_ttm_9,ready,dws_stock_income_quarter,revenue,ttm_9,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_10,ready,dws_stock_income_quarter,revenue,ttm_10,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_11,ready,dws_stock_income_quarter,revenue,ttm_11,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_13,ready,dws_stock_income_quarter,revenue,ttm_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_14,ready,dws_stock_income_quarter,revenue,ttm_14,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_15,ready,dws_stock_income_quarter,revenue,ttm_15,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_16,ready,dws_stock_income_quarter,revenue,ttm_16,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_17,ready,dws_stock_income_quarter,revenue,ttm_17,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_18,ready,dws_stock_income_quarter,revenue,ttm_18,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_19,ready,dws_stock_income_quarter,revenue,ttm_19,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+revenue_ttm_20,ready,dws_stock_income_quarter,revenue,ttm_20,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,406371,401989,406827,413390,194283,191723,营业收入 TTM 长历史；revenue；V2固定报告期及PIT
+n_income_attr_p_mrq_13,ready,dws_stock_income_quarter,n_income_attr_p,mrq_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467427,455161,451444,7214,233065,223708,357410,354597,350430,336719,,,,,,,归母单季净利润第 13 个固定槽；n_income_attr_p；V2固定报告期及PIT
+revenue_mrq_13,ready,dws_stock_income_quarter,revenue,mrq_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,466834,454543,450769,4596,232765,223387,357044,354229,350044,336291,,,,,,,单季营业收入第 13 个固定槽；revenue；V2固定报告期及PIT
+oper_cost_mrq_1,ready,dws_stock_income_quarter,oper_cost,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本切期槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_5,ready,dws_stock_income_quarter,oper_cost,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本切期槽；oper_cost；V2固定报告期及PIT
+operate_profit_mrq_0,ready,dws_stock_income_quarter,operate_profit,mrq_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467375,454780,451358,6856,233036,223510,357386,354436,350392,336501,,,,,,,单季营业利润；operate_profit；V2固定报告期及PIT
+operate_profit_mrq_1,ready,dws_stock_income_quarter,operate_profit,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467375,454780,451358,6856,233036,223510,357386,354436,350392,336501,,,,,,,单季营业利润；operate_profit；V2固定报告期及PIT
+operate_profit_mrq_4,ready,dws_stock_income_quarter,operate_profit,mrq_4,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467375,454780,451358,6856,233036,223510,357386,354436,350392,336501,,,,,,,单季营业利润；operate_profit；V2固定报告期及PIT
+operate_profit_mrq_5,ready,dws_stock_income_quarter,operate_profit,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,467375,454780,451358,6856,233036,223510,357386,354436,350392,336501,,,,,,,单季营业利润；operate_profit；V2固定报告期及PIT
+c_pay_acq_const_fiolta_ttm_1,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,ttm_1,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,400407,379228,406304,397620,191962,181057,购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_ttm_5,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,ttm_5,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,400407,379228,406304,397620,191962,181057,购建长期资产支付现金 TTM 补位；c_pay_acq_const_fiolta；V2固定报告期及PIT
+citic_l1_code,ready,dwd_ci_industry_member,l1_code,,selected_state,,,,,,,,,,,,,,,,,,,,,中信一级行业代码
+st_risk_last_60d,ready,dwd_stock_st,type,,selected_state,,,,,,,,,,,,,,,,,,,,,近60交易日ST风险，1/0，覆盖未验证为空
+analyst_np_consensus_same_target_lag_3m_cny,ready,dwd_stock_research_report,np,,selected_state,,,,,,,,,,,,,,,,,,,,,同一目标自然年三个月前自建净利润共识，元
+analyst_roe_consensus_cy,blocked,dwd_stock_research_report,roe,,,,,,,,,,,,,,,,,,,,,,,源注释标元，需核实原始ROE单位
+analyst_roe_consensus_same_target_lag_3m,blocked,dwd_stock_research_report,roe,,,,,,,,,,,,,,,,,,,,,,,源注释标元，需核实原始ROE单位
+cash_dps_trailing_12m,ready,dwd_stock_dividend,cash_div_tax,,selected_state,,,,,,,,,,,,,,,,,,,,,过去12个月已实施且已除息的税前每股现金股息，元/股
+common_equity_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+common_equity_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+oth_eqt_tools_p_shr_mrq_1,ready,dwd_stock_balance_sheet,oth_eqt_tools_p_shr,mrq_1,period_balance,dwd_stock_balance_sheet,235860,182037,182634,0,8614,0,0,0,4235,0,7442,0,6542,,,,,,,优先股权益相邻固定槽；oth_eqt_tools_p_shr；V2固定报告期及PIT
+long_term_interest_bearing_debt_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+long_term_interest_bearing_debt_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入
+c_cash_equ_end_period_lyr_0,ready,dwd_stock_cashflow,c_cash_equ_end_period,lyr_0,period_balance,,,,,,,,,,,,,,,,,,,,,近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT
+c_cash_equ_end_period_lyr_1,ready,dwd_stock_cashflow,c_cash_equ_end_period,lyr_1,period_balance,,,,,,,,,,,,,,,,,,,,,近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT
+c_cash_equ_end_period_lyr_2,ready,dwd_stock_cashflow,c_cash_equ_end_period,lyr_2,period_balance,,,,,,,,,,,,,,,,,,,,,近年期末现金及现金等价物余额；c_cash_equ_end_period；V2固定报告期及PIT
+c_cash_equ_end_period_mrq_0,ready,dws_stock_cashflow_quarter,c_cash_equ_end_period,mrq_0,period_balance,dwd_stock_cashflow,251763,187215,193212,466431,497343,460889,136,232827,248680,356827,368681,349766,381993,,,,,,,季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT
+c_cash_equ_end_period_mrq_1,ready,dws_stock_cashflow_quarter,c_cash_equ_end_period,mrq_1,period_balance,dwd_stock_cashflow,251763,187215,193212,466431,497343,460889,136,232827,248680,356827,368681,349766,381993,,,,,,,季度期末现金及现金等价物；c_cash_equ_end_period；V2固定报告期及PIT
+c_cash_equ_end_period_mrq_2,ready,dws_stock_cashflow_quarter,c_cash_equ_end_period,mrq_2,period_balance,dwd_stock_cashflow,251763,187215,193212,466431,497343,460889,136,232827,248680,356827,368681,349766,381993,,,,,,,季度期末现金及现金等价物补位；c_cash_equ_end_period；V2固定报告期及PIT
+depreciation_amortization_lyr_0,conditional,dwd_stock_financial_indicator,daa,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+depreciation_amortization_lyr_1,conditional,dwd_stock_financial_indicator,daa,,,,,,,,,,,,,,,,,,,,,,,需验收指标单位、期间及公式口径
+depreciation_amortization_mrq_0,excluded,,,,,,,,,,,,,,,,,,,,,,,,,季度指标缺少可用单字段且累计差分覆盖不足
+depreciation_amortization_mrq_1,excluded,,,,,,,,,,,,,,,,,,,,,,,,,季度指标缺少可用单字段且累计差分覆盖不足
+n_cashflow_inv_act_mrq_0,ready,dws_stock_cashflow_quarter,n_cashflow_inv_act,mrq_0,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,465051,439584,438925,2025,232129,216284,355817,340466,349115,324835,,,,,,,单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT
+n_cashflow_inv_act_mrq_1,ready,dws_stock_cashflow_quarter,n_cashflow_inv_act,mrq_1,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,465051,439584,438925,2025,232129,216284,355817,340466,349115,324835,,,,,,,单季度投资活动现金流量净额；n_cashflow_inv_act；V2固定报告期及PIT
+revenue_ps_lyr_0,ready,dwd_stock_financial_indicator,revenue_ps,lyr_0,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+revenue_ps_lyr_1,ready,dwd_stock_financial_indicator,revenue_ps,lyr_1,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+revenue_ps_lyr_2,ready,dwd_stock_financial_indicator,revenue_ps,lyr_2,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+revenue_ps_lyr_3,ready,dwd_stock_financial_indicator,revenue_ps,lyr_3,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+revenue_ps_lyr_4,ready,dwd_stock_financial_indicator,revenue_ps,lyr_4,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+revenue_ps_lyr_5,ready,dwd_stock_financial_indicator,revenue_ps,lyr_5,annual,,,,,,,,,,,,,,,,,,,,,每股营业收入年度值；revenue_ps；V2固定报告期及PIT
+c_pay_acq_const_fiolta_lyr_0,ready,dwd_stock_cashflow,c_pay_acq_const_fiolta,lyr_0,annual,,,,,,,,,,,,,,,,,,,,,年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_lyr_1,ready,dwd_stock_cashflow,c_pay_acq_const_fiolta,lyr_1,annual,,,,,,,,,,,,,,,,,,,,,年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_lyr_2,ready,dwd_stock_cashflow,c_pay_acq_const_fiolta,lyr_2,annual,,,,,,,,,,,,,,,,,,,,,年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_lyr_3,ready,dwd_stock_cashflow,c_pay_acq_const_fiolta,lyr_3,annual,,,,,,,,,,,,,,,,,,,,,年度资本支出现金额；c_pay_acq_const_fiolta；V2固定报告期及PIT
+total_share_lyr_0,ready,dwd_stock_balance_sheet,total_share,lyr_0,period_balance,,,,,,,,,,,,,,,,,,,,,财年末总股本；total_share；V2固定报告期及PIT
+total_share_lyr_1,ready,dwd_stock_balance_sheet,total_share,lyr_1,period_balance,,,,,,,,,,,,,,,,,,,,,财年末总股本；total_share；V2固定报告期及PIT
+total_share_lyr_2,ready,dwd_stock_balance_sheet,total_share,lyr_2,period_balance,,,,,,,,,,,,,,,,,,,,,财年末总股本；total_share；V2固定报告期及PIT
+total_share_lyr_3,ready,dwd_stock_balance_sheet,total_share,lyr_3,period_balance,,,,,,,,,,,,,,,,,,,,,财年末总股本；total_share；V2固定报告期及PIT
+float_share_lyr_0,ready,dwd_stock_eod_quote_metrics,float_share,lyr_0,selected_state,,,,,,,,,,,,,,,,,,,,,年末最后交易日流通股本，股
+float_share_lyr_1,ready,dwd_stock_eod_quote_metrics,float_share,lyr_1,selected_state,,,,,,,,,,,,,,,,,,,,,年末最后交易日流通股本，股
+float_share_lyr_2,ready,dwd_stock_eod_quote_metrics,float_share,lyr_2,selected_state,,,,,,,,,,,,,,,,,,,,,年末最后交易日流通股本，股
+float_share_lyr_3,ready,dwd_stock_eod_quote_metrics,float_share,lyr_3,selected_state,,,,,,,,,,,,,,,,,,,,,年末最后交易日流通股本，股
+c_pay_acq_const_fiolta_mrq_1,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,mrq_1,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,,,,,,,单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_mrq_2,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,mrq_2,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,,,,,,,单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_mrq_3,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,mrq_3,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,,,,,,,单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_pay_acq_const_fiolta_mrq_5,ready,dws_stock_cashflow_quarter,c_pay_acq_const_fiolta,mrq_5,cumulative_1_4_difference,dwd_stock_cashflow,251763,187215,193212,462944,436538,436129,1546,231066,214778,354102,337963,347971,322894,,,,,,,单季度资本支出缺失槽；c_pay_acq_const_fiolta；V2固定报告期及PIT
+c_recp_borrow_mrq_0,ready,dwd_stock_cashflow,c_recp_borrow,mrq_0,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,352595,317170,316868,754,175823,156029,268768,245240,273823,239170,,,,,,,单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT
+c_recp_borrow_mrq_1,ready,dwd_stock_cashflow,c_recp_borrow,mrq_1,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,352595,317170,316868,754,175823,156029,268768,245240,273823,239170,,,,,,,单季借款流入、债券发行、偿债支出；c_recp_borrow；V2固定报告期及PIT
+proc_issue_bonds_mrq_0,ready,dwd_stock_cashflow,proc_issue_bonds,mrq_0,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,20719,15140,15129,49,10743,7730,11399,9150,17027,11448,,,,,,,单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT
+proc_issue_bonds_mrq_1,ready,dwd_stock_cashflow,proc_issue_bonds,mrq_1,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,20719,15140,15129,49,10743,7730,11399,9150,17027,11448,,,,,,,单季借款流入、债券发行、偿债支出；proc_issue_bonds；V2固定报告期及PIT
+c_prepay_amt_borr_mrq_0,ready,dwd_stock_cashflow,c_prepay_amt_borr,mrq_0,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,367875,333086,332761,805,183451,163889,279717,256756,284843,250763,,,,,,,单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT
+c_prepay_amt_borr_mrq_1,ready,dwd_stock_cashflow,c_prepay_amt_borr,mrq_1,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,367875,333086,332761,805,183451,163889,279717,256756,284843,250763,,,,,,,单季借款流入、债券发行、偿债支出；c_prepay_amt_borr；V2固定报告期及PIT
+income_tax_mrq_1,ready,dws_stock_income_quarter,income_tax,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用；income_tax；V2固定报告期及PIT
+income_tax_mrq_5,ready,dws_stock_income_quarter,income_tax,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用；income_tax；V2固定报告期及PIT
+income_tax_mrq_2,ready,dws_stock_income_quarter,income_tax,mrq_2,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_3,ready,dws_stock_income_quarter,income_tax,mrq_3,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_6,ready,dws_stock_income_quarter,income_tax,mrq_6,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_7,ready,dws_stock_income_quarter,income_tax,mrq_7,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_8,ready,dws_stock_income_quarter,income_tax,mrq_8,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_9,ready,dws_stock_income_quarter,income_tax,mrq_9,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_10,ready,dws_stock_income_quarter,income_tax,mrq_10,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_11,ready,dws_stock_income_quarter,income_tax,mrq_11,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_12,ready,dws_stock_income_quarter,income_tax,mrq_12,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+income_tax_mrq_13,ready,dws_stock_income_quarter,income_tax,mrq_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457874,442135,439032,4470,228236,217213,351318,345889,344897,328207,,,,,,,单季所得税费用长历史槽；income_tax；V2固定报告期及PIT
+invest_income_mrq_0,ready,dws_stock_income_quarter,invest_income,mrq_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,409100,387186,382416,1632,203866,190744,322670,311206,313119,290554,,,,,,,单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT
+invest_income_mrq_1,ready,dws_stock_income_quarter,invest_income,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,409100,387186,382416,1632,203866,190744,322670,311206,313119,290554,,,,,,,单季投资净收益、公允价值变动净收益；invest_income；V2固定报告期及PIT
+fv_value_chg_gain_mrq_0,ready,dws_stock_income_quarter,fv_value_chg_gain,mrq_0,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,215038,190240,187833,401,106871,93945,189891,170075,166963,141755,,,,,,,单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT
+fv_value_chg_gain_mrq_1,ready,dws_stock_income_quarter,fv_value_chg_gain,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,215038,190240,187833,401,106871,93945,189891,170075,166963,141755,,,,,,,单季投资净收益、公允价值变动净收益；fv_value_chg_gain；V2固定报告期及PIT
+rd_exp_mrq_1,ready,dws_stock_income_quarter,rd_exp,mrq_1,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,320991,311365,306087,1960,155445,148224,314364,308069,243632,232134,,,,,,,单季研发费用切期槽；rd_exp；V2固定报告期及PIT
+rd_exp_mrq_5,ready,dws_stock_income_quarter,rd_exp,mrq_5,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,320991,311365,306087,1960,155445,148224,314364,308069,243632,232134,,,,,,,单季研发费用切期槽；rd_exp；V2固定报告期及PIT
+oper_cost_mrq_2,ready,dws_stock_income_quarter,oper_cost,mrq_2,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_3,ready,dws_stock_income_quarter,oper_cost,mrq_3,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_6,ready,dws_stock_income_quarter,oper_cost,mrq_6,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_7,ready,dws_stock_income_quarter,oper_cost,mrq_7,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_8,ready,dws_stock_income_quarter,oper_cost,mrq_8,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_9,ready,dws_stock_income_quarter,oper_cost,mrq_9,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_10,ready,dws_stock_income_quarter,oper_cost,mrq_10,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_11,ready,dws_stock_income_quarter,oper_cost,mrq_11,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_12,ready,dws_stock_income_quarter,oper_cost,mrq_12,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+oper_cost_mrq_13,ready,dws_stock_income_quarter,oper_cost,mrq_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,457248,443890,441150,7305,227999,218139,349791,346016,342921,328560,,,,,,,单季营业成本长历史槽；oper_cost；V2固定报告期及PIT
+c_paid_goods_s_mrq_0,ready,dwd_stock_cashflow,c_paid_goods_s,mrq_0,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,456506,431425,431025,2215,227871,212290,349375,334146,342400,318663,,,,,,,单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT
+c_paid_goods_s_mrq_1,ready,dwd_stock_cashflow,c_paid_goods_s,mrq_1,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,456506,431425,431025,2215,227871,212290,349375,334146,342400,318663,,,,,,,单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT
+c_paid_goods_s_mrq_4,ready,dwd_stock_cashflow,c_paid_goods_s,mrq_4,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,456506,431425,431025,2215,227871,212290,349375,334146,342400,318663,,,,,,,单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT
+c_paid_goods_s_mrq_5,ready,dwd_stock_cashflow,c_paid_goods_s,mrq_5,raw_native_2_3,dwd_stock_cashflow,251763,187215,193212,456506,431425,431025,2215,227871,212290,349375,334146,342400,318663,,,,,,,单季购买商品及接受劳务现金支出；c_paid_goods_s；V2固定报告期及PIT
+basic_eps_mrq_13,ready,dws_stock_income_quarter,basic_eps,mrq_13,cumulative_1_4_difference,dwd_stock_income,254976,188595,195696,174188,450579,172882,23042,88571,221814,123874,351814,58027,333597,,,,,,,单季度基本每股收益第 13 固定槽；basic_eps；V2固定报告期及PIT
+st_risk_flag,ready,dwd_stock_st,type,,selected_state,,,,,,,,,,,,,,,,,,,,,当日ST风险，1/0，覆盖未验证为空
+analyst_target_price_consensus_pit,excluded,,,,,,,,,,,,,,,,,,,,,,,,,多字段或跨表业务加工，或者公告事件输入

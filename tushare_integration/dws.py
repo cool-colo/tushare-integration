@@ -10,6 +10,7 @@ from typing import Any
 import yaml
 
 from tushare_integration import v2_scalar_extensions as v2_ext
+from tushare_integration import v2_direct_scalars as v2_direct
 from tushare_integration.db_engine import ClickhouseEngine, DatabaseEngineFactory
 from tushare_integration.dwd import DWDManager, FAR_FUTURE_TS_SQL, MIN_LAYER_TRADE_DATE_SQL
 from tushare_integration.factor_mapping import (
@@ -76,6 +77,7 @@ STOCK_FACTOR_WIDE_V2_SOURCES = [
     "dwd_stock_margin_trading",
     "dwd_stock_chip_distribution",
     *v2_ext.SOURCES,
+    *v2_direct.SOURCES,
 ]
 STOCK_FACTOR_WIDE_MATRIX_UDF = "dws_stock_factor_rows"
 STOCK_FACTOR_WIDE_MATRIX_PREFIX_COLUMNS = [
@@ -153,6 +155,7 @@ STOCK_INCOME_QUARTER_FIELDS = [
     "revenue",
     "total_cogs",
     "total_profit",
+    "total_revenue",
 ]
 STOCK_INCOME_QUARTER_YTD_DIFF_FIELDS = set(STOCK_INCOME_QUARTER_FIELDS)
 STOCK_CASHFLOW_QUARTER_SOURCE = "dwd_stock_cashflow"
@@ -174,8 +177,9 @@ STOCK_CASHFLOW_QUARTER_FIELDS = [
     "n_cashflow_inv_act",
     "n_incr_cash_cash_equ",
     "prov_depr_assets",
+    "c_cash_equ_end_period",
 ]
-STOCK_CASHFLOW_QUARTER_YTD_DIFF_FIELDS = set(STOCK_CASHFLOW_QUARTER_FIELDS)
+STOCK_CASHFLOW_QUARTER_YTD_DIFF_FIELDS = set(STOCK_CASHFLOW_QUARTER_FIELDS) - {"c_cash_equ_end_period"}
 FINANCIAL_FEATURE_COLUMNS = [
     ("balancesheet", "bond_payable", "ttm_0", "bond_payable_ttm_0"),
     ("balancesheet", "bond_payable", "ttm_1", "bond_payable_ttm_1"),
@@ -861,6 +865,7 @@ class DWSManager:
         feature_group: str,
         fields: list[str],
         source_configs: dict[str, dict[str, Any]] | None = None,
+        source_filter: str = "",
     ) -> str:
         if source_configs is None:
             config = self._financial_feature_source_config(api, feature_group)
@@ -917,6 +922,7 @@ class DWSManager:
         FROM {db_name}.{config['table']} src
         WHERE src.event_date >= {MIN_LAYER_TRADE_DATE_SQL}
           {period_filter}
+          {source_filter}
     ) src
     WHERE report_rank = 1
 )"""
@@ -946,6 +952,7 @@ class DWSManager:
         FROM {db_name}.{config['table']} src
         WHERE src.sys_to = {FAR_FUTURE_TS_SQL}
           AND toMonth(src.event_date) = 12
+          {source_filter}
     ) src
     WHERE report_rank = 1
 )"""
@@ -985,6 +992,7 @@ class DWSManager:
           -- vendor metadata error enter canonical LYR/MRQ features.
           AND src.ann_date >= src.event_date
           {annual_filter}
+          {source_filter}
     ) src
     WHERE report_rank = 1
 )"""
@@ -1093,10 +1101,13 @@ class DWSManager:
         api: str,
         feature_group: str,
         entries: list[tuple[str, str, str, str]],
+        source_configs: dict[str, dict[str, Any]] | None = None,
+        report_offsets: list[int] | None = None,
     ) -> str:
         """Render fixed calendar-period slots anchored to every wide-table state date."""
 
-        config = V2_FINANCIAL_FEATURE_SOURCE_CONFIG[api]
+        configs = V2_FINANCIAL_FEATURE_SOURCE_CONFIG if source_configs is None else source_configs
+        config = configs[api]
         cte_prefix = config["sql_alias"]
         report_cte = f"{cte_prefix}_{feature_group}_reports"
         dates_cte = f"{cte_prefix}_{feature_group}_dates"
@@ -1139,7 +1150,7 @@ class DWSManager:
                 multiplier = (
                     " * 4"
                     if self._financial_feature_ttm_aggregation_from(
-                        V2_FINANCIAL_FEATURE_SOURCE_CONFIG,
+                        configs,
                         api,
                         field,
                     )
@@ -1157,6 +1168,10 @@ class DWSManager:
                 )
         feature_select = ",\n        ".join(feature_exprs)
 
+        offsets_sql = (
+            f"range({max_offset + 1})" if report_offsets is None
+            else "[" + ", ".join(map(str, report_offsets)) + "]"
+        )
         return f"""
 {dates_cte} AS (
     SELECT
@@ -1181,7 +1196,7 @@ class DWSManager:
         report_offset,
         {expected_period_sql} AS report_period
     FROM {dates_cte}
-    ARRAY JOIN range({max_offset + 1}) AS report_offset
+    ARRAY JOIN {offsets_sql} AS report_offset
 ),
 {selected_cte} AS (
     SELECT
@@ -1259,6 +1274,33 @@ class DWSManager:
                     )
                 )
         return ",\n".join(ctes)
+
+    def _render_v2_direct_financial(self, db_name: str) -> tuple[str, dict[str, str], list[str]]:
+        ctes = []
+        columns = {}
+        aliases = []
+        for (api, group), entries in v2_direct.financial_groups().items():
+            feature_group = "annual" if group == "annual" else "quarter"
+            config = dict(V2_FINANCIAL_FEATURE_SOURCE_CONFIG.get(api, {}))
+            if api == "cashflow_native":
+                config.update(table="dwd_stock_cashflow", quarter_report_types=("2", "3"), ttm_aggregation="sum")
+            config["sql_alias"] = f"direct_{api}_{group}"
+            configs = {api: config}
+            offsets = v2_direct.required_offsets(entries)
+            fields = self._financial_feature_fields(entries)
+            # Apply the period/date bounds inside the source scan, ahead of the
+            # report ROW_NUMBER and offset expansion. Keep the old CTEs intact.
+            reports = self._render_financial_report_cte(
+                db_name, api, feature_group, fields, configs,
+                source_filter=v2_direct.report_bounds(feature_group, offsets),
+            )
+            ctes.extend([reports, self._render_financial_feature_cte_v2(
+                db_name, api, feature_group, entries, configs, offsets,
+            )])
+            alias = f"{config['sql_alias']}_{feature_group}_features"
+            aliases.append(alias)
+            columns.update({column: f'{alias}.`{column}`' for _, _, _, column in entries})
+        return ",\n".join(ctes), columns, aliases
 
     def _render_financial_feature_available_trade_dates(self) -> str:
         return "".join(
@@ -1939,6 +1981,9 @@ FROM wide_candidates
         self,
         target_table_name: str,
         instrument_ids: list[str] | None = None,
+        *,
+        fixed_dates: dict[str, str] | None = None,
+        build_time_ms: int | None = None,
     ) -> str:
         db_name = self.settings.database.db_name
         base_sql = STOCK_FACTOR_WIDE_V2_BASE_SQL.read_text(encoding="utf-8").replace(
@@ -1946,9 +1991,12 @@ FROM wide_candidates
             db_name,
         )
         v2_spec = self.load_spec("dws_stock_factor_wide_v2")
+        direct_financial_ctes, direct_columns, direct_financial_aliases = self._render_v2_direct_financial(db_name)
         v2_financial_columns = {column for _, _, _, column in V2_FINANCIAL_FEATURE_COLUMNS}
         v2_calculated_columns = {column for column, _ in V2_CALCULATED_FACTOR_COLUMNS}
         supplemental = {name: f"extension.`{name}`" for name in v2_ext.supplemental_expressions()}
+        supplemental.update(direct_columns)
+        supplemental.update(v2_direct.supplemental_expressions())
         extension_calculated = v2_ext.calculated_expressions()
         base_columns = [
             column["name"]
@@ -1961,24 +2009,27 @@ FROM wide_candidates
 
         financial_feature_ctes = self._render_financial_feature_ctes_v2(db_name)
         financial_feature_joins = self._render_financial_feature_joins(
-            V2_FINANCIAL_FEATURE_JOIN_ALIASES
+            V2_FINANCIAL_FEATURE_JOIN_ALIASES + direct_financial_aliases
         )
         batch_lineage = self._render_financial_feature_lineage_concat(
             "source_batch_id",
-            V2_FINANCIAL_FEATURE_JOIN_ALIASES,
+            V2_FINANCIAL_FEATURE_JOIN_ALIASES + direct_financial_aliases,
         )
         hash_lineage = self._render_financial_feature_lineage_concat(
             "source_record_hash",
-            V2_FINANCIAL_FEATURE_JOIN_ALIASES,
+            V2_FINANCIAL_FEATURE_JOIN_ALIASES + direct_financial_aliases,
         )
         batch_lineage += ", '|', ifNull(extension.source_batch_id, '')"
         hash_lineage += ", '|', ifNull(extension.source_record_hash, '')"
+        batch_lineage += v2_direct.lineage("source_batch_id")
+        hash_lineage += v2_direct.lineage("source_record_hash")
         source_table_sql = ",".join(STOCK_FACTOR_WIDE_V2_SOURCES)
 
         candidate_selects = []
         for column in base_columns:
             if column == "build_time":
-                candidate_selects.append("now64(3) AS `build_time`")
+                build_time = "now64(3)" if build_time_ms is None else f"fromUnixTimestamp64Milli({int(build_time_ms)})"
+                candidate_selects.append(f"{build_time} AS `build_time`")
             elif column == "source":
                 candidate_selects.append("'derived' AS `source`")
             elif column == "source_table":
@@ -2026,7 +2077,10 @@ price AS (
     {base_sql}
 ),
 {financial_feature_ctes},
+{v2_direct.render_bounds(db_name, MIN_LAYER_TRADE_DATE_SQL, fixed_dates)},
+{direct_financial_ctes},
 {v2_ext.render_ctes(db_name)},
+{v2_direct.render_ctes(db_name)},
 {v2_ext.render_features_cte(db_name)},
 wide_candidates AS (
     SELECT
@@ -2035,6 +2089,7 @@ wide_candidates AS (
 {financial_feature_joins}
 LEFT JOIN v2_extra_features extension
     ON price.instrument_id = extension.instrument_id AND price.trade_date = extension.trade_date
+{v2_direct.render_joins()}
 )
 SELECT
     {output_select_sql}
@@ -2048,11 +2103,15 @@ SETTINGS max_insert_threads = 1, max_compress_block_size = 65536,
     max_bytes_before_external_group_by = 2147483648,
     max_bytes_before_external_sort = 2147483648
 """
+        if fixed_dates is not None and not instrument_ids:
+            raise ValueError("Fixed V2 bounds require a nonempty stock batch")
         if instrument_ids is not None:
-            sql = self._scope_stock_factor_wide_v2_sources(sql, instrument_ids)
+            sql = self._scope_stock_factor_wide_v2_sources(sql, instrument_ids, shared_batch=fixed_dates is not None)
         return sql
 
-    def _scope_stock_factor_wide_v2_sources(self, sql: str, instrument_ids: list[str]) -> str:
+    def _scope_stock_factor_wide_v2_sources(
+        self, sql: str, instrument_ids: list[str], *, shared_batch: bool = False,
+    ) -> str:
         """Bound stock-day joins without truncating any stock's PIT history.
 
         Index inputs remain complete: membership snapshot dates must be selected
@@ -2061,17 +2120,24 @@ SETTINGS max_insert_threads = 1, max_compress_block_size = 65536,
         if not instrument_ids:
             raise ValueError("A v2 trial must contain at least one instrument")
         db_name = self.settings.database.db_name
-        instruments_sql = ", ".join(ClickhouseEngine.quote_string(value) for value in sorted(set(instrument_ids)))
+        instruments = sorted(set(instrument_ids))
         dwd = DWDManager()
         source_ctes = []
+        if shared_batch:
+            # One string literal keeps the batch list small when ClickHouse expands the CTEs.
+            stock_json = ClickhouseEngine.quote_string(json.dumps(instruments, ensure_ascii=False))
+            source_ctes.append(f"JSONExtract({stock_json}, 'Array(String)') AS v2_batch_instruments")
+            instruments_sql = "v2_batch_instruments"
+        else:
+            instruments_sql = ", ".join(ClickhouseEngine.quote_string(value) for value in instruments)
         referenced_columns = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", sql))
         for table in dict.fromkeys(STOCK_FACTOR_WIDE_V2_SOURCES):
-            if table in {"dwd_index_eod_price", "dwd_index_weight"}:
+            if table in {"dwd_index_eod_price", "dwd_index_weight", "trade_cal"}:
                 continue
             manager = dwd if table.startswith("dwd_") else self
             columns = manager.build_schema(manager.load_spec(table))["columns"]
             column_names = {column["name"] for column in columns}
-            if table == "dwd_sw_industry_member":
+            if table in {"dwd_sw_industry_member", "dwd_ci_industry_member"}:
                 instrument_expr = "concat('stock:', ts_code)"
             elif "instrument_id" in column_names:
                 instrument_expr = "instrument_id"
@@ -2089,9 +2155,10 @@ SETTINGS max_insert_threads = 1, max_compress_block_size = 65536,
                 f"{cte_name} AS (\n    SELECT {projection}\n"
                 f"    FROM {db_name}.{table}\n    WHERE {instrument_expr} IN ({instruments_sql})\n)"
             )
-            # Rewrite only table references, preserving source_table lineage strings.
+            # The market-wide ST calendar stays complete in instrument trials,
+            # just like index universe snapshots.
             sql = re.sub(
-                rf"\b(FROM|JOIN)\s+{re.escape(db_name + '.' + table)}\b",
+                rf"\b(FROM|JOIN)\s+{re.escape(db_name + '.' + table)}\b(?!\s+AS whole_market\b)",
                 lambda match: f"{match.group(1)} {cte_name}",
                 sql,
             )
@@ -2453,15 +2520,19 @@ FROM quarter_candidates
         target_table_name: str | None = None,
         *,
         instrument_ids: list[str] | None = None,
+        fixed_dates: dict[str, str] | None = None,
+        build_time_ms: int | None = None,
     ) -> str:
         spec = self.load_spec(table_name)
         target_table_name = target_table_name or spec["name"]
-        if instrument_ids is not None and spec.get("builder") != "stock_factor_wide_v2":
+        if any(value is not None for value in (instrument_ids, fixed_dates, build_time_ms)) and spec.get("builder") != "stock_factor_wide_v2":
             raise ValueError("Instrument-scoped trials are supported only for dws_stock_factor_wide_v2")
         if spec.get("builder") == "stock_factor_wide":
             return self._render_stock_factor_wide_sync_sql(target_table_name)
         if spec.get("builder") == "stock_factor_wide_v2":
-            return self._render_stock_factor_wide_v2_sync_sql(target_table_name, instrument_ids=instrument_ids)
+            return self._render_stock_factor_wide_v2_sync_sql(
+                target_table_name, instrument_ids=instrument_ids, fixed_dates=fixed_dates, build_time_ms=build_time_ms,
+            )
         if spec.get("builder") == "stock_factor_wide_matrix":
             return self._render_stock_factor_wide_matrix_sync_sql(target_table_name)
         if spec.get("builder") == "stock_financial_indicator_quarter":
@@ -2478,13 +2549,15 @@ FROM quarter_candidates
     def build_v2_candidate(
         self, target_table_name: str | None = None, *, instrument_ids: list[str] | None = None,
         report_path: Path | None = None, validation_mode: ValidationMode = "warn_only",
+        batch_count: int | None = None,
     ) -> dict:
-        """Build one isolated candidate with a single INSERT SELECT; never publish."""
+        """Build one isolated candidate; never publish."""
         from tushare_integration.v2_build import execute_build
 
         return execute_build(
             self, target_table_name, instrument_ids=instrument_ids,
             report_path=report_path, validation_mode=validation_mode,
+            batch_count=batch_count,
         )
 
     def get_required_source_tables(self, spec: dict[str, Any]) -> list[str]:
@@ -2586,17 +2659,19 @@ FROM quarter_candidates
         skip_validation: bool = False,
     ) -> None:
         spec = self.load_spec(table_name)
-        single_v2 = spec.get("builder") == "stock_factor_wide_v2" and self.settings.database.db_type == "clickhouse"
-        if single_v2 and (skip_validation or validation_mode not in {None, "strict", "warn_only"}):
+        clickhouse_v2 = spec.get("builder") == "stock_factor_wide_v2" and self.settings.database.db_type == "clickhouse"
+        if clickhouse_v2 and (skip_validation or validation_mode not in {None, "strict", "warn_only"}):
             raise ValueError("V2 sync requires validation in strict or warn_only mode")
-        if single_v2:
-            result = self.build_v2_candidate(validation_mode=validation_mode or "warn_only")
+        if clickhouse_v2:
+            from tushare_integration.v2_build import DEFAULT_BATCH_COUNT, save_report
+
+            result = self.build_v2_candidate(validation_mode=validation_mode or "warn_only",
+                                             batch_count=DEFAULT_BATCH_COUNT)
             target_table = spec["name"]
             candidate = result["target"]
             db_name = self.settings.database.db_name
             db_engine = self.get_db_engine()
             q = ClickhouseEngine.quote_identifier
-            from tushare_integration.v2_build import save_report
             exists = self._clickhouse_table_exists(target_table)
             try:
                 if exists:

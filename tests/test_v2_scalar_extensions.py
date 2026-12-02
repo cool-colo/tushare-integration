@@ -18,6 +18,7 @@ from unittest import mock
 from tushare_integration.dwd import DWDManager
 from tushare_integration.dws import DWSManager, STOCK_FACTOR_WIDE_V2_SOURCES
 from tushare_integration import v2_scalar_extensions as ext
+from tushare_integration import v2_direct_scalars as direct
 from tests.fixtures import v2_scalar_extensions_reference as reference
 from tushare_integration.quality import DqcManager
 
@@ -51,6 +52,9 @@ class V2ScalarSQLTest(unittest.TestCase):
             "datetime": "DateTime64(3)",
         }
         for table in STOCK_FACTOR_WIDE_V2_SOURCES + ["dws_stock_factor_wide_v2"]:
+            if table == "trade_cal":
+                cls.ddl.append("CREATE TABLE trade_cal (exchange String,cal_date Date32,is_open Int64) ENGINE=Memory;")
+                continue
             manager = dwd if table.startswith("dwd_") else cls.manager
             schema = manager.build_schema(manager.load_spec(table))
             columns = []
@@ -112,6 +116,63 @@ class V2ScalarSQLTest(unittest.TestCase):
             + renderer.render_joins()
             + " ORDER BY price.trade_date FORMAT JSONEachRow;"
         )
+
+    def test_direct_event_states_and_same_target_cutoff(self):
+        data = [
+            self.price("2024-01-01", "2024-01-01"),
+            self.price("2024-01-03", "2024-01-03"),
+            self.price("2024-01-04", "2024-01-04"),
+            "INSERT INTO trade_cal SELECT 'SSE',addDays(toDate32('2023-10-01'), number),1 FROM numbers(100);",
+            insert(
+                "dwd_index_eod_price", source_code="H00985.CSI", event_date="2024-01-01",
+                available_trade_date="2024-01-01", pct_chg=1.5, source_record_hash="index",
+            ),
+            insert(
+                "dwd_ci_industry_member", ts_code="000001.SZ", in_date="2023-01-01",
+                available_date="2023-01-01", end_date="2024-01-04", l1_code="CI",
+                source_record_hash="industry",
+            ),
+            insert(
+                "dwd_stock_dividend", instrument_id="stock:000001.SZ", end_date="2022-12-31",
+                ex_date="2023-06-01", imp_ann_date="2023-05-20", available_trade_date="2023-05-21",
+                div_proc="实施", cash_div_tax=0.5, source_record_hash="old-dividend",
+            ),
+            insert(
+                "dwd_stock_dividend", instrument_id="stock:000001.SZ", end_date="2022-12-31",
+                ex_date="2023-06-01", imp_ann_date="2023-05-20", available_trade_date="2024-01-03",
+                div_proc="实施", cash_div_tax=None, source_record_hash="corrected-dividend",
+            ),
+            insert(
+                "dwd_stock_st", instrument_id="stock:000001.SZ", trade_date="2024-01-01",
+                available_trade_date="2024-01-01", type="ST", source_record_hash="st",
+            ),
+            insert(
+                "dwd_stock_st", instrument_id="stock:other", trade_date="2024-01-03",
+                available_trade_date="2024-01-03", type="ST", source_record_hash="other-st",
+            ),
+        ]
+        for target in ("2023-12-31", "2024-12-31"):
+            for i in range(3):
+                data.append(insert(
+                    "dwd_stock_research_report", instrument_id="stock:000001.SZ", org_name=f"org{i}",
+                    forecast_period_end=target, report_date="2023-09-30", available_trade_date="2023-10-01",
+                    np=(i + 1 if target.startswith("2024") else 100), source_record_hash=f"{i}-{target}",
+                ))
+        expressions = ", ".join(f"{sql} AS `{name}`" for name, sql in direct.supplemental_expressions().items())
+        query = (
+            "WITH price AS (SELECT instrument_id,event_date AS trade_date,available_trade_date "
+            "FROM dwd_stock_eod_price)," + direct.render_bounds("default", "toDate32('2010-01-01')")
+            + "," + direct.render_ctes("default")
+            + " SELECT price.trade_date AS trade_date," + expressions + " FROM price "
+            + direct.render_joins() + " ORDER BY price.trade_date FORMAT JSONEachRow;"
+        )
+        rows = self.execute([*data, query])
+        self.assertEqual([r["bench_total_ret"] for r in rows], [0.015, None, None])
+        self.assertEqual([r["citic_l1_code"] for r in rows], ["CI", "CI", None])
+        self.assertEqual([r["st_risk_flag"] for r in rows], [1, 0, None])
+        self.assertEqual([r["st_risk_last_60d"] for r in rows], [1, 1, 1])
+        self.assertEqual([r["cash_dps_trailing_12m"] for r in rows], [0.5, None, None])
+        self.assertEqual([r["analyst_np_consensus_same_target_lag_3m_cny"] for r in rows], [20000] * 3)
 
     def report(self, table, period, available, **values):
         return insert(

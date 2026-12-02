@@ -31,21 +31,25 @@ GP 本地目录为 `/oss_data/public/transaction`，日期格式为 `yyyy-MM-dd`
 必要时由同花顺分配独立 UserId，避免任务消费或进度发生干扰。
 
 ```bash
-bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/start.sh
+bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/thsetl.sh
 ```
+
+管理脚本支持 `start/stop/restart/status`，无参数时默认启动；停止和状态查询无需检查登录配置。
 
 使用官方默认 JVM 参数 `-XX:+UseG1GC -Xmx2g -Xms2g`。
 启动输出在客户端 `logs/launcher.log`，应用日志在 `logs/thsetl.log`。
 
 ```bash
 # 状态
-bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/client/thsetl-2.3.8-linux/thsetlctl.sh status
+bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/thsetl.sh status
 # 健康检查
 curl --fail http://127.0.0.1:9889/health
 # 应用日志
  tail -f /data/flc/code/quant/tushare-integration/thsetl-clickhouse/client/thsetl-2.3.8-linux/logs/thsetl.log
 # 停止
-bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/client/thsetl-2.3.8-linux/thsetlctl.sh stop
+bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/thsetl.sh stop
+# 重启（先检查启动条件，再停止并启动）
+bash /data/flc/code/quant/tushare-integration/thsetl-clickhouse/thsetl.sh restart
 ```
 
 ## 已验证及待验证

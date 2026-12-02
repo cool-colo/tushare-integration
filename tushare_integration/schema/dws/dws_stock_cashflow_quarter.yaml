@@ -129,3 +129,7 @@ schema:
       data_type: str
       length: 32
       comment: 来源记录哈希；当期记录与用于差分的上一季度记录哈希拼接后MD5
+    - name: c_cash_equ_end_period
+      data_type: float
+      nullable: true
+      comment: "现金及现金等价物期末余额，按报告期透传，元"

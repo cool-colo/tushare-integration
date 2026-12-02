@@ -24,16 +24,16 @@ class V2SyncTest(unittest.TestCase):
             self.manager.sync_table("dws_stock_factor_wide_v2", **kwargs)
         return build, dqc
 
-    def test_full_market_once_warn_only_atomic_exchange_retains_old_production(self):
+    def test_four_batches_then_atomic_exchange_retains_old_production(self):
         build, dqc = self.run_sync()
-        build.assert_called_once_with(validation_mode="warn_only")
+        build.assert_called_once_with(validation_mode="warn_only", batch_count=4)
         self.engine.query.assert_called_once_with(
             "EXCHANGE TABLES `default`.`dws_stock_factor_wide_v2` AND `default`.`dws_stock_factor_wide_v2_tmp_unique`")
         dqc.assert_called_once_with("dws_stock_factor_wide_v2", self.engine)
 
     def test_initial_publication_and_strict_override(self):
         build, _ = self.run_sync(exists=False, validation_mode="strict")
-        build.assert_called_once_with(validation_mode="strict")
+        build.assert_called_once_with(validation_mode="strict", batch_count=4)
         self.engine.query.assert_called_once_with(
             "RENAME TABLE `default`.`dws_stock_factor_wide_v2_tmp_unique` TO `default`.`dws_stock_factor_wide_v2`")
 
