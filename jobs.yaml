@@ -166,7 +166,7 @@ cronjob:
         update_type: full
         enabled: false
         disabled_reason: "Tushare returns invalid API name; use stock/market/dc_concept_cons instead."
-      - name: stock/market/block_trade
+      # - name: stock/market/block_trade
       - name: stock/market/stk_holdernumber
       - name: stock/market/stk_holdertrade
       - name: stock/market/stk_shock

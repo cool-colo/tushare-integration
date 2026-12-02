@@ -1,6 +1,7 @@
 import datetime
 import hashlib
 import json
+from collections import deque
 
 import pandas as pd
 from scrapy import signals
@@ -63,8 +64,15 @@ class CyqChipsSpider(TushareSpider):
     def get_page_request(self, params):
         cap = self.get_max_requests_per_run()
         if cap and self.request_count >= cap:
-            self.logger.warning("Reached cyq_chips request cap (%s); incomplete windows will be replayed.", cap)
+            self.logger.warning("Reached cyq_chips request cap (%s); remaining dates will continue in the next run.", cap)
             return None
+        if int(params.get("offset", 0)) == 0:
+            self.get_progress_store().start_window(
+                self.get_db_engine(),
+                params["ts_code"],
+                DailySpider.parse_date_value(params["start_date"]),
+                DailySpider.parse_date_value(params["end_date"]),
+            )
         self.request_count += 1
         return self.get_scrapy_request(params)
 
@@ -92,20 +100,41 @@ class CyqChipsSpider(TushareSpider):
             return None
         return parsed_delist_date
 
-    def get_missing_trade_dates(self, conn, ts_code: str, list_date=None, delist_date=None):
+    def get_latest_trade_date(self, conn, ts_code: str):
+        latest_trade_date = conn.query_df(
+            f"""
+                SELECT max(trade_date) AS latest_trade_date
+                FROM {self.spider_settings.database.db_name}.{self.get_table_name()}
+                WHERE ts_code = {CyqChipsProgressStore._quote_string(ts_code)}
+            """
+        )
+        if latest_trade_date.empty:
+            return None
+        return self._format_trade_date(latest_trade_date["latest_trade_date"].iloc[0])
+
+    def get_missing_trade_dates(
+        self, conn, ts_code: str, list_date=None, delist_date=None, excluded_windows=None,
+    ):
         db_name = self.spider_settings.database.db_name
         min_trade_date = self._format_trade_date(self._get_min_trade_date(list_date))
         max_trade_date = self._format_trade_date(self._get_delist_date(delist_date))
         delist_condition = f"AND trade_date <= '{max_trade_date}'" if max_trade_date else ""
 
-        # Existing business rows do not prove that all price buckets were fetched.
-        # Only successful windows may exclude dates, including empty source windows.
-        completed_windows = []
-        if not self.custom_settings.get("BACKFILL_GAPS", False):
-            completed_windows = self.get_progress_store().get_completed_windows(conn, ts_code)
+        if self.custom_settings.get("BACKFILL_GAPS", False):
+            incremental_condition = f"""
+                AND trade_date NOT IN (
+                    SELECT DISTINCT trade_date FROM {db_name}.{self.get_table_name()}
+                    WHERE ts_code = {CyqChipsProgressStore._quote_string(ts_code)}
+                )
+            """
+        else:
+            latest_trade_date = self.get_latest_trade_date(conn, ts_code)
+            incremental_condition = f"AND trade_date > '{latest_trade_date}'" if latest_trade_date else ""
+
+        if excluded_windows is None:
+            excluded_windows = self.get_progress_store().get_completed_windows(conn, ts_code)
         exclusions = " OR ".join(
-            f"(trade_date >= '{start}' AND trade_date <= '{end}')"
-            for start, end in completed_windows
+            f"(trade_date >= '{start}' AND trade_date <= '{end}')" for start, end in excluded_windows
         )
         completed_condition = f"AND NOT ({exclusions})" if exclusions else ""
         return conn.query_df(
@@ -115,6 +144,7 @@ class CyqChipsSpider(TushareSpider):
                 WHERE ts_code = {CyqChipsProgressStore._quote_string(ts_code)}
                 AND trade_date >= '{min_trade_date}'
                 {delist_condition}
+                {incremental_condition}
                 {completed_condition}
                 ORDER BY trade_date
             """
@@ -167,16 +197,41 @@ class CyqChipsSpider(TushareSpider):
                 ORDER BY ts_code
             """
         )
-        for row in stock_basic.itertuples(index=False):
-            trade_dates = self.get_missing_trade_dates(conn, row.ts_code, row.list_date, row.delist_date)
-            for start_date, end_date in self.iter_trade_date_ranges(trade_dates["trade_date"]):
-                yield {
-                    "ts_code": row.ts_code,
-                    "start_date": start_date,
-                    "end_date": end_date,
-                    "limit": self.PAGE_LIMIT,
-                    "offset": 0,
-                }
+        last_attempts = self.get_progress_store().get_last_attempts(conn)
+        stocks = sorted(
+            stock_basic.itertuples(index=False),
+            key=lambda row: (last_attempts.get(row.ts_code, -1), row.ts_code),
+        )
+        # Rotate stocks within a run; across runs, least recently attempted stocks go first.
+        stock_windows = deque(self.iter_stock_windows(conn, row) for row in stocks)
+        while stock_windows:
+            windows = stock_windows.popleft()
+            params = next(windows, None)
+            if params is not None:
+                stock_windows.append(windows)
+                yield params
+
+    def iter_stock_windows(self, conn, row):
+        store = self.get_progress_store()
+        completed = store.get_completed_windows(conn, row.ts_code)
+        pending = store.get_pending_windows(conn, row.ts_code)
+        # Retry explicit unfinished windows even when partial pages advanced the business watermark.
+        for start, end in pending:
+            yield self.window_params(row.ts_code, start, end)
+        trade_dates = self.get_missing_trade_dates(
+            conn, row.ts_code, row.list_date, row.delist_date, excluded_windows=completed + pending,
+        )
+        for start, end in self.iter_trade_date_ranges(trade_dates["trade_date"]):
+            yield self.window_params(row.ts_code, start, end)
+
+    def window_params(self, ts_code, start, end):
+        return {
+            "ts_code": ts_code,
+            "start_date": DailySpider.format_trade_date(start),
+            "end_date": DailySpider.format_trade_date(end),
+            "limit": self.PAGE_LIMIT,
+            "offset": 0,
+        }
 
     @staticmethod
     def _window_key(params):

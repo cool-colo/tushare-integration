@@ -23,6 +23,9 @@ class CyqChipsPaginationTest(unittest.TestCase):
         self.spider.db_engine = mock.Mock()
         self.settings_store = mock.Mock()
         self.spider.progress_store = self.settings_store
+        self.settings_store.get_completed_windows.return_value = []
+        self.settings_store.get_pending_windows.return_value = []
+        self.settings_store.get_last_attempts.return_value = {}
 
     @staticmethod
     def row(ts_code="000001.SZ", trade_date="20261105", price=10.0):
@@ -130,33 +133,39 @@ class CyqChipsPaginationTest(unittest.TestCase):
         self.settings_store.complete_window.assert_called_once()
         self.assertEqual(self.spider.window_progress, {})
 
-    def test_partial_page_restart_replays_date_despite_existing_business_rows(self):
+    def test_normal_missing_dates_keep_original_latest_date_boundary(self):
         first_response = self.response([self.row()])
         item = list(self.spider.parse(first_response))[0]
         self.spider.on_item_scraped(item, first_response, self.spider)
-        # The second page fails: no completed range exists, even though page one was persisted.
         self.settings_store.complete_window.assert_not_called()
-        self.settings_store.get_completed_windows.return_value = []
-        self.spider.db_engine.query_df.return_value = pd.DataFrame({"trade_date": [pd.Timestamp("2026-11-05")]})
+        self.spider.db_engine.query_df.side_effect = [
+            pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-11-05")]}),
+            pd.DataFrame({"trade_date": [pd.Timestamp("2026-11-06")]}),
+        ]
         dates = self.spider.get_missing_trade_dates(self.spider.db_engine, "000001.SZ")
         sql = self.spider.db_engine.query_df.call_args.args[0]
-        self.assertNotIn("max(trade_date)", sql)
-        self.assertNotIn("trade_date > ", sql)
-        self.assertEqual(len(dates), 1)
+        self.assertIn("trade_date > '2026-11-05'", sql)
+        self.assertEqual(dates["trade_date"].dt.strftime("%Y%m%d").tolist(), ["20261106"])
+        self.settings_store.get_completed_windows.assert_called_once()
 
-    def test_later_empty_window_does_not_skip_earlier_failed_window(self):
+    def test_completed_windows_do_not_expand_or_replace_original_start_date(self):
         self.settings_store.get_completed_windows.return_value = [
             (datetime.date(2026, 11, 6), datetime.date(2026, 11, 6)),
         ]
-        self.spider.db_engine.query_df.return_value = pd.DataFrame({"trade_date": [pd.Timestamp("2026-11-05")]})
+        self.spider.db_engine.query_df.side_effect = [
+            pd.DataFrame({"latest_trade_date": [pd.Timestamp("2026-11-04")]}),
+            pd.DataFrame({"trade_date": [pd.Timestamp("2026-11-05")]}),
+        ]
         dates = self.spider.get_missing_trade_dates(self.spider.db_engine, "000001.SZ")
         sql = self.spider.db_engine.query_df.call_args.args[0]
-        self.assertIn("AND NOT ((trade_date >= '2026-11-06' AND trade_date <= '2026-11-06'))", sql)
-        self.assertEqual(dates["trade_date"].dt.strftime("%Y%m%d").tolist(), ["20261105"])
+        self.assertIn("trade_date > '2026-11-04'", sql)
+        self.assertIn("trade_date >= '2026-11-06'", sql)
+        self.assertEqual(len(dates), 1)
+        self.settings_store.get_completed_windows.assert_called_once()
 
     def test_request_cap_counts_followup_pages(self):
         self.spider.spider_settings.cyq_chips_max_requests_per_run = 2
-        self.spider.get_page_request({"ts_code": "000001.SZ"})
+        self.spider.get_page_request(self.spider.window_params("000001.SZ", "20261105", "20261105"))
         first = list(self.spider.parse(self.response([self.row()])))
         self.assertEqual(len(first), 2)
         second = list(self.spider.parse(self.response([self.row(price=11)], offset=1)))
@@ -224,7 +233,7 @@ class CyqChipsProgressStoreTest(unittest.TestCase):
             "start_date": [pd.Timestamp("2026-11-06")],
             "end_date": [pd.Timestamp("2026-11-05")],
         })
-        with self.assertRaisesRegex(ValueError, "Invalid completed"):
+        with self.assertRaisesRegex(ValueError, "Invalid cyq_chips progress"):
             self.store.get_completed_windows(conn, "000001.SZ")
 
     def test_checkpoint_keeps_stock_and_inclusive_date_bounds(self):

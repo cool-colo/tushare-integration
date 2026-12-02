@@ -1,0 +1,18 @@
+name: cyq_chips_started_windows
+comment: 筹码分布请求前登记的窗口及最近尝试时间
+primary_key: [ts_code, start_date, end_date]
+indexes: []
+columns:
+- name: ts_code
+  data_type: str
+  length: 16
+  comment: 股票代码
+- name: start_date
+  data_type: date
+  comment: 窗口起始日期
+- name: end_date
+  data_type: date
+  comment: 窗口截止日期
+- name: started_at
+  data_type: datetime
+  comment: 最近尝试时间

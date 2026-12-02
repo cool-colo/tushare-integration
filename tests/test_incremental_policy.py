@@ -147,36 +147,34 @@ class IncrementalPolicyTest(unittest.TestCase):
             requests = list(spider.start_requests())
         self.assertEqual([self._request_params(r) for r in requests], [{"ts_code": "000300.SH", "trade_date": "20260511"}])
 
-    def test_index_daily_full_repairs_old_nonpriority_gap(self):
+    def test_index_daily_full_uses_original_watermark_and_backfill_for_all_codes(self):
         spider = IndexDailySpider(job_update_type="full")
-        spider.spider_settings = self._settings(index_priority_codes=["000300.SH"])
-        spider.custom_settings = spider.custom_settings | {"MIN_CAL_DATE": "2026-05-01"}
-        # The core index already has the latest date, but another index has an older gap.
+        spider.spider_settings = self._settings(backfill_days=2, index_priority_codes=["000300.SH"])
         spider.db_engine = DummyDB([
-            pd.DataFrame({"cal_date": pd.to_datetime(["2026-05-04", "2026-05-11"])}),
+            pd.DataFrame({"row_count": [10], "latest_trade_date": [pd.Timestamp("2026-05-11")]}),
+            pd.DataFrame({"cal_date": pd.to_datetime(["2026-05-11"])}),
             pd.DataFrame({"ts_code": ["000300.SH", "000001.SH"], "list_date": pd.to_datetime(["2005-04-08"] * 2)}),
-            pd.DataFrame({"ts_code": ["000300.SH", "000300.SH", "000001.SH"],
-                          "trade_date": pd.to_datetime(["2026-05-04", "2026-05-11", "2026-05-11"])}),
+            pd.DataFrame({"ts_code": ["000300.SH"], "trade_date": pd.to_datetime(["2026-05-11"])}),
         ])
         with mock.patch.object(spider, "get_request_end_date", return_value=pd.Timestamp("2026-05-11").date()):
             requests = list(spider.start_requests())
-        self.assertEqual([self._request_params(r) for r in requests], [{"ts_code": "000001.SH", "trade_date": "20260504"}])
-        self.assertIn("cal_date >= '2026-05-01'", spider.db_engine.queries[0])
-        self.assertFalse(any("max(" in sql for sql in spider.db_engine.queries))
+        self.assertEqual([self._request_params(r) for r in requests], [{"ts_code": "000001.SH", "trade_date": "20260511"}])
+        self.assertIn("cal_date >= '2026-05-09'", spider.db_engine.queries[1])
+        self.assertNotIn("1990-12-19", spider.db_engine.queries[1])
 
-    def test_index_weight_full_replays_older_months_for_all_codes(self):
+    def test_index_weight_full_uses_original_watermark_month_for_all_codes(self):
         spider = IndexWeightSpider(job_update_type="full")
         spider.spider_settings = self._settings(index_priority_codes=["000300.SH"])
-        spider.custom_settings = spider.custom_settings | {"MIN_CAL_DATE": "2026-09-01"}
         spider.db_engine = DummyDB([
+            pd.DataFrame({"row_count": [10], "latest_trade_date": [pd.Timestamp("2026-10-30")]}),
             pd.DataFrame({"ts_code": ["000300.SH", "000001.SH"], "list_date": pd.to_datetime(["2005-04-08"] * 2)}),
         ])
         with mock.patch.object(spider, "get_request_end_date", return_value=pd.Timestamp("2026-11-05").date()):
             requests = list(spider.start_requests())
         params = [self._request_params(r) for r in requests]
-        self.assertEqual(len(params), 6)
-        self.assertIn({"index_code": "000001.SH", "start_date": "20260901", "end_date": "20260930"}, params)
-        self.assertFalse(any("max(" in sql for sql in spider.db_engine.queries))
+        self.assertEqual(len(params), 4)
+        self.assertEqual({p["index_code"] for p in params}, {"000300.SH", "000001.SH"})
+        self.assertEqual({p["start_date"] for p in params}, {"20261001", "20261101"})
 
     def test_index_weight_incremental_uses_priority_universe(self):
         spider = IndexWeightSpider(job_update_type="incremental")

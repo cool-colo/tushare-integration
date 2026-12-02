@@ -31,13 +31,6 @@ def restrict_index_universe(index_list, priority_codes):
     return index_list[index_list["ts_code"].isin(priority_codes)].copy()
 
 
-def get_index_start_date(spider, conn):
-    # Full jobs scan history so a frequently updated index cannot hide gaps in others.
-    if getattr(spider, "job_update_type", None) == "full":
-        return spider.get_min_cal_date()
-    return spider.get_incremental_start_date(conn, "trade_date")
-
-
 class IndexDailySpider(DailySpider):
     name = "index/quotes/index_daily"
     custom_settings = {"TABLE_NAME": "index_daily", "BASIC_TABLE": "index_basic", "MIN_CAL_DATE": "1990-12-19"}
@@ -65,7 +58,7 @@ class IndexDailySpider(DailySpider):
         conn = self.get_db_engine()
         db_name = self.spider_settings.database.db_name
         table_name = self.get_table_name()
-        start_date = get_index_start_date(self, conn)
+        start_date = self.get_incremental_start_date(conn, "trade_date")
         end_date = self.get_request_end_date()
 
         if start_date > end_date:
@@ -194,7 +187,7 @@ class IndexWeightSpider(DailySpider):
     def start_requests(self):
         conn = self.get_db_engine()
         db_name = self.spider_settings.database.db_name
-        start_date = get_index_start_date(self, conn)
+        start_date = self.get_incremental_start_date(conn, "trade_date")
         end_date = self.get_request_end_date()
 
         index_list = conn.query_df(
