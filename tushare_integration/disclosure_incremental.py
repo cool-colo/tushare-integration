@@ -172,10 +172,13 @@ def page_frame(payload: dict, fields: list[str], scope: dict[str, str], offset: 
 
     if "start_date" in scope:
         selector = "start_date"
+        # Tushare fund_portfolio applies its range parameters to announcement dates.
+        field = "ann_date"
     else:
         selector = next(iter(scope))
-    field = "end_date" if selector in {"period", "start_date"} else selector
-    dates = pd.to_datetime(frame[field].astype("string"), format="mixed", errors="coerce").dt.strftime("%Y%m%d")
+        field = "end_date" if selector == "period" else selector
+    parsed_dates = pd.to_datetime(frame[field].astype("string"), format="mixed", errors="coerce")
+    dates = parsed_dates.dt.strftime("%Y%m%d")
     valid = (
         dates.between(scope["start_date"], scope["end_date"])
         if selector == "start_date"
@@ -183,6 +186,10 @@ def page_frame(payload: dict, fields: list[str], scope: dict[str, str], offset: 
     )
     if not valid.all():
         raise RuntimeError(f"Tushare response outside requested {field} scope")
+    if selector == "start_date":
+        report_dates = pd.to_datetime(frame["end_date"].astype("string"), format="mixed", errors="coerce")
+        if not report_dates.le(parsed_dates).all():
+            raise RuntimeError("Tushare response contains an invalid end_date")
     if "report_type" in scope and not frame["report_type"].astype(str).eq(scope["report_type"]).all():
         raise RuntimeError("Tushare response contains a different report_type")
     return frame, more
