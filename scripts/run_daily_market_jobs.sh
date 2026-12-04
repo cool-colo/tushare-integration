@@ -137,7 +137,7 @@ main() {
   fi
 
   echo "[$(date '+%F %T')] DWS DQC task started."
-  run_dqc "tushare-dqc-dws-all" "$DQC_IMAGE" "$DQC_AS_OF_DATE"
+  run_dqc "tushare-dqc-dws-all" "$DQC_IMAGE" "$DQC_AS_OF_DATE" "dws_stock_factor_wide,dws_stock_factor_wide_v2"
   if [[ "$DQC_HAD_FAILURE" != "0" ]]; then
     echo "[$(date '+%F %T')] Market jobs completed; DWS DQC task completed with failures."
     return 0

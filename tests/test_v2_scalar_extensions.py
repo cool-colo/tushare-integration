@@ -554,7 +554,7 @@ class V2ScalarSQLTest(unittest.TestCase):
         )
         self.assertIsNone(rows[-1]["deferred_income_tax"])
 
-    def test_cashflow_quarter_dqc_derives_tax_and_detects_incorrect_null(self):
+    def test_cashflow_quarter_dqc_checks_period_balance_and_derived_tax(self):
         dqc = DqcManager(settings=self.manager.settings)
         fields = [
             column["name"]
@@ -567,20 +567,34 @@ class V2ScalarSQLTest(unittest.TestCase):
             ) + " FORMAT JSONEachRow;"
 
         statements = []
-        for period, available, sales, tax_assets, tax_liab in [
-            ("2025-03-31", "2025-04-30", 10, 1, 2),
-            ("2025-06-30", "2025-08-30", 30, 4, 5),
-            ("2025-03-31", "2025-09-10", 12, 2, 3),
-            ("2025-09-30", "2025-10-30", 60, None, 8),
+        for period, available, sales, tax_assets, tax_liab, cash_balance in [
+            ("2025-03-31", "2025-04-30", 10, 1, 2, 100),
+            ("2025-06-30", "2025-08-30", 30, 4, 5, 130),
+            ("2025-03-31", "2025-09-10", 12, 2, 3, 105),
+            ("2025-09-30", "2025-10-30", 60, None, 8, None),
+            ("2025-12-31", "2026-04-30", 80, 5, 11, 200),
         ]:
             statements.append(self.report(
                 "dwd_stock_cashflow", period, available,
                 c_fr_sale_sg=sales,
                 decr_def_inc_tax_assets=tax_assets,
                 incr_def_inc_tax_liab=tax_liab,
+                c_cash_equ_end_period=cash_balance,
             ))
         statements.extend([
             self.manager.render_sync_sql("dws_stock_cashflow_quarter") + ";",
+            check_sql,
+            insert(
+                "dws_stock_cashflow_quarter",
+                instrument_id="stock:000001.SZ",
+                event_date="2025-06-30",
+                available_trade_date="2025-08-30",
+                c_fr_sale_sg=20,
+                decr_def_inc_tax_assets=3,
+                incr_def_inc_tax_liab=3,
+                deferred_income_tax=6,
+                c_cash_equ_end_period=30,
+            ),
             check_sql,
             insert(
                 "dws_stock_cashflow_quarter",
@@ -593,9 +607,10 @@ class V2ScalarSQLTest(unittest.TestCase):
             ),
             check_sql,
         ])
-        correct, incorrect = self.execute(statements)
-        self.assertEqual(correct, {"issue_count": 0, "checked_count": 5})
-        self.assertEqual(incorrect, {"issue_count": 1, "checked_count": 6})
+        correct, incorrect_balance, incorrect_tax = self.execute(statements)
+        self.assertEqual(correct, {"issue_count": 0, "checked_count": 6})
+        self.assertEqual(incorrect_balance, {"issue_count": 1, "checked_count": 7})
+        self.assertEqual(incorrect_tax, {"issue_count": 2, "checked_count": 8})
 
     def test_fixed_period_ttm_partial_fields_and_long_annual_offset(self):
         from tushare_integration.dws import V2_FINANCIAL_FEATURE_SOURCE_CONFIG

@@ -8757,3 +8757,99 @@ schema:
     data_type: int
     nullable: true
     comment: "当日ST风险，1/0，覆盖未验证为空"
+  - name: roe_mrq_0
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_1
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_2
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_3
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_4
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_5
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_6
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roe_mrq_7
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_0
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_1
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_2
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_3
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_4
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_5
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_6
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: roa_mrq_7
+    data_type: float
+    nullable: true
+    comment: "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
+  - name: depreciation_amortization_lyr_0
+    data_type: float
+    nullable: true
+    comment: "Tushare 年度折旧与摊销（元，daa）；V2 固定财年及 PIT"
+  - name: depreciation_amortization_lyr_1
+    data_type: float
+    nullable: true
+    comment: "Tushare 年度折旧与摊销（元，daa）；V2 固定财年及 PIT"
+  - name: operate_profit_mrq_2
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_3
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_6
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: operate_profit_mrq_7
+    data_type: float
+    nullable: true
+    comment: "单季营业利润；operate_profit；V2固定报告期及PIT"
+  - name: contract_liab_mrq_7
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: contract_liab_mrq_8
+    data_type: float
+    nullable: true
+    comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"

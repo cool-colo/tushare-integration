@@ -10,7 +10,14 @@ import yaml
 from tushare_integration.dwd import DWDManager
 from tushare_integration.dws import DWSManager
 from tushare_integration.manager import CrawlManager
-from tushare_integration.quality import DqcManager, DqcValidationError, QualityManager, QualityValidationError, ValidationMode
+from tushare_integration.quality import (
+    VALIDATION_SYSTEM_ERROR,
+    DqcManager,
+    DqcValidationError,
+    QualityManager,
+    QualityValidationError,
+    ValidationMode,
+)
 from tushare_integration.reporters import DingTalkWebHookReporter
 from tushare_integration.replay import build_date_replay_plan
 
@@ -237,9 +244,9 @@ def _dqc_drift_summary(results) -> dict[str, int | float | None]:
 
 
 def _dqc_daily_drift_history(manager: DqcManager, run, days: int = 7) -> list[dict]:
-    def sql_string(value: str) -> str:
-        return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
-
+    report_date = DqcManager._parse_date(run.as_of_date)
+    first_date = report_date - dt.timedelta(days=days - 1)
+    sql_string = DqcManager._sql_string
     history: dict[str, dict] = {}
     try:
         db_name = manager.settings.database.db_name
@@ -248,43 +255,55 @@ def _dqc_daily_drift_history(manager: DqcManager, run, days: int = 7) -> list[di
             WITH latest_daily_runs AS (
                 SELECT
                     as_of_date,
-                    argMax(run_id, started_at) AS run_id
+                    argMax(run_id, tuple(started_at, run_id)) AS selected_run_id,
+                    argMax(status, tuple(started_at, run_id)) AS run_status
                 FROM {db_name}.dq_dqc_run
                 WHERE layer = {sql_string(run.layer)}
                   AND suite_name = {sql_string(run.suite_name)}
-                  AND table_name = 'all'
-                  AND as_of_date <= toDate({sql_string(str(run.as_of_date))})
+                  AND table_name = {sql_string(run.table_name)}
+                  AND as_of_date BETWEEN toDate('{first_date}') AND toDate('{report_date}')
                 GROUP BY as_of_date
-                ORDER BY as_of_date DESC
-                LIMIT {days}
             )
             SELECT
-                latest_daily_runs.as_of_date AS as_of_date,
-                sum(result.issue_count) AS issue_count,
-                sum(result.checked_count) AS checked_count
-            FROM latest_daily_runs
-            INNER JOIN {db_name}.dq_dqc_result result
-                ON result.run_id = latest_daily_runs.run_id
-            WHERE result.rule_id = 'dqc_metric_drift'
-            GROUP BY latest_daily_runs.as_of_date
-            ORDER BY latest_daily_runs.as_of_date DESC
+                toString(daily.as_of_date) AS as_of_date,
+                daily.run_status AS status,
+                countIf(result.rule_id = '{VALIDATION_SYSTEM_ERROR}') AS system_errors,
+                sumIf(result.issue_count, result.rule_id = 'dqc_metric_drift') AS issue_count,
+                sumIf(result.checked_count, result.rule_id = 'dqc_metric_drift') AS checked_count
+            FROM latest_daily_runs daily
+            LEFT JOIN {db_name}.dq_dqc_result result
+                ON result.run_id = daily.selected_run_id
+            GROUP BY daily.as_of_date, daily.run_status
             """
         )
         for row in history_df.to_dict("records"):
+            date = DqcManager._date_iso(row["as_of_date"])
             issue_count = int(row.get("issue_count") or 0)
             checked_count = int(row.get("checked_count") or 0)
-            history[str(row["as_of_date"])] = {
-                "as_of_date": str(row["as_of_date"]),
+            history[date] = {
+                "as_of_date": date,
+                "status": "SYSTEM_ERROR" if row["system_errors"] else row["status"],
                 "issue_count": issue_count,
                 "checked_count": checked_count,
                 "issue_rate": issue_count / checked_count if checked_count else None,
             }
     except Exception:
         logging.exception("Failed to load DQC daily drift history for run %s", run.run_id)
+        missing_status = "HISTORY_UNAVAILABLE"
+    else:
+        missing_status = "NOT_RUN"
 
-    current = _dqc_drift_summary(run.results)
-    history[str(run.as_of_date)] = {"as_of_date": str(run.as_of_date), **current}
-    return sorted(history.values(), key=lambda row: row["as_of_date"], reverse=True)[:days]
+    system_error = any(result.rule_id == VALIDATION_SYSTEM_ERROR for result in run.results)
+    history[report_date.isoformat()] = {
+        "as_of_date": report_date.isoformat(),
+        "status": "SYSTEM_ERROR" if system_error else run.status,
+        **_dqc_drift_summary(run.results),
+    }
+    dates = [(report_date - dt.timedelta(days=offset)).isoformat() for offset in range(days)]
+    return [
+        history.get(date, {"as_of_date": date, "status": missing_status, "issue_rate": None})
+        for date in dates
+    ]
 
 
 def _format_issue_rate(value: float | None) -> str:
@@ -294,31 +313,47 @@ def _format_issue_rate(value: float | None) -> str:
 def _dqc_dingtalk_report(run, history: list[dict]) -> tuple[str, str]:
     drift = _dqc_drift_summary(run.results)
     failed_results = [result for result in run.results if result.status == "FAIL"]
+    drift_count = f"{drift['issue_count']} / {drift['checked_count']}" if drift["checked_count"] else "未计算"
+    drift_rate = _format_issue_rate(drift["issue_rate"]) if drift["checked_count"] else "未计算"
     status_icon = "✅" if run.status == "PASS" else "⚠️"
     subject = f"{status_icon} DWS DQC 日报 {run.as_of_date}"
     lines = [
         f"**状态：{run.status}**",
         "",
         f"- 检查日期：`{run.as_of_date}`",
-        f"- 漂移问题：**{drift['issue_count']} / {drift['checked_count']}**",
-        f"- 漂移问题率：**{_format_issue_rate(drift['issue_rate'])}**",
+        f"- 检查范围：`{run.table_name}`",
+        f"- 漂移问题：**{drift_count}**",
+        f"- 漂移问题率：**{drift_rate}**",
         f"- 失败规则：**{len(failed_results)}**",
         "",
-        "#### 最近 7 个 DQC 日期的漂移问题率",
+        f"#### 最近 {len(history)} 个自然日的漂移问题率",
     ]
-    lines.extend(
-        f"- `{row['as_of_date']}`：{_format_issue_rate(row['issue_rate'])} "
-        f"（{row['issue_count']}/{row['checked_count']}）"
-        for row in history
-    )
+    unavailable_statuses = {
+        "SYSTEM_ERROR": "系统异常，未计算",
+        "NOT_RUN": "未运行该范围",
+        "HISTORY_UNAVAILABLE": "历史读取失败",
+        "SKIPPED": "已跳过",
+    }
+    for row in history:
+        if row["issue_rate"] is None:
+            detail = unavailable_statuses.get(row.get("status"), "未计算")
+        else:
+            detail = f"{_format_issue_rate(row['issue_rate'])} （{row['issue_count']}/{row['checked_count']}）"
+        lines.append(f"- `{row['as_of_date']}`：{detail}")
     if failed_results:
         lines.extend(["", "#### 失败规则"])
-        lines.extend(
-            f"- **[{result.severity}]** `{result.table_name}` / `{result.rule_id}`："
-            f"{result.issue_count}/{result.checked_count} "
-            f"（{_format_issue_rate(result.issue_rate)}）"
-            for result in failed_results
-        )
+        for result in failed_results:
+            if result.rule_id == VALIDATION_SYSTEM_ERROR:
+                clickhouse_error = re.search(
+                    r"\bCode: (\d+)\..*?\(([A-Z][A-Z0-9_]+)\) \(version ", result.message, re.DOTALL
+                )
+                detail = "系统异常，详情见运行日志"
+                if clickhouse_error:
+                    code, name = clickhouse_error.groups()
+                    detail = f"ClickHouse `{name}`（{code}），详情见运行日志"
+            else:
+                detail = f"{result.issue_count}/{result.checked_count} （{_format_issue_rate(result.issue_rate)}）"
+            lines.append(f"- **[{result.severity}]** `{result.table_name}` / `{result.rule_id}`：{detail}")
     lines.extend(["", f"> run_id: `{run.run_id}`"])
     return subject, "\n".join(lines)
 
@@ -465,7 +500,7 @@ def run_quality_rules(
         help="Logical table name or all. Use `all` to validate every table, optionally scoped by --layer.",
     ),
     layer: str | None = typer.Option(None, "--layer", help="Validation layer: ods, dwd, or dws"),
-    table_name: str | None = typer.Option(None, "--table", help="Logical table name or all"),
+    table_name: str | None = typer.Option(None, "--table", help="Comma-separated logical table names, or all"),
     all_tables: bool = typer.Option(False, "--all", help="Validate all tables, optionally scoped by --layer"),
     target_table_name: str | None = typer.Option(
         None,

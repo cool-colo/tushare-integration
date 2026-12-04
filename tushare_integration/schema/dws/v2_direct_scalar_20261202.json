@@ -1179,160 +1179,208 @@
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_0",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_1",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_1",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_2",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_2",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_3",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_3",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_4",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_4",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_5",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_5",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_6",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_6",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roe_mrq_7",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_roe",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_7",
+    "comment": "Tushare 单季净资产收益率（%，q_roe）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_0",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_0",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_1",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_1",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_2",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_2",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_3",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_3",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_4",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_4",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_5",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_5",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_6",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_6",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "roa_mrq_7",
     "documents": [
       1
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "q_npta",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator_native",
+    "suffix": "mrq_7",
+    "comment": "Tushare 单季总资产净利润率（%，q_npta）；V2 固定自然季度及 PIT"
   },
   {
     "name": "accrual_operating_profit_to_equity_mrq_0",
@@ -2695,20 +2743,26 @@
     "documents": [
       2
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "daa",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator",
+    "suffix": "lyr_0",
+    "comment": "Tushare 年度折旧与摊销（元，daa）；V2 固定财年及 PIT"
   },
   {
     "name": "depreciation_amortization_lyr_1",
     "documents": [
       2
     ],
-    "status": "conditional",
+    "status": "ready",
     "source": "dwd_stock_financial_indicator",
     "field": "daa",
-    "reason": "需验收指标单位、期间及公式口径"
+    "data_type": "float",
+    "api": "fina_indicator",
+    "suffix": "lyr_1",
+    "comment": "Tushare 年度折旧与摊销（元，daa）；V2 固定财年及 PIT"
   },
   {
     "name": "depreciation_amortization_mrq_0",
@@ -3559,5 +3613,83 @@
     ],
     "status": "excluded",
     "reason": "多字段或跨表业务加工，或者公告事件输入"
+  },
+  {
+    "name": "operate_profit_mrq_2",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_2",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_3",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_3",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_6",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_6",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "operate_profit_mrq_7",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dws_stock_income_quarter",
+    "field": "operate_profit",
+    "api": "income",
+    "suffix": "mrq_7",
+    "comment": "单季营业利润；operate_profit；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_7",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_7",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "contract_liab_mrq_8",
+    "documents": [
+      3
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_balance_sheet",
+    "field": "contract_liab",
+    "api": "balancesheet",
+    "suffix": "mrq_8",
+    "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
   }
 ]

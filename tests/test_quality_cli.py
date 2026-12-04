@@ -1,11 +1,20 @@
 import json
 import unittest
+from dataclasses import replace
 from unittest import mock
 
+import pandas as pd
 from typer.testing import CliRunner
 
 from tushare_integration import commands
-from tushare_integration.quality import DqcResult, DqcRun, ValidationResult, ValidationRule, ValidationRun
+from tushare_integration.quality import (
+    VALIDATION_SYSTEM_ERROR,
+    DqcResult,
+    DqcRun,
+    ValidationResult,
+    ValidationRule,
+    ValidationRun,
+)
 
 
 class FakeQualityManager:
@@ -345,6 +354,45 @@ class QualityCliTest(unittest.TestCase):
         self.assertIn("`2026-11-03`：5.00%", content)
         self.assertIn("dqc_metric_drift", content)
         self.assertNotIn("metric_count", content)
+
+    def test_dqc_daily_drift_history_includes_missing_dates_and_system_errors(self):
+        run = FakeDqcManager().run(
+            layer="dws", suite_name="stock_factor_panel",
+            table_name="dws_stock_factor_wide,dws_stock_factor_wide_v2",
+            as_of_date="2026-12-03", mode="warn_only",
+        )
+        error = DqcResult(
+            rule_id=VALIDATION_SYSTEM_ERROR, layer=run.layer, domain=run.domain,
+            suite_name=run.suite_name, table_name=run.table_name, check_layer="system",
+            check_type="system_error", severity="BLOCKER", status="FAIL",
+            checked_count=1, issue_count=1,
+            message="Code: 60. DB::Exception: Unknown table. (UNKNOWN_TABLE) (version 25.8.22.28)",
+        )
+        run = replace(run, results=[error], status="FAIL")
+        manager = mock.Mock()
+        manager.settings.database.db_name = "default"
+        query = manager.get_db_engine.return_value.query_df
+        query.return_value = pd.DataFrame([
+            {"as_of_date": pd.Timestamp("2026-12-01"), "status": "FAIL", "system_errors": 1,
+             "issue_count": 0, "checked_count": 0},
+            {"as_of_date": pd.Timestamp("2026-11-30"), "status": "FAIL", "system_errors": 0,
+             "issue_count": 8, "checked_count": 100},
+        ])
+
+        history = commands._dqc_daily_drift_history(manager, run)
+        _, content = commands._dqc_dingtalk_report(run, history)
+
+        self.assertEqual(len(history), 7)
+        self.assertEqual(history[-1]["as_of_date"], "2026-11-27")
+        self.assertIn(f"table_name = '{run.table_name}'", query.call_args.args[0])
+        self.assertIn("漂移问题：**未计算**", content)
+        self.assertIn("`2026-12-03`：系统异常，未计算", content)
+        self.assertIn("`2026-12-02`：未运行该范围", content)
+        self.assertIn("`2026-12-01`：系统异常，未计算", content)
+        self.assertIn("`2026-11-30`：8.00%", content)
+        self.assertIn("ClickHouse `UNKNOWN_TABLE`（60）", content)
+        self.assertNotIn("1/1", content)
+        self.assertNotIn("00:00:00", content)
 
 
 if __name__ == "__main__":

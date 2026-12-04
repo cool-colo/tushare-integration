@@ -569,6 +569,18 @@ class QualityValidationTest(unittest.TestCase):
         self.assertEqual(run.status, "SKIPPED")
         self.assertEqual(db.inserts[0][0], "dq_dqc_run")
 
+    def test_dqc_can_run_both_wide_tables_without_matrix(self):
+        db = DummyDB()
+        manager = DqcManager(settings=self._settings({"dqc_create_result_tables": False}), db_engine=db)
+        tables = ["dws_stock_factor_wide", "dws_stock_factor_wide_v2"]
+        with mock.patch.object(manager, "_run_dws_stock_factor_panel", return_value=([], [], [], [])) as suite:
+            run = manager.run(table_name="dws_stock_factor_wide_v2, dws_stock_factor_wide")
+
+        self.assertEqual(suite.call_args.kwargs["tables"], tables)
+        self.assertFalse(suite.call_args.kwargs["include_consistency"])
+        self.assertEqual(run.table_name, ",".join(tables))
+        self.assertEqual(db.inserts[0][1]["table_name"].iloc[0], run.table_name)
+
     def test_dqc_result_insert_includes_run_id(self):
         db = DummyDB()
         manager = DqcManager(settings=self._settings({"dqc_create_result_tables": False}), db_engine=db)

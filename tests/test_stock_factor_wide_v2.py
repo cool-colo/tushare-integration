@@ -30,7 +30,7 @@ class StockFactorWideV2Test(unittest.TestCase):
         spec = self.manager.load_spec("dws_stock_factor_wide_v2")
         columns = [c["name"] for c in spec["schema"]["columns"]]
         manifest_names = {item["name"] for item in direct.FIELDS}
-        self.assertEqual(len(manifest_names), 213)
+        self.assertEqual(len(manifest_names), 237)
         self.assertEqual(len(columns), len(set(columns)))
         self.assertTrue(manifest_names <= set(columns))
         self.assertNotIn("share_repurchase_amount_lyr_0", columns)
@@ -40,6 +40,39 @@ class StockFactorWideV2Test(unittest.TestCase):
         self.assertIn("ARRAY JOIN [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]", sql)
         self.assertIn("FROM default.dwd_stock_st AS whole_market", sql)
         self.assertIn("AND src.report_type IN ('2', '3')", sql)
+
+    def test_direct_fir_and_tushare_fields_use_matching_report_sources(self):
+        ctes, columns, aliases = self.manager._render_v2_direct_financial("default")
+        groups = (
+            (
+                "direct_fina_indicator_native_short_quarter",
+                "dwd_stock_financial_indicator",
+                [*(f"roe_mrq_{i}" for i in range(8)), *(f"roa_mrq_{i}" for i in range(8))],
+            ),
+            (
+                "direct_fina_indicator_annual_annual",
+                "dwd_stock_financial_indicator",
+                ["depreciation_amortization_lyr_0", "depreciation_amortization_lyr_1"],
+            ),
+            ("direct_income_short_quarter", "dws_stock_income_quarter", [f"operate_profit_mrq_{i}" for i in (2, 3, 6, 7)]),
+            ("direct_balancesheet_short_quarter", "dwd_stock_balance_sheet", ["contract_liab_mrq_7", "contract_liab_mrq_8"]),
+        )
+        for prefix, table, names in groups:
+            with self.subTest(prefix=prefix):
+                alias = f"{prefix}_features"
+                self.assertIn(alias, aliases)
+                reports = ctes.split(f"{prefix}_reports AS (", 1)[1].split(f"{prefix}_dates AS (", 1)[0]
+                self.assertIn(f"FROM default.{table} src", reports)
+                self.assertIn("src.instrument_id IN (SELECT arrayJoin(instruments) FROM direct_bounds)", reports)
+                for name in names:
+                    self.assertEqual(columns[name], f"{alias}.`{name}`")
+        native = ctes.split("direct_fina_indicator_native_short_quarter_reports AS (", 1)[1]
+        reports, features = native.split("direct_fina_indicator_native_short_quarter_dates AS (", 1)
+        self.assertIn("AND toMonth(src.event_date) IN (3, 6, 9, 12)", reports)
+        self.assertIn("AND src.ann_date >= src.event_date", reports)
+        self.assertIn("ARRAY JOIN [0, 1, 2, 3, 4, 5, 6, 7] AS report_offset", features)
+        self.assertIn("anyIf(`q_roe`, report_offset = 7 AND report_exists = 1) AS `roe_mrq_7`", features)
+        self.assertIn("anyIf(`q_npta`, report_offset = 7 AND report_exists = 1) AS `roa_mrq_7`", features)
 
     def test_v2_schema_keeps_raw_tushare_ttm_fields_and_groups_prefixes(self):
         spec = self.manager.load_spec("dws_stock_factor_wide_v2")

@@ -242,12 +242,12 @@ run_dws_sync() {
 }
 
 run_dqc() {
-  local container="$1" image="$2" as_of_date="$3"
+  local container="$1" image="$2" as_of_date="$3" tables="$4"
   local container_id exit_code logs_pid
 
-  echo "[$(date '+%F %T')] Starting DWS DQC as_of_date=$as_of_date with $image as $container"
+  echo "[$(date '+%F %T')] Starting DWS DQC as_of_date=$as_of_date tables=$tables with $image as $container"
   docker_cmd rm -f "$container" >/dev/null 2>&1 || true
-  container_id="$(docker_cmd run -d --name "$container" --net=host -v "$CONFIG_FILE:/code/app/config.yaml:ro" "$image" python main.py quality dqc --layer dws --all --as-of-date "$as_of_date" --notify-dingtalk)"
+  container_id="$(docker_cmd run -d --name "$container" --net=host -v "$CONFIG_FILE:/code/app/config.yaml:ro" "$image" python main.py quality dqc --layer dws --table "$tables" --as-of-date "$as_of_date" --notify-dingtalk)"
   echo "[$(date '+%F %T')] Container started: $container_id"
   ACTIVE_CONTAINER="$container"
   docker_cmd logs -f "$container" &

@@ -2353,9 +2353,12 @@ class DqcManager:
         tables = DQC_SUITE_TABLES[(layer, suite_name)]
         if table_name is None or table_name == "all":
             return tables
-        if table_name not in tables:
-            raise ValueError(f"Table {table_name} is not supported by DQC suite {layer}.{suite_name}")
-        return [table_name]
+        selected = {name.strip() for name in table_name.split(",")}
+        unsupported = selected.difference(tables)
+        if unsupported:
+            names = ", ".join(sorted(repr(name) for name in unsupported))
+            raise ValueError(f"Tables {names} are not supported by DQC suite {layer}.{suite_name}")
+        return [name for name in tables if name in selected]
 
     @staticmethod
     def _parse_date(value: str | datetime.date | None) -> datetime.date:
@@ -2563,7 +2566,7 @@ class DqcManager:
         resolved_as_of_date = self._parse_date(as_of_date)
         started_at = datetime.datetime.now()
         run_id = uuid.uuid4().hex
-        display_table_name = table_name or "all"
+        display_table_name = ",".join(tables) if table_name and table_name != "all" else "all"
 
         if resolved_mode == "skip":
             run = DqcRun(
@@ -2596,7 +2599,7 @@ class DqcManager:
                     suite_name=resolved_suite,
                     tables=tables,
                     as_of_date=resolved_as_of_date,
-                    include_consistency=len(tables) > 1,
+                    include_consistency={"dws_stock_factor_wide", "dws_stock_factor_wide_matrix"}.issubset(tables),
                 )
             else:
                 raise ValueError(f"Unsupported DQC suite: {layer}.{resolved_suite}")
@@ -3391,7 +3394,9 @@ reports AS (
         actual_values = ",\n                        ".join([f"q.`{field}`" for field in value_fields])
         expected_values = ",\n                        ".join(
             [
-                f"""if(
+                f"curr.`{field}`"
+                if source_table == "dwd_stock_cashflow" and field == "c_cash_equ_end_period"
+                else f"""if(
                             toQuarter(q.event_date) = 1,
                             curr.`{field}`,
                             if(
@@ -3453,7 +3458,7 @@ reports AS (
             "consistency",
             "financial_quarter_value",
             "BLOCKER",
-            "Every numeric field must equal its PIT cumulative report difference selected with report/update priority",
+            "Quarter values must match the PIT report balance or cumulative flow difference for each field",
         )
 
     def _dws_financial_direct_value_result(

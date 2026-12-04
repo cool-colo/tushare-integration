@@ -927,6 +927,11 @@ class DWSManager:
     WHERE report_rank = 1
 )"""
         if config.get("source_kind") == "raw_versioned_no_report_type":
+            period_filter = (
+                "toMonth(src.event_date) = 12"
+                if feature_group == "annual"
+                else "toMonth(src.event_date) IN (3, 6, 9, 12)"
+            )
             field_select = ",\n        ".join([f"`{field}`" for field in fields])
             if field_select:
                 field_select = ",\n        " + field_select
@@ -951,7 +956,7 @@ class DWSManager:
             ) AS report_rank
         FROM {db_name}.{config['table']} src
         WHERE src.sys_to = {FAR_FUTURE_TS_SQL}
-          AND toMonth(src.event_date) = 12
+          AND {period_filter}
           {source_filter}
     ) src
     WHERE report_rank = 1
@@ -1284,15 +1289,22 @@ class DWSManager:
             config = dict(V2_FINANCIAL_FEATURE_SOURCE_CONFIG.get(api, {}))
             if api == "cashflow_native":
                 config.update(table="dwd_stock_cashflow", quarter_report_types=("2", "3"), ttm_aggregation="sum")
+            elif api == "fina_indicator_native":
+                # q_roe and q_npta are already single-quarter source values.
+                config = dict(V2_FINANCIAL_FEATURE_SOURCE_CONFIG["fina_indicator"])
+                del config["quarter_table"]
             config["sql_alias"] = f"direct_{api}_{group}"
             configs = {api: config}
             offsets = v2_direct.required_offsets(entries)
             fields = self._financial_feature_fields(entries)
+            source_filter = v2_direct.report_bounds(feature_group, offsets)
+            if api == "fina_indicator_native":
+                source_filter += "\n          AND src.ann_date >= src.event_date"
             # Apply the period/date bounds inside the source scan, ahead of the
             # report ROW_NUMBER and offset expansion. Keep the old CTEs intact.
             reports = self._render_financial_report_cte(
                 db_name, api, feature_group, fields, configs,
-                source_filter=v2_direct.report_bounds(feature_group, offsets),
+                source_filter=source_filter,
             )
             ctes.extend([reports, self._render_financial_feature_cte_v2(
                 db_name, api, feature_group, entries, configs, offsets,
