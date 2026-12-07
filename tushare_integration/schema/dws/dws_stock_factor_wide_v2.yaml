@@ -7717,7 +7717,7 @@ schema:
   - name: share_action_factor
     data_type: float
     nullable: true
-    comment: 股数尺度累计调整因子（送转、拆合股）；NULL占位：缺少完整且可按历史可用日验证的拆合股数据；不接入米筐
+    comment: Tushare 已实施送股及转增累计系数；仅核验覆盖区间出值；不含独立拆股、合股
   - name: diluted_weighted_share_mrq_0
     data_type: float
     nullable: true
@@ -8853,3 +8853,11 @@ schema:
     data_type: float
     nullable: true
     comment: "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  - name: n_cashflow_act_ytd
+    data_type: float
+    nullable: true
+    comment: "最新可见合并现金流量表的经营活动现金流量净额，自财年年初累计，元"
+  - name: n_cashflow_inv_act_ytd
+    data_type: float
+    nullable: true
+    comment: "最新可见合并现金流量表的投资活动现金流量净额，自财年年初累计，元"

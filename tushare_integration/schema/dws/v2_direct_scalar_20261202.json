@@ -3691,5 +3691,27 @@
     "api": "balancesheet",
     "suffix": "mrq_8",
     "comment": "对应历史季末合同负债；contract_liab；V2固定报告期及PIT"
+  },
+  {
+    "name": "n_cashflow_act_ytd",
+    "documents": [
+      4
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_act",
+    "comment": "最新可见合并现金流量表的经营活动现金流量净额，自财年年初累计，元"
+  },
+  {
+    "name": "n_cashflow_inv_act_ytd",
+    "documents": [
+      4
+    ],
+    "status": "ready",
+    "data_type": "float",
+    "source": "dwd_stock_cashflow",
+    "field": "n_cashflow_inv_act",
+    "comment": "最新可见合并现金流量表的投资活动现金流量净额，自财年年初累计，元"
   }
 ]

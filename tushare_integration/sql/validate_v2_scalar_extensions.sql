@@ -6,14 +6,17 @@ SELECT count() AS rows, uniqExact(instrument_id, trade_date) AS keys,
        min(trade_date), max(trade_date)
 FROM default.dws_stock_factor_wide_v2_candidate;
 
--- These 13 columns deliberately have no supported input contract yet.
-SELECT countIf(share_action_factor IS NOT NULL
-    OR fund_report_hold_shares_total IS NOT NULL OR fund_report_holder_count IS NOT NULL
+-- These 12 columns deliberately have no supported input contract yet.
+SELECT countIf(fund_report_hold_shares_total IS NOT NULL OR fund_report_holder_count IS NOT NULL
     OR national_team_hold_shares IS NOT NULL OR national_team_free_hold_shares IS NOT NULL
     OR national_team_hold_shares_prev_report IS NOT NULL OR national_team_report_close IS NOT NULL
     OR national_team_report_close_prev_report IS NOT NULL OR national_team_report_free_float_mv IS NOT NULL
     OR national_team_hold_free_share_ratio IS NOT NULL OR national_team_hold_free_share_ratio_prev_report IS NOT NULL
     OR company_province IS NOT NULL OR company_city IS NOT NULL) AS unexpected_placeholder_values
+FROM default.dws_stock_factor_wide_v2_candidate;
+
+SELECT count() AS stock_days, count(share_action_factor) AS covered_stock_days,
+       countIf(NOT isFinite(share_action_factor) OR share_action_factor < 1) AS invalid_factors
 FROM default.dws_stock_factor_wide_v2_candidate;
 
 -- Both quantities are in shares; the diluted value is an explicitly agreed proxy.

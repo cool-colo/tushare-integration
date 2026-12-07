@@ -30,7 +30,7 @@ class StockFactorWideV2Test(unittest.TestCase):
         spec = self.manager.load_spec("dws_stock_factor_wide_v2")
         columns = [c["name"] for c in spec["schema"]["columns"]]
         manifest_names = {item["name"] for item in direct.FIELDS}
-        self.assertEqual(len(manifest_names), 237)
+        self.assertEqual(len(manifest_names), 239)
         self.assertEqual(len(columns), len(set(columns)))
         self.assertTrue(manifest_names <= set(columns))
         self.assertNotIn("share_repurchase_amount_lyr_0", columns)

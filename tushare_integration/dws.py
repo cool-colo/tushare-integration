@@ -11,6 +11,7 @@ import yaml
 
 from tushare_integration import v2_scalar_extensions as v2_ext
 from tushare_integration import v2_direct_scalars as v2_direct
+from tushare_integration import v2_share_action
 from tushare_integration.db_engine import ClickhouseEngine, DatabaseEngineFactory
 from tushare_integration.dwd import DWDManager, FAR_FUTURE_TS_SQL, MIN_LAYER_TRADE_DATE_SQL
 from tushare_integration.factor_mapping import (
@@ -2009,6 +2010,13 @@ FROM wide_candidates
         supplemental = {name: f"extension.`{name}`" for name in v2_ext.supplemental_expressions()}
         supplemental.update(direct_columns)
         supplemental.update(v2_direct.supplemental_expressions())
+        share_action_ctes = v2_share_action.render_ctes(db_name, instrument_ids)
+        share_action_joins = v2_share_action.JOIN if share_action_ctes else ""
+        share_action_covered = "price.available_trade_date <= share_action.covered_through"
+        supplemental["share_action_factor"] = (
+            f"if({share_action_covered}, share_action.value, {v2_ext.NULL_FLOAT})"
+            if share_action_ctes else v2_ext.NULL_FLOAT
+        )
         extension_calculated = v2_ext.calculated_expressions()
         base_columns = [
             column["name"]
@@ -2035,6 +2043,9 @@ FROM wide_candidates
         hash_lineage += ", '|', ifNull(extension.source_record_hash, '')"
         batch_lineage += v2_direct.lineage("source_batch_id")
         hash_lineage += v2_direct.lineage("source_record_hash")
+        if share_action_ctes:
+            batch_lineage += f", if({share_action_covered}, concat('|', ifNull(share_action.source_batch_id, '')), '')"
+            hash_lineage += f", if({share_action_covered}, concat('|', ifNull(share_action.source_record_hash, '')), '')"
         source_table_sql = ",".join(STOCK_FACTOR_WIDE_V2_SOURCES)
 
         candidate_selects = []
@@ -2093,6 +2104,7 @@ price AS (
 {direct_financial_ctes},
 {v2_ext.render_ctes(db_name)},
 {v2_direct.render_ctes(db_name)},
+{share_action_ctes + ',' if share_action_ctes else ''}
 {v2_ext.render_features_cte(db_name)},
 wide_candidates AS (
     SELECT
@@ -2102,6 +2114,7 @@ wide_candidates AS (
 LEFT JOIN v2_extra_features extension
     ON price.instrument_id = extension.instrument_id AND price.trade_date = extension.trade_date
 {v2_direct.render_joins()}
+{share_action_joins}
 )
 SELECT
     {output_select_sql}

@@ -493,11 +493,10 @@
   },
   {
     "name": "share_action_factor",
-    "description": "股数尺度累计调整因子（送转、拆合股）",
-    "source": "上游明细表加工（default.dwd_stock_dividend：ts_code、div_proc、stk_div、ex_date、available_trade_date、sys_from、sys_to、source_record_hash；default.ricequant_stock_split：order_book_id、ex_dividend_date、split_coefficient_from、split_coefficient_to、cum_factor、rice_create_tm、_record_hash）",
-    "document_rule": "已实施送转取倍率 `1+stk_div`；已核实历史可用日的拆合股取 `split_coefficient_to/split_coefficient_from`。同一公司行动跨源去重，以 `max(ex_date,available_trade_date)` 起生效，从统一历史基准连续累乘；拆合股历史可用日缺失的区间置空。",
-    "status": "placeholder",
-    "reason": "缺少完整且可按历史可用日验证的拆合股数据；不接入米筐",
+    "description": "Tushare 已实施送股及转增累计系数",
+    "source": "default.dwd_stock_dividend：instrument_id、end_date、ann_date、div_proc、imp_ann_date、stk_div、ex_date、available_trade_date、source_batch_id、source_record_hash；v2_share_action_coverage.json：核验覆盖区间与证据",
+    "document_rule": "已实施送转取倍率 `1+stk_div`，从 `max(ex_date,available_trade_date)` 生效。在每股经核验的连续区间内从 1 起算；覆盖未知或存在无法判定的送转时留空。口径限送股与转增。",
+    "status": "implemented",
     "data_type": "float",
     "unit": "无量纲"
   },

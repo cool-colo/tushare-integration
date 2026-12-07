@@ -16,9 +16,10 @@ import unittest
 from unittest import mock
 
 from tushare_integration.dwd import DWDManager
-from tushare_integration.dws import DWSManager, STOCK_FACTOR_WIDE_V2_SOURCES
+from tushare_integration.dws import DWSManager, STOCK_FACTOR_WIDE_V2_BASE_SQL, STOCK_FACTOR_WIDE_V2_SOURCES
 from tushare_integration import v2_scalar_extensions as ext
 from tushare_integration import v2_direct_scalars as direct
+from tushare_integration import v2_share_action as share_action
 from tests.fixtures import v2_scalar_extensions_reference as reference
 from tushare_integration.quality import DqcManager
 
@@ -103,6 +104,63 @@ class V2ScalarSQLTest(unittest.TestCase):
             source_batch_id="price",
             source_record_hash="price-" + day,
         )
+
+    def test_share_action_uses_verified_coverage_and_visible_implementation_terms(self):
+        stock = "stock:000001.SZ"
+        coverage = {
+            stock: (dt.date(2024, 1, 1), dt.date(2024, 1, 16), "fixture coverage"),
+        }
+
+        def dividend(period, announcement, visible, ex_date, ratio, record, **other):
+            values = dict(instrument_id=stock, end_date=period, ann_date=announcement,
+                          div_proc="实施", imp_ann_date=announcement, available_trade_date=visible,
+                          ex_date=ex_date, stk_div=ratio, source_batch_id=record, source_record_hash=record)
+            values.update(other)
+            return insert("dwd_stock_dividend", **values)
+
+        statements = [
+            dividend("2022-12-31", "2023-06-01", "2023-06-02", "2023-06-10", 1.0, "pre-baseline"),
+            dividend("2023-03-31", "2023-12-30", "2024-01-02", "2024-01-04", 0, "cash"),
+            dividend("2023-06-30", "2023-12-30", "2024-01-02", "2024-01-05", 0.9, "proposal", div_proc="预案"),
+            dividend("2023-06-30", "2023-12-30", "2024-01-04", "2024-01-06", 0.5, "first",
+                     imp_ann_date="2024-01-03"),
+            dividend("2023-06-30", "2023-12-30", "2024-01-04", "2024-01-06", 0.5, "duplicate",
+                     imp_ann_date="2024-01-03"),
+            dividend("2023-06-30", "2023-12-31", "2024-01-04", "2024-01-06", 0.5, "meeting",
+                     imp_ann_date="2024-01-03"),
+            dividend("2023-06-30", "2023-12-30", "2024-01-08", "2024-01-10", 0.25, "postponed"),
+            dividend("2023-09-30", "2024-01-01", "2024-01-12", "2024-01-11", 1, "late"),
+            dividend("2023-12-31", "2024-01-05", "2024-01-12", "2024-01-13", 0.5, "conflict-a"),
+            dividend("2023-12-31", "2024-01-05", "2024-01-12", "2024-01-13", 0.7, "conflict-b"),
+            dividend("2023-12-31", "2024-01-05", "2024-01-14", "2024-01-13", 0.4, "resolved"),
+        ]
+        for day in ("2023-12-31", *(f"2024-01-{day:02}" for day in range(1, 18))):
+            statements.append(self.price(day, day))
+        statements.append(insert("dwd_stock_eod_price", instrument_id="stock:uncovered",
+                                 event_date="2024-01-06", available_trade_date="2024-01-06"))
+        with mock.patch.object(share_action, "COVERAGE", coverage):
+            states = share_action.render_ctes("default")
+            rendered = self.manager.render_sync_sql("dws_stock_factor_wide_v2", instrument_ids=[stock])
+            self.assertIn("FROM v2_scope_dwd_stock_dividend", rendered)
+            self.assertIn(share_action.JOIN, rendered)
+            self.assertIn("share_action.source_record_hash", rendered)
+            other_batch = self.manager.render_sync_sql("dws_stock_factor_wide_v2", instrument_ids=["stock:uncovered"])
+            self.assertNotIn("v2_share_action_states", other_batch)
+        statements.append(f"""
+WITH price AS (SELECT instrument_id,available_trade_date FROM dwd_stock_eod_price),
+direct_bounds AS (SELECT toDate32('2024-01-17') AS last_cutoff),
+{states}
+SELECT price.instrument_id AS stock, price.available_trade_date AS day,
+       if(price.available_trade_date <= share_action.covered_through, share_action.value, NULL) AS factor,
+       share_action.source_batch_id AS batches, share_action.source_record_hash AS hash
+FROM price {share_action.JOIN}
+ORDER BY stock,day FORMAT JSONEachRow;""")
+        rows = self.execute(statements)
+        self.assertEqual([row["factor"] for row in rows], [
+            None, 1, 1, 1, 1, 1, 1.5, 1.5, 1, 1, 1.25, 1.25, 2.5, None, 3.5, 3.5, 3.5, None, None,
+        ])
+        self.assertEqual(rows[6]["batches"], "duplicate|first|meeting")
+        self.assertNotEqual(rows[6]["hash"], rows[10]["hash"])
 
     def extension_query(self, renderer=ext):
         projections = ",".join(f"{expr} AS `{name}`" for name, expr in renderer.supplemental_expressions().items())
@@ -225,10 +283,43 @@ class V2ScalarSQLTest(unittest.TestCase):
         rows = self.execute([*statements, comparison + " FORMAT JSONEachRow;"])
         self.assertEqual(rows, [{"column_name": "close", "mismatches": 3}])
 
+    def test_cashflow_ytd_keeps_both_net_amounts_on_the_same_visible_report(self):
+        table = "dwd_stock_cashflow"
+        days = ("2026-04-19", "2026-04-20", "2026-04-30", "2026-05-08", "2026-08-27", "2026-09-07")
+        statements = [self.price(day, day) for day in days]
+        statements.extend([
+            self.report(table, "2025-12-31", "2026-04-20", n_cashflow_act=900, n_cashflow_inv_act=-600),
+            self.report(table, "2026-03-31", "2026-04-30", n_cashflow_act=250, n_cashflow_inv_act=-150),
+            self.report(table, "2025-12-31", "2026-05-08", n_cashflow_act=950, n_cashflow_inv_act=-550),
+            self.report(table, "2026-06-30", "2026-08-27", n_cashflow_act=620, n_cashflow_inv_act=-190),
+            self.report(table, "2026-06-30", "2026-09-07", n_cashflow_act=0, n_cashflow_inv_act=None),
+            insert(
+                table, instrument_id="stock:000001.SZ", event_date="2026-06-30", available_trade_date="2026-09-07",
+                ann_date="2026-09-07", f_ann_date="2026-09-07", report_type="2",
+                n_cashflow_act=370, n_cashflow_inv_act=-40, source_record_hash="standalone-quarter",
+            ),
+        ])
+        base_sql = STOCK_FACTOR_WIDE_V2_BASE_SQL.read_text(encoding="utf-8").replace("{db_name}", "default")
+        statements.append(
+            "SELECT trade_date,n_cashflow_act_ytd,n_cashflow_inv_act_ytd FROM ("
+            + base_sql + ") ORDER BY trade_date FORMAT JSONEachRow;"
+        )
+        rows = self.execute(statements)
+        self.assertEqual([row["trade_date"] for row in rows], list(days))
+        self.assertEqual(
+            [(row["n_cashflow_act_ytd"], row["n_cashflow_inv_act_ytd"]) for row in rows],
+            [(None, None), (900, -600), (250, -150), (250, -150), (620, -190), (0, None)],
+        )
+
     def test_all_missing_is_null_and_full_wide_sql_executes(self):
         rows = self.execute([self.price("2026-05-06", "2026-05-07"), self.extension_query()])
         self.assertEqual(len(rows), 1)
         self.assertTrue(all(value is None for key, value in rows[0].items() if key != "trade_date"))
+        coverage = {
+            "stock:000001.SZ": (dt.date(2026, 5, 1), dt.date(2026, 5, 8), "full-width fixture"),
+        }
+        with mock.patch.object(share_action, "COVERAGE", coverage):
+            build = self.manager.render_sync_sql("dws_stock_factor_wide_v2")
         rows = self.execute(
             [
                 self.price("2026-05-06", "2026-05-07"),
@@ -241,6 +332,8 @@ class V2ScalarSQLTest(unittest.TestCase):
                     fix_assets_total=888,
                 ),
                 self.report("dwd_stock_income", "2025-12-31", "2026-04-20", n_income_attr_p=100),
+                self.report("dwd_stock_cashflow", "2026-03-31", "2026-04-30",
+                            n_cashflow_act=300, n_cashflow_inv_act=-200),
                 insert(
                     "dws_stock_income_quarter",
                     instrument_id="stock:000001.SZ",
@@ -259,11 +352,18 @@ class V2ScalarSQLTest(unittest.TestCase):
                     c_fr_sale_sg=37,
                     source_record_hash="cashflow-quarter",
                 ),
-                self.manager.render_sync_sql("dws_stock_factor_wide_v2") + ";",
+                insert(
+                    "dwd_stock_dividend", instrument_id="stock:000001.SZ", end_date="2025-12-31",
+                    ann_date="2026-04-01", imp_ann_date="2026-05-05", available_trade_date="2026-05-06",
+                    ex_date="2026-05-07", div_proc="实施", stk_div=0.5, source_record_hash="corporate-action",
+                ),
+                build + ";",
                 "SELECT count() AS n, any(revenue_mrq_0) AS revenue, any(rd_exp_mrq_0) AS rd, "
                 "any(basic_eps_mrq_0) AS eps, any(c_fr_sale_sg_mrq_0) AS cash, "
                 "any(accounts_pay_mrq_0) AS pay, any(fix_assets_total_mrq_0) AS fixed_assets, "
-                "any(diluted_weighted_share_mrq_0) AS shares, any(analyst_np_consensus_fy0) AS actual_np "
+                "any(diluted_weighted_share_mrq_0) AS shares, any(analyst_np_consensus_fy0) AS actual_np, "
+                "any(share_action_factor) AS share_factor, any(n_cashflow_act_ytd) AS operating_ytd, "
+                "any(n_cashflow_inv_act_ytd) AS investing_ytd "
                 "FROM dws_stock_factor_wide_v2 FORMAT JSONEachRow;",
             ],
             timeout=300,
@@ -281,6 +381,9 @@ class V2ScalarSQLTest(unittest.TestCase):
                     "fixed_assets": 888,
                     "shares": 1000,
                     "actual_np": 100,
+                    "share_factor": 1.5,
+                    "operating_ytd": 300,
+                    "investing_ytd": -200,
                 }
             ],
         )
@@ -964,7 +1067,7 @@ class V2ManifestTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue({i["name"] for i in ext.SCALAR_SPECS} <= set(names))
         self.assertFalse({i["name"] for i in ext.MANIFEST if i["status"] == "excluded"} & set(names))
-        self.assertEqual(sum(i["status"] == "placeholder" for i in ext.MANIFEST), 17)
+        self.assertEqual(sum(i["status"] == "placeholder" for i in ext.MANIFEST), 16)
         for table in ["dwd_stock_holder_number", "dwd_stock_top_list"]:
             dwd = DWDManager()
             sql = dwd.render_sync_sql(table)

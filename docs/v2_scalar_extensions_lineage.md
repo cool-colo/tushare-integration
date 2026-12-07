@@ -48,7 +48,7 @@
 | `total_share_mrq_4` | 实现 | 股 | balancesheet.total_share / mrq_4； |
 | `trading_fl_mrq_0` | 实现 | 元 | balancesheet.trading_fl / mrq_0； |
 | `trading_fl_mrq_4` | 实现 | 元 | balancesheet.trading_fl / mrq_4； |
-| `share_action_factor` | NULL占位 | 无量纲 | 上游明细表加工（default.dwd_stock_dividend：ts_code、div_proc、stk_div、ex_date、available_trade_date、sys_from、sys_to、source_record_hash；default.ricequant_stock_split：order_book_id、ex_dividend_date、split_coefficient_from、split_coefficient_to、cum_factor、rice_create_tm、_record_hash）；缺少完整且可按历史可用日验证的拆合股数据；不接入米筐 |
+| `share_action_factor` | 实现 | 无量纲 | Tushare 已实施送股及转增累计系数。由 `default.dwd_stock_dividend` 的实施版本及经核验的连续覆盖区间加工，未知覆盖或不能判定的事件留空。见[取值与覆盖说明](v2_scalar_extensions_rebuild.md#送转覆盖与-pit-规则)。 |
 | `diluted_weighted_share_mrq_0` | 实现 | 股 | 上游明细表加工（稀释加权股本直接源列缺失；近似源 default.dwd_stock_balance_sheet.total_share）；期末总股本代理；不是已披露稀释加权平均股本 |
 | `diluted_weighted_share_mrq_4` | 实现 | 股 | 上游明细表加工（稀释加权股本直接源列缺失；近似源 default.dwd_stock_balance_sheet.total_share）；期末总股本代理；不是已披露稀释加权平均股本 |
 | `contract_liab_mrq_0` | 实现 | 元 | balancesheet.contract_liab / mrq_0； |
