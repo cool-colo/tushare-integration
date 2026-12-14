@@ -8,6 +8,8 @@ PROJECT_DIR="${PROJECT_DIR:-/data/flc/code/quant/tushare-integration}"
 RUNNER="$PROJECT_DIR/scripts/run_ricequant_jobs.sh"
 DWD_RUNNER="${RICEQUANT_DWD_RUNNER:-$PROJECT_DIR/scripts/run_ricequant_dwd.sh}"
 INCLUDE_TICK="${RICEQUANT_INCLUDE_TICK:-1}"
+INCLUDE_FACTORS="${RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY:-0}"
+INCLUDE_CONSENSUS="${RICEQUANT_INCLUDE_CONSENSUS:-0}"
 LOG_DIR="${RICEQUANT_LOG_DIR:-$PROJECT_DIR/logs}"
 CRON_LOG="${RICEQUANT_CRON_LOG_FILE:-$LOG_DIR/ricequant-incremental-cron-$(date +%Y%m%d).log}"
 
@@ -66,9 +68,20 @@ datasets=(
   stock_main_shareholder
   stock_main_floatholder
 )
+case "$INCLUDE_FACTORS" in
+  0|1) ;;
+  *) echo "RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY must be 0 or 1" >&2; exit 2 ;;
+esac
 
-if [[ "$INCLUDE_TICK" == "1" ]]; then
-  datasets+=(tick)
+if [[ "$INCLUDE_FACTORS" == "1" ]]; then
+  datasets+=(stock_factor_daily)
+fi
+case "$INCLUDE_CONSENSUS" in
+  0|1) ;;
+  *) echo "RICEQUANT_INCLUDE_CONSENSUS must be 0 or 1" >&2; exit 2 ;;
+esac
+if [[ "$INCLUDE_CONSENSUS" == "1" ]]; then
+  datasets+=(stock_consensus_indicator stock_consensus_comp_indicators)
 fi
 
 args=(incremental)
@@ -83,6 +96,13 @@ if [[ "$status" == "0" ]]; then
   "$DWD_RUNNER" || status=$?
 else
   echo "[$(date '+%F %T')] Skipping RiceQuant DWD sync because ingestion failed."
+fi
+
+# Tick is not an input to these DWDs. Run it only after the non-tick bundle
+# and DWD succeed, so its quota pause/failure cannot suppress ready DWDs.
+if [[ "$status" == "0" && "$INCLUDE_TICK" == "1" ]]; then
+  echo "[$(date '+%F %T')] RiceQuant incremental tick phase started after DWD."
+  "$RUNNER" incremental --dataset tick || status=$?
 fi
 
 echo "[$(date '+%F %T')] RiceQuant incremental cron wrapper finished. exit_code=$status"

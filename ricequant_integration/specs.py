@@ -4,7 +4,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
+from ricequant_integration.factor_catalog import FACTOR_DATASET, FACTOR_TABLE, FACTOR_KEYS, FACTOR_PARTITION
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
+from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
 
 
 class TimeSemantics(StrEnum):
@@ -30,6 +32,17 @@ class DatasetSpec:
 
 
 DATASET_SPECS: dict[str, DatasetSpec] = {
+    **{name: DatasetSpec(
+        name=name, table=source.table,
+        time_semantics=TimeSemantics.SOURCE_UPDATE_TIME if name == INDICATOR else TimeSemantics.TRADING_DATE,
+        primary_key=source.keys, partition_expression=source.partition,
+        cadence="daily", mutable_days=7, dependencies=("trading_calendar",),
+    ) for name, source in CONSENSUS_SOURCES.items()},
+    FACTOR_DATASET: DatasetSpec(
+        name=FACTOR_DATASET, table=FACTOR_TABLE, time_semantics=TimeSemantics.TRADING_DATE,
+        primary_key=FACTOR_KEYS, partition_expression=FACTOR_PARTITION,
+        cadence="daily", mutable_days=7, dependencies=("trading_calendar",),
+    ),
     "trading_calendar": DatasetSpec(
         name="trading_calendar",
         table="ricequant_trading_calendar",
@@ -129,6 +142,16 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
     "stock_minute": DatasetSpec(
         name="stock_minute",
         table="ricequant_stock_minute",
+        time_semantics=TimeSemantics.TRADING_DATE,
+        primary_key=("trading_date", "order_book_id", "datetime"),
+        partition_expression="trading_date",
+        cadence="daily",
+        mutable_days=3,
+        dependencies=("trading_calendar", "instruments"),
+    ),
+    "stock_capital_flow_minute": DatasetSpec(
+        name="stock_capital_flow_minute",
+        table="ricequant_stock_capital_flow_minute",
         time_semantics=TimeSemantics.TRADING_DATE,
         primary_key=("trading_date", "order_book_id", "datetime"),
         partition_expression="trading_date",

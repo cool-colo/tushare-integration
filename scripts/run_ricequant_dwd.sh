@@ -49,12 +49,18 @@ tables=(
 # No arguments syncs all daily RiceQuant DWDs. Historical source
 # jobs may select only their own DWDs rather than rebuild unrelated holdings.
 requested_tables=()
+consensus_tables=(dwd_ricequant_stock_consensus_indicator dwd_ricequant_stock_consensus_comp_indicators)
+case "${RICEQUANT_INCLUDE_CONSENSUS:-0}" in
+  0) ;;
+  1) tables+=("${consensus_tables[@]}") ;;
+  *) echo "RICEQUANT_INCLUDE_CONSENSUS must be 0 or 1" >&2; exit 2 ;;
+esac
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --table)
       [[ "$#" -ge 2 ]] || { echo "--table requires a name" >&2; exit 2; }
       found=0
-      for known_table in "${tables[@]}"; do
+      for known_table in "${tables[@]}" "${consensus_tables[@]}"; do
         [[ "$known_table" != "$2" ]] || found=1
       done
       [[ "$found" == "1" ]] || { echo "Unknown RiceQuant DWD table: $2" >&2; exit 2; }

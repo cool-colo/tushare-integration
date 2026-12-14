@@ -515,6 +515,39 @@ class RiceQuantStorage:
         self.client.command(f"DROP TABLE {self.db}.`{stage}`")
         return PublishResult(row_count=count, content_hash=content)
 
+    def publish_capital_flow_stage(self, spec, stage, trading_date, refreshed_ids):
+        """Publish only healthy stock scopes; keep the download stage until commit.
+
+        Unrequested stocks and pending-gap stocks retain their old ODS rows.
+        Retaining old rows does not resolve a gap or assert source completeness.
+        A fresh temporary candidate makes repeated/lost-ack publication idempotent.
+        """
+        if spec.name != "stock_capital_flow_minute":
+            raise ValueError("scoped capital flow publication only supports minute capital flow")
+        self._validate_non_null(stage, spec.primary_key)
+        self._validate_unique(stage, spec.primary_key)
+        day = quote_string(str(trading_date))
+        ids = ",".join(quote_string(i) for i in sorted(set(refreshed_ids)))
+        within = f"order_book_id IN ({ids})" if ids else "0"
+        invalid = self.client.query(f"SELECT count() FROM {self.db}.`{stage}` WHERE trading_date!=toDate({day}) "
+            f"OR toDate(datetime,'Asia/Shanghai')!=toDate({day}) OR NOT ({within})").first_row[0]
+        if invalid:
+            raise ValueError("capital flow stage has rows outside the validated date/stock scope")
+        if not refreshed_ids:
+            row = self.client.query(f"SELECT count(),lower(hex(groupBitXor(cityHash64(_record_hash)))) "
+                f"FROM {self.db}.`{spec.table}` WHERE trading_date=toDate({day})").first_row
+            return PublishResult(int(row[0]), str(row[1]))
+        candidate = "_rq_capital_flow_publish_"+uuid.uuid4().hex
+        self.client.command(f"CREATE TABLE {self.db}.`{candidate}` AS {self.db}.`{spec.table}`")
+        try:
+            self.client.command(f"INSERT INTO {self.db}.`{candidate}` SELECT * FROM {self.db}.`{spec.table}` "
+                f"WHERE trading_date=toDate({day}) AND NOT ({within})")
+            self.client.command(f"INSERT INTO {self.db}.`{candidate}` SELECT * FROM {self.db}.`{stage}`")
+            return self.publish_daily_stage(spec, candidate, trading_date, allow_empty=True)
+        finally:
+            with suppress(Exception):
+                self.client.command(f"DROP TABLE IF EXISTS {self.db}.`{candidate}`")
+
     def prepare_tick_day(self, trading_date: date) -> str:
         stage = f"ricequant_stock_tick_stage_{trading_date:%Y%m%d}"
         self.client.command(

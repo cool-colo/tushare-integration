@@ -13,6 +13,12 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from ricequant_integration.client import RqDataClient
+from ricequant_integration.capital_flow_ingestion import sync_capital_flow
+from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR, COMP, select_report_ranges
+from ricequant_integration.consensus_ingestion import sync_consensus_bundle
+from ricequant_integration.consensus_boundary_repair import repair_completed_boundaries
+from ricequant_integration.factor_catalog import FACTOR_DATASET, select_factors, FACTOR_HISTORY_START
+from ricequant_integration.factor_ingestion import sync_factor_daily
 from ricequant_integration.financial_fields import FINANCIAL_FIELDS_BY_DATASET
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.matrix_ingestion import sync_matrix_bundle
@@ -56,6 +62,7 @@ from ricequant_integration.transform import (
     sector_snapshot_frame,
     shenwan_industry_snapshot_frame,
     split_frame,
+    stock_capital_flow_minute_frame,
     stock_connect_holding_frame,
     stock_daily_frame,
     stock_minute_frame,
@@ -68,6 +75,7 @@ T = TypeVar("T")
 
 
 DEFAULT_ESTIMATES = {
+    FACTOR_DATASET: 16 * 1024 * 1024,
     "trading_calendar": 2 * 1024 * 1024,
     "instruments": 4 * 1024 * 1024,
     "option_instruments": 8 * 1024 * 1024,
@@ -79,6 +87,7 @@ DEFAULT_ESTIMATES = {
     "index_weights_ex": 8 * 1024 * 1024,
     "stock_daily": 4 * 1024 * 1024,
     "stock_minute": 32 * 1024 * 1024,
+    "stock_capital_flow_minute": 32 * 1024 * 1024,
     "stock_ex_factor": 8 * 1024 * 1024,
     "stock_split": 4 * 1024 * 1024,
     "stock_dividend_info": 4 * 1024 * 1024,
@@ -112,6 +121,7 @@ SECTOR_NAMES = {
 }
 
 DEFAULT_ESTIMATES.update({name: 8 * 1024 * 1024 for name in MATRIX_SOURCES})
+DEFAULT_ESTIMATES.update({name: 16 * 1024 * 1024 for name in CONSENSUS_SOURCES})
 
 FINANCIAL_DATASETS = tuple(FINANCIAL_FIELDS_BY_DATASET)
 
@@ -152,6 +162,7 @@ class RiceQuantRunner:
         self.today = today or self._completed_data_date(
             datetime.now(ZoneInfo("Asia/Shanghai")), settings.daily_data_ready_time
         )
+        self.consensus_today = (today or datetime.now(ZoneInfo("Asia/Shanghai")).date()) - timedelta(days=1)
         self.run_id = f"rq-{datetime.now():%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:8]}"
         self.state = StateStore(self.storage, self.run_id)
         self.progress = ProgressReporter(LOGGER, self.run_id)
@@ -185,14 +196,42 @@ class RiceQuantRunner:
         start: date | None = None,
         end: date | None = None,
         instruments: Iterable[str] | None = None,
+        factors: Iterable[str] | None = None,
+        consensus_date_rule: str | None = None,
+        consensus_report_ranges: Iterable[int] | None = None,
     ) -> RunSummary:
         self.requested_order_book_ids = tuple(
             sorted({str(value) for value in (instruments or ())})
         )
         selected = self._resolve_datasets(datasets)
+        if mode == "repair-consensus-boundaries" and (set(selected)-{"trading_calendar"} != {INDICATOR} or consensus_date_rule not in (None,"rice_create_tm")):
+            raise ValueError("boundary repair only supports stock_consensus_indicator rice_create_tm")
+        if consensus_date_rule is not None and INDICATOR not in selected:
+            raise ValueError("--consensus-date-rule only applies to stock_consensus_indicator")
+        if consensus_report_ranges is not None:
+            consensus_report_ranges = select_report_ranges(consensus_report_ranges)
+            if COMP not in selected:
+                raise ValueError("--consensus-report-range only applies to stock_consensus_comp_indicators")
+        if mode == "incremental" and consensus_date_rule not in (None, "rice_create_tm"):
+            raise ValueError("consensus incremental requires rice_create_tm")
+        if set(selected).intersection(CONSENSUS_SOURCES) and (start or date.fromisoformat(self.settings.consensus_start_date)) > min(end or self.consensus_today,self.consensus_today):
+            raise ValueError("consensus start is after ready end")
+        if factors is not None and FACTOR_DATASET not in selected:
+            raise ValueError("--factor only applies to --dataset stock_factor_daily")
+        selected_factors = ()
+        if FACTOR_DATASET in selected:
+            if mode in {"bootstrap", "backfill"} and not factors:
+                raise ValueError("historical stock_factor_daily requires explicit --factor selection")
+            selected_factors = select_factors(factors if factors is not None else self.settings.stock_factor_daily_enabled_factors)
+            history = date.fromisoformat(self.settings.stock_factor_daily_start_date)
+            if history < date.fromisoformat(FACTOR_HISTORY_START) or (start and start < history):
+                raise ValueError("stock_factor_daily start must not precede its 2015-01-05 history boundary")
+            if start and start > min(end or self.today, self.today):
+                raise ValueError("stock_factor_daily start is after the ready end date")
         if self.requested_order_book_ids and {
             "stock_daily",
             "stock_minute",
+            "stock_capital_flow_minute",
             "tick",
         }.intersection(selected):
             raise ValueError(
@@ -200,6 +239,7 @@ class RiceQuantRunner:
                 "partial-universe bar partitions are not publishable as all-market data"
             )
         run_started = monotonic()
+        self._pending_data_gaps = 0
         LOGGER.info(
             "run_started run_id=%s mode=%s datasets=%s requested_start=%s "
             "requested_end=%s data_through=%s",
@@ -222,7 +262,9 @@ class RiceQuantRunner:
                     else None
                 )
                 trading_dates: list[date] = []
-                if "trading_calendar" in selected:
+                factor_only = FACTOR_DATASET in selected and set(selected) <= {"trading_calendar", "instruments", FACTOR_DATASET}
+                consensus_only = bool(set(selected).intersection(CONSENSUS_SOURCES)) and set(selected) <= {"trading_calendar", *CONSENSUS_SOURCES}
+                if "trading_calendar" in selected and not factor_only and not consensus_only:
                     calendar_start = self._calendar_start(mode, selected, start)
                     calendar_end = min(end or self.today, self.today)
                     if dividend_refresh is not None:
@@ -238,9 +280,11 @@ class RiceQuantRunner:
                     else:
                         trading_dates = self._sync_calendar(calendar_start, calendar_end)
                 instrument_consumers = {
+                    FACTOR_DATASET,
                     "tick",
                     "stock_daily",
                     "stock_minute",
+                    "stock_capital_flow_minute",
                     "stock_ex_factor",
                     "stock_split",
                     "stock_dividend_info",
@@ -273,14 +317,13 @@ class RiceQuantRunner:
                     self._sync_option_series(
                         "option_daily", mode, trading_dates, start, end
                     )
-                if "stock_daily" in selected:
-                    self._sync_stock_bars(
-                        "stock_daily", mode, trading_dates, start, end
-                    )
-                if "stock_minute" in selected:
-                    self._sync_stock_bars(
-                        "stock_minute", mode, trading_dates, start, end
-                    )
+                for dataset in (
+                    "stock_daily",
+                    "stock_minute",
+                    "stock_capital_flow_minute",
+                ):
+                    if dataset in selected:
+                        self._sync_stock_bars(dataset, mode, trading_dates, start, end)
                 if "stock_ex_factor" in selected:
                     self._sync_stock_factors(
                         "stock_ex_factor", mode, trading_dates, start, end
@@ -298,6 +341,10 @@ class RiceQuantRunner:
                 if "fund_holdings" in selected:
                     self._sync_fund_holdings(mode, start, end)
                 sync_matrix_bundle(self, [dataset for dataset in MATRIX_SOURCES if dataset in selected], mode, start, end)
+                if mode == "repair-consensus-boundaries":
+                    repair_completed_boundaries(self,start or date.fromisoformat(self.settings.consensus_start_date),min(end or self.consensus_today,self.consensus_today))
+                else:
+                    sync_consensus_bundle(self,[dataset for dataset in CONSENSUS_SOURCES if dataset in selected],mode,start,end,consensus_date_rule,consensus_report_ranges)
                 for dataset in FINANCIAL_DATASETS:
                     if dataset in selected:
                         self._sync_financials(dataset, mode, start, end)
@@ -315,6 +362,8 @@ class RiceQuantRunner:
                     self._sync_industry_snapshot(mode, trading_dates, start, end)
                 if "sector_snapshot" in selected:
                     self._sync_sector_snapshot(mode, trading_dates, end)
+                if FACTOR_DATASET in selected:
+                    sync_factor_daily(self, mode, start, end, selected_factors)
                 if "tick" in selected:
                     self._sync_tick(mode, trading_dates, start, end)
             except QuotaPaused as exc:
@@ -338,6 +387,14 @@ class RiceQuantRunner:
                     mode, "failed", message=f"{type(exc).__name__}: {exc}"
                 )
                 raise
+            if self._pending_data_gaps:
+                status = "complete_with_gaps"
+                message = f"normal data published; {self._pending_data_gaps} stock/date gaps remain in ricequant_coverage_event"
+                self.state.run_event(mode, status, message=message)
+                self.progress.finish(status)
+                LOGGER.warning("run_complete_with_gaps run_id=%s mode=%s pending_gaps=%d elapsed_seconds=%.1f",
+                               self.run_id, mode, self._pending_data_gaps, monotonic()-run_started)
+                return RunSummary(self.run_id, status, message)
             self.state.run_event(mode, "complete")
             self.progress.finish("complete")
             LOGGER.info(
@@ -397,6 +454,10 @@ class RiceQuantRunner:
         return max(history_start, min(completed_ends) - timedelta(days=rescan_days))
 
     def _dataset_history_start(self, dataset: str) -> date:
+        if dataset in CONSENSUS_SOURCES:
+            return date.fromisoformat(self.settings.consensus_start_date)
+        if dataset == FACTOR_DATASET:
+            return date.fromisoformat(self.settings.stock_factor_daily_start_date)
         if dataset in MATRIX_SOURCES:
             return date.fromisoformat(self.settings.matrix_start_date)
         if dataset == "index_weights_ex":
@@ -405,6 +466,8 @@ class RiceQuantRunner:
             return date.fromisoformat(self.settings.stock_daily_start_date)
         if dataset == "stock_minute":
             return date.fromisoformat(self.settings.stock_minute_start_date)
+        if dataset == "stock_capital_flow_minute":
+            return date.fromisoformat(self.settings.stock_capital_flow_minute_start_date)
         if dataset in {
             "option_instruments",
             "option_contract_property",
@@ -494,6 +557,7 @@ class RiceQuantRunner:
             "index_weights_ex",
             "stock_daily",
             "stock_minute",
+            "stock_capital_flow_minute",
             "stock_ex_factor",
             "stock_split",
             "stock_dividend_info",
@@ -508,9 +572,11 @@ class RiceQuantRunner:
             "industry_members",
             "industry_snapshot",
             "sector_snapshot",
+            FACTOR_DATASET,
             "tick",
         ]
         order.extend(MATRIX_SOURCES)
+        order.extend(CONSENSUS_SOURCES)
         return [name for name in order if name in requested]
 
     def _fetch(
@@ -1548,6 +1614,9 @@ class RiceQuantRunner:
         start: date | None,
         end: date | None,
     ) -> None:
+        if dataset == "stock_capital_flow_minute":
+            self._pending_data_gaps = sync_capital_flow(self, mode, trading_dates, start, end)
+            return
         spec = DATASET_SPECS[dataset]
         bounds = self._date_bounds(mode, trading_dates, start, end, dataset, "")
         if not bounds:
@@ -1557,11 +1626,19 @@ class RiceQuantRunner:
                 value for value in trading_dates if bounds[0] <= value <= bounds[1]
             )
         )
-        batch_size = (
-            self.settings.stock_daily_batch_size
-            if dataset == "stock_daily"
-            else self.settings.stock_minute_batch_size
-        )
+        capital_flow = dataset == "stock_capital_flow_minute"
+        if capital_flow:
+            batch_size = self.settings.stock_capital_flow_minute_batch_size
+            fetch_bars = self.client.stock_capital_flow_minute
+            transform_bars = stock_capital_flow_minute_frame
+        elif dataset == "stock_daily":
+            batch_size = self.settings.stock_daily_batch_size
+            fetch_bars = self.client.stock_daily
+            transform_bars = stock_daily_frame
+        else:
+            batch_size = self.settings.stock_minute_batch_size
+            fetch_bars = self.client.stock_minute
+            transform_bars = stock_minute_frame
         dataset_started = monotonic()
         LOGGER.info(
             "dataset_started dataset=%s mode=%s range=%s..%s trading_days=%d batch_size=%d",
@@ -1589,15 +1666,31 @@ class RiceQuantRunner:
             stage, stage_existed = self.storage.prepare_daily_stage(
                 spec, slice_.start
             )
+            universe_cursor: dict[str, str | int] = {"universe_size": len(universe)}
+            resume = stage_existed and latest is not None and latest.status != "complete"
+            if capital_flow:
+                # A position cursor is valid only for the same dated stock universe.
+                universe_hash = hashlib.sha256("\n".join(universe).encode()).hexdigest()
+                universe_cursor["universe_hash"] = universe_hash
+                resume = (
+                    resume
+                    and latest is not None
+                    and latest.cursor.get("universe_hash") == universe_hash
+                )
+                if stage_existed and not resume:
+                    self.storage.discard_daily_stage(spec, slice_.start)
+                    stage, _ = self.storage.prepare_daily_stage(spec, slice_.start)
             last_id = (
-                str((latest.cursor if latest else {}).get("last_order_book_id", ""))
-                if stage_existed and latest and latest.status != "complete"
+                str(latest.cursor.get("last_order_book_id", ""))
+                if resume and latest is not None
                 else ""
             )
             pending = [value for value in universe if value > last_id]
             batches = list(self._batches(pending, batch_size))
             processed_total = len(universe) - len(pending)
-            downloaded_rows = 0
+            downloaded_rows = (
+                latest.row_count if capital_flow and resume and latest is not None else 0
+            )
             quota_bytes = 0
             LOGGER.info(
                 "bar_day_started dataset=%s date=%s day=%d/%d universe=%d resumed=%d pending=%d batches=%d",
@@ -1612,24 +1705,11 @@ class RiceQuantRunner:
             )
             for batch_position, order_book_ids in enumerate(batches, start=1):
                 try:
-                    if dataset == "stock_daily":
-                        raw, consumed = self._fetch(
-                            dataset,
-                            f"{slice_.slice_key}:{order_book_ids[0]}-{order_book_ids[-1]}",
-                            lambda ids=order_book_ids, d=slice_.start: self.client.stock_daily(
-                                ids, d
-                            ),
-                        )
-                        frame = stock_daily_frame(raw, slice_.start, self.run_id)
-                    else:
-                        raw, consumed = self._fetch(
-                            dataset,
-                            f"{slice_.slice_key}:{order_book_ids[0]}-{order_book_ids[-1]}",
-                            lambda ids=order_book_ids, d=slice_.start: self.client.stock_minute(
-                                ids, d
-                            ),
-                        )
-                        frame = stock_minute_frame(raw, slice_.start, self.run_id)
+                    raw, consumed = self._fetch(
+                        dataset,
+                        f"{slice_.slice_key}:{order_book_ids[0]}-{order_book_ids[-1]}",
+                        lambda ids=order_book_ids, d=slice_.start: fetch_bars(ids, d),
+                    )
                 except QuotaPaused:
                     self.state.coverage_event(
                         spec,
@@ -1638,10 +1718,8 @@ class RiceQuantRunner:
                         range_start=str(slice_.start),
                         range_end=str(slice_.end),
                         partition_value=str(slice_.start),
-                        cursor={
-                            "last_order_book_id": last_id,
-                            "universe_size": len(universe),
-                        },
+                        cursor={**universe_cursor, "last_order_book_id": last_id},
+                        row_count=downloaded_rows,
                         message="resume the same trading day on the next quota day",
                     )
                     LOGGER.warning(
@@ -1655,6 +1733,7 @@ class RiceQuantRunner:
                         monotonic() - day_started,
                     )
                     raise
+                frame = transform_bars(raw, slice_.start, self.run_id)
                 self.storage.replace_daily_stage_batch(
                     spec, stage, order_book_ids, frame
                 )
@@ -1669,10 +1748,8 @@ class RiceQuantRunner:
                     range_start=str(slice_.start),
                     range_end=str(slice_.end),
                     partition_value=str(slice_.start),
-                    cursor={
-                        "last_order_book_id": last_id,
-                        "universe_size": len(universe),
-                    },
+                    cursor={**universe_cursor, "last_order_book_id": last_id},
+                    row_count=downloaded_rows,
                 )
                 if (
                     batch_position == 1
@@ -1693,6 +1770,10 @@ class RiceQuantRunner:
                         quota_bytes,
                         monotonic() - day_started,
                     )
+            if capital_flow and not downloaded_rows:
+                # The SDK may signal missing historical permission as an empty day.
+                self.storage.discard_daily_stage(spec, slice_.start)
+                raise ValueError(f"RQData returned no minute capital flow for {slice_.start}")
             result = self.storage.publish_daily_stage(spec, stage, slice_.start)
             self.state.coverage_event(
                 spec,
@@ -1701,7 +1782,7 @@ class RiceQuantRunner:
                 range_start=str(slice_.start),
                 range_end=str(slice_.end),
                 partition_value=str(slice_.start),
-                cursor={"last_order_book_id": last_id, "universe_size": len(universe)},
+                cursor={**universe_cursor, "last_order_book_id": last_id},
                 row_count=result.row_count,
                 content_hash=result.content_hash,
                 quota_bytes_used=quota_bytes,

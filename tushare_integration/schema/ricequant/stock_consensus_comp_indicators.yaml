@@ -1,0 +1,298 @@
+id: 3112
+api_name: "consensus.get_comp_indicators"
+name: ricequant_stock_consensus_comp_indicators
+comment: 米筐consensus当前值；不与Tushare或不同report_range补值
+dependencies: []
+primary_key:
+  - report_range
+  - order_book_id
+  - trading_date
+indexes: []
+columns:
+  - name: report_range
+    data_type: int
+    comment: "独立下载的0或3口径；禁止跨口径补值"
+  - name: order_book_id
+    data_type: str
+    length: 65535
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: trading_date
+    data_type: date
+    comment: "源日频一致预期观察日"
+  - name: report_year_t
+    data_type: int
+    nullable: true
+    comment: "最近年报年度，不按交易日推算"
+  - name: rice_create_tm
+    data_type: datetime
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: create_tm
+    data_type: datetime
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_operating_revenue_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_net_profit_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_eps_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_eps_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_eps_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_eps_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_net_asset_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_asset_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_asset_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_asset_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_asset_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_cash_flow_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_cash_flow_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_cash_flow_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_cash_flow_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_cash_flow_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_roe_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_roe_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_roe_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_roe_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_roe_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_pe_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pe_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pe_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pe_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pe_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_ps_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_ps_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_ps_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_ps_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_ps_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_pb_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pb_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pb_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pb_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_pb_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_peg
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_operating_revenue_growth_ratio_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_growth_ratio_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_growth_ratio_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_growth_ratio_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_operating_revenue_growth_ratio_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_net_profit_growth_ratio_t
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_growth_ratio_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_growth_ratio_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_growth_ratio_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_net_profit_growth_ratio_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: con_grd_coef
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: con_targ_price
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: comp_con_eps_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_profit_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_profit_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_profit_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_profit_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_eps_t1
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_eps_t2
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_eps_t3
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+  - name: ty_eps_ftm
+    data_type: float
+    nullable: true
+    comment: "源字段；保留米筐原值，不与Tushare互补"
+

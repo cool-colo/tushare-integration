@@ -6,7 +6,8 @@ import json
 import logging
 import signal
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from types import FrameType
 from typing import Any, Iterator
@@ -16,6 +17,12 @@ from ricequant_integration.quota import QuotaSnapshot
 from ricequant_integration.runner import RiceQuantRunner
 from ricequant_integration.settings import RiceQuantSettings
 from ricequant_integration.storage import RiceQuantStorage
+from ricequant_integration.factor_catalog import FACTOR_DATASET, select_factors, catalog_records
+from ricequant_integration.factor_coverage import factor_coverage
+from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
+from ricequant_integration.consensus_coverage import consensus_coverage
+from ricequant_integration.data_gaps import CAPITAL_FLOW_DATASET, gap_records
+from ricequant_integration.state import StateStore
 
 
 SHUTDOWN_SIGNALS = (
@@ -114,14 +121,33 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("init-db", help="create RiceQuant final and control tables")
-    for name in ("bootstrap", "incremental", "backfill"):
+    for name in ("bootstrap", "incremental", "backfill", "repair-consensus-boundaries"):
         command = subparsers.add_parser(name)
         command.add_argument("--dataset", action="append", dest="datasets")
         command.add_argument("--instrument", action="append", dest="instruments")
+        command.add_argument("--factor", action="append", dest="factors")
+        command.add_argument("--consensus-date-rule", choices=("rice_create_tm", "rpt_dt"))
+        command.add_argument("--consensus-report-range", type=int, choices=(0, 3), action="append", dest="consensus_report_ranges")
         command.add_argument("--start")
         command.add_argument("--end")
     subparsers.add_parser("status", help="show the latest dataset coverage events")
     subparsers.add_parser("quota", help="show the current RQData daily byte quota")
+    subparsers.add_parser("factor-catalog", help="show the local 71-name catalog without API access")
+    gaps = subparsers.add_parser("gaps", help="read pending stock/date gaps without API calls")
+    gaps.add_argument("--dataset", choices=[CAPITAL_FLOW_DATASET], default=CAPITAL_FLOW_DATASET)
+    gaps.add_argument("--start")
+    gaps.add_argument("--end")
+    gaps.add_argument("--instrument", action="append", dest="instruments")
+    gaps.add_argument("--include-resolved", action="store_true")
+    gaps.add_argument("--limit", type=int, default=200)
+    coverage = subparsers.add_parser("coverage", help="read factor coverage without API calls")
+    coverage.add_argument("--dataset", choices=[FACTOR_DATASET, *CONSENSUS_SOURCES], default=FACTOR_DATASET)
+    coverage.add_argument("--consensus-date-rule", choices=("rice_create_tm", "rpt_dt"))
+    coverage.add_argument("--consensus-report-range", type=int, choices=(0,3), action="append", dest="consensus_report_ranges")
+    coverage.add_argument("--factor", action="append", dest="factors")
+    coverage.add_argument("--instrument", action="append", dest="instruments")
+    coverage.add_argument("--start")
+    coverage.add_argument("--end")
     return parser
 
 
@@ -133,8 +159,47 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(message)s",
     )
     settings = RiceQuantSettings.load(
-        args.config, require_token=args.command not in {"init-db", "status"}
+        args.config, require_token=args.command not in {"init-db", "status", "coverage", "factor-catalog", "gaps"}
     )
+    if args.command == "gaps":
+        lower, upper = _date(args.start), _date(args.end)
+        if args.limit < 1 or (lower and upper and lower > upper):
+            raise ValueError("gaps requires a positive limit and start <= end")
+        storage = RiceQuantStorage(settings.database)
+        try:
+            records = gap_records(StateStore(storage,"read-only-gap-status"), args.dataset, start=lower, end=upper,
+                instruments=args.instruments or (), include_resolved=args.include_resolved, limit=args.limit)
+            print(json.dumps(records, ensure_ascii=False))
+        finally:
+            storage.client.close()
+        return 0
+    if args.command == "factor-catalog":
+        print(json.dumps(catalog_records(settings.stock_factor_daily_enabled_factors), ensure_ascii=False))
+        return 0
+    if args.command == "coverage":
+        if args.dataset in CONSENSUS_SOURCES:
+            if args.consensus_date_rule is not None and args.dataset != INDICATOR:
+                raise ValueError("--consensus-date-rule only applies to stock_consensus_indicator")
+            if args.consensus_report_ranges is not None and args.dataset == INDICATOR:
+                raise ValueError("--consensus-report-range only applies to stock_consensus_comp_indicators")
+            if args.factors:
+                raise ValueError("--factor only applies to stock_factor_daily")
+            lower = _date(args.start) or date.fromisoformat(settings.consensus_start_date)
+            upper = min(_date(args.end) or date.today(),datetime.now(ZoneInfo("Asia/Shanghai")).date()-timedelta(days=1))
+            if lower > upper:
+                raise ValueError("coverage start is after end")
+            print(json.dumps(consensus_coverage(RiceQuantStorage(settings.database),args.dataset,lower,upper,
+                args.instruments or (),args.consensus_date_rule or "rice_create_tm",args.consensus_report_ranges or settings.consensus_report_ranges),ensure_ascii=False))
+            return 0
+        factors = select_factors(args.factors or settings.stock_factor_daily_enabled_factors)
+        lower = _date(args.start) or date.fromisoformat(settings.stock_factor_daily_start_date)
+        upper = min(_date(args.end) or date.today(), RiceQuantRunner._completed_data_date(
+            datetime.now(ZoneInfo("Asia/Shanghai")), settings.daily_data_ready_time))
+        if lower > upper:
+            raise ValueError("coverage start is after end")
+        print(json.dumps(factor_coverage(RiceQuantStorage(settings.database), factors, lower, upper,
+                                       args.instruments or ()), ensure_ascii=False))
+        return 0
     if args.command == "quota":
         client = RqDataClient(settings.token)
         client.initialize()
@@ -177,6 +242,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "backfill" and (not args.start or not args.end):
         raise SystemExit("backfill requires --start and --end")
+    if args.command == "repair-consensus-boundaries":
+        if not args.end:
+            raise SystemExit("repair-consensus-boundaries requires --end")
+        args.datasets = args.datasets or [INDICATOR]
     with runner_lock(settings.lock_file):
         summary = RiceQuantRunner(settings).run(
             mode=args.command,
@@ -184,8 +253,15 @@ def main(argv: list[str] | None = None) -> int:
             start=_date(args.start),
             end=_date(args.end),
             instruments=args.instruments,
+            factors=args.factors,
+            consensus_date_rule=args.consensus_date_rule,
+            consensus_report_ranges=args.consensus_report_ranges,
         )
     print(json.dumps(summary.__dict__, ensure_ascii=False))
+    if summary.status == "quota_paused" and set(args.datasets or ()).intersection({"stock_consensus_indicator", "stock_consensus_comp_indicators"}):
+        # New consensus wrappers must never build DWD from a paused bundle.
+        # Preserve the historical exit contract of all existing datasets.
+        return 75
     # quota_paused is an expected, resumable state. Schedulers must not retry it
     # immediately and burn the remaining reserve.
     return 0

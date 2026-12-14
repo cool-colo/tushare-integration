@@ -21,15 +21,22 @@ def test_ricequant_incremental_script_has_valid_shell_syntax():
     assert result.returncode == 0, result.stderr
 
 
-def test_ricequant_incremental_script_schedules_every_implemented_dataset():
+def test_ricequant_incremental_script_schedules_every_default_dataset():
     root = Path(__file__).resolve().parents[1]
     script = (
         root / "scripts" / "run_ricequant_incremental.sh"
     ).read_text(encoding="utf-8")
     scheduled = set(re.findall(r"^  ([a-z_]+)$", script, flags=re.MULTILINE))
-    if "datasets+=(tick)" in script:
+    if '"$RUNNER" incremental --dataset tick' in script:
         scheduled.add("tick")
-    expected = set(DATASET_SPECS) - {"trading_calendar", "instruments"}
+    expected = set(DATASET_SPECS) - {
+        "trading_calendar",
+        "instruments",
+        "stock_capital_flow_minute",  # Explicit dataset selection for quota-intensive ODS.
+        "stock_factor_daily",  # Opt-in through RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY.
+        "stock_consensus_indicator",  # Opt-in through RICEQUANT_INCLUDE_CONSENSUS.
+        "stock_consensus_comp_indicators",
+    }
 
     assert scheduled == expected
     assert 'args=(incremental)' in script

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from ricequant_integration.financial_fields import FINANCIAL_FIELDS_BY_DATASET
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
+from ricequant_integration.factor_catalog import FACTOR_TABLE, FACTOR_KEYS, FACTOR_PARTITION
+from ricequant_integration.consensus_sources import CONSENSUS_SOURCES
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,26 @@ def _financial_columns(dataset: str) -> str:
 
 
 TABLE_SCHEMAS: dict[str, TableSchema] = {
+    **{source.table: TableSchema(
+        name=source.table,
+        columns_sql=",\n".join(f"`{c.name}` {c.sql_type}" for c in source.columns) + ",\n" + METADATA_COLUMNS,
+        partition_by=source.partition, order_by=source.keys,
+    ) for source in CONSENSUS_SOURCES.values()},
+    FACTOR_TABLE: TableSchema(
+        name=FACTOR_TABLE,
+        columns_sql="""
+            factor_name LowCardinality(String), trading_date Date32, order_book_id String,
+            factor_value Nullable(Float64), _batch_id String,
+            _ingest_time DateTime64(6, 'Asia/Shanghai')
+        """, partition_by=FACTOR_PARTITION, order_by=FACTOR_KEYS,
+    ),
+    "ricequant_stock_factor_catalog": TableSchema(
+        name="ricequant_stock_factor_catalog",
+        columns_sql="""
+            factor_name LowCardinality(String), factor_type LowCardinality(String),
+            unit String, unit_status LowCardinality(String), definition_ref String, enabled UInt8
+        """, partition_by="tuple()", order_by=("factor_name",),
+    ),
     "ricequant_trading_calendar": TableSchema(
         name="ricequant_trading_calendar",
         columns_sql=f"""
@@ -232,6 +254,21 @@ TABLE_SCHEMAS: dict[str, TableSchema] = {
             `volume` Nullable(Float64),
             `total_turnover` Nullable(Float64),
             `num_trades` Nullable(Float64),
+            {METADATA_COLUMNS}
+        """,
+        partition_by="trading_date",
+        order_by=("trading_date", "order_book_id", "datetime"),
+    ),
+    "ricequant_stock_capital_flow_minute": TableSchema(
+        name="ricequant_stock_capital_flow_minute",
+        columns_sql=f"""
+            `trading_date` Date32,
+            `order_book_id` String,
+            `datetime` DateTime64(0, 'Asia/Shanghai'),
+            `buy_volume` Nullable(Float64) COMMENT '主动买入股数',
+            `buy_value` Nullable(Float64) COMMENT '主动买入金额（元）',
+            `sell_volume` Nullable(Float64) COMMENT '主动卖出股数',
+            `sell_value` Nullable(Float64) COMMENT '主动卖出金额（元）',
             {METADATA_COLUMNS}
         """,
         partition_by="trading_date",

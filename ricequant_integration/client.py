@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import importlib
 import os
-from datetime import date
+from datetime import date, timedelta
 from types import ModuleType
 from typing import Any
 
@@ -54,6 +54,38 @@ class RqDataClient:
             limit = getattr(raw, "bytes_limit", 0)
             used = getattr(raw, "bytes_used", 0)
         return QuotaSnapshot(bytes_limit=int(limit), bytes_used=int(used))
+
+    def consensus_data(self, dataset, order_book_ids, start, end, *, date_rule="rice_create_tm", report_range=0):
+        from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
+        contract = CONSENSUS_SOURCES[dataset]
+        if dataset == INDICATOR:
+            request_end = end + timedelta(days=1) if date_rule == "rice_create_tm" else end
+            raw = self.rq.consensus.get_indicator(
+                order_book_ids, fiscal_year=None, fields=list(contract.fields()),
+                start_date=start, end_date=request_end, date_rule=date_rule, market="cn",
+            )
+            if date_rule == "rice_create_tm" and isinstance(raw,pd.DataFrame) and not raw.empty and "rice_create_tm" in raw:
+                from ricequant_integration.transform import _shanghai_datetime, _normalise_index
+                flat = _normalise_index(raw)
+                expected = {c.name for c in contract.columns}-{"report_key","report_date"}
+                expected.add("date")
+                if set(flat) != expected or flat.columns.duplicated().any():
+                    raise ValueError("consensus unmapped or missing columns before end-day trimming")
+                requested = [order_book_ids] if isinstance(order_book_ids,str) else order_book_ids
+                if set(flat.order_book_id)-set(requested):
+                    raise ValueError("consensus response outside requested instrument scope")
+                source_days = _shanghai_datetime(pd.to_datetime(raw.rice_create_tm,format="ISO8601",errors="raise")).dt.date
+                # Only trim the deliberately overfetched boundary day. Missing
+                # dates or any other out-of-scope data must still fail validation.
+                raw = raw.loc[~source_days.eq(request_end)].copy()
+            return raw
+        if report_range == 3 and isinstance(getattr(self.rq, "__version__", None), str):
+            from ricequant_integration.consensus_response import native_comp3_frame
+            return native_comp3_frame(self.rq, order_book_ids, contract.fields(report_range), start, end)
+        return self.rq.consensus.get_comp_indicators(
+            order_book_ids, start_date=start, end_date=end,
+            fields=list(contract.fields(report_range)), report_range=report_range, market="cn",
+        )
 
     def trading_dates(self, start: date, end: date) -> list[date]:
         values = self.rq.get_trading_dates(start_date=start, end_date=end)
@@ -110,6 +142,17 @@ class RqDataClient:
                 skip_suspended=True,
                 expect_df=True,
             )
+        )
+
+    def stock_capital_flow_minute(
+        self, order_book_ids: list[str], trading_date: date
+    ) -> pd.DataFrame | None:
+        return self.rq.get_capital_flow(
+            order_book_ids,
+            start_date=trading_date,
+            end_date=trading_date,
+            frequency="1m",
+            market="cn",
         )
 
     def ex_factors(
@@ -256,6 +299,13 @@ class RqDataClient:
 
     def matrix_instruments(self) -> pd.DataFrame:
         return self._as_frame(self.rq.all_instruments(type="CS", market="cn"))
+
+    def stock_factor_names(self):
+        return self.rq.get_all_factor_names(market="cn")
+
+    def stock_factor_daily(self, identifiers, factors, start, end):
+        from ricequant_integration.factor_response import native_factor_frame
+        return native_factor_frame(self.rq, identifiers, factors, start, end)
 
     def matrix_data(self, dataset: str, identifiers: list[str], start: date, end: date) -> pd.DataFrame:
         """Thin, explicit adapters: do not query all public factors or infer fields."""

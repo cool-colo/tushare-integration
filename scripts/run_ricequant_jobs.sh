@@ -15,7 +15,7 @@ if [[ "$#" -gt 0 ]]; then
 fi
 
 case "$MODE" in
-  init-db|bootstrap|incremental|backfill|status|quota) ;;
+  init-db|bootstrap|incremental|backfill|repair-consensus-boundaries|status|quota|coverage|factor-catalog|gaps) ;;
   *)
     echo "Unsupported RiceQuant mode: $MODE" >&2
     exit 2
@@ -33,7 +33,7 @@ mkdir -p "$LOG_DIR"
 RUN_LOG="$LOG_DIR/ricequant-${MODE}-$(date +%Y%m%d).log"
 exec > >(tee -a "$RUN_LOG") 2>&1
 
-if [[ "$MODE" != "quota" ]]; then
+if [[ "$MODE" != "quota" && "$MODE" != "coverage" && "$MODE" != "factor-catalog" && "$MODE" != "gaps" ]]; then
   exec 9>"$LOCK_FILE"
   if ! flock -n 9; then
     echo "[$(date '+%F %T')] Another RiceQuant scheduled job is active; exiting."
@@ -53,10 +53,10 @@ docker_cmd() {
 }
 
 CONTAINER_NAME="ricequant-${MODE}"
-if [[ "$MODE" == "quota" ]]; then
+if [[ "$MODE" == "quota" || "$MODE" == "coverage" || "$MODE" == "factor-catalog" || "$MODE" == "gaps" ]]; then
   # Quota is read-only and may be inspected while an ingestion container is
   # active. A per-process name also permits simultaneous operator queries.
-  CONTAINER_NAME="ricequant-quota-$$"
+  CONTAINER_NAME="ricequant-${MODE}-$$"
 fi
 cleanup_stale_container() {
   docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true

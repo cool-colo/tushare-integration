@@ -1,0 +1,8 @@
+<clickhouse>
+    <profiles><default><max_threads>4</max_threads><max_memory_usage>1073741824</max_memory_usage></default></profiles>
+    <quotas><default><interval><duration>3600</duration><queries>0</queries><errors>0</errors><result_rows>0</result_rows><read_rows>0</read_rows><execution_time>0</execution_time></interval></default></quotas>
+    <users>
+        <default><password></password><networks><ip>127.0.0.1</ip></networks><profile>default</profile><quota>default</quota></default>
+        <factor_test><password>factor-test-only</password><networks><ip>::/0</ip></networks><profile>default</profile><quota>default</quota><access_management>1</access_management></factor_test>
+    </users>
+</clickhouse>

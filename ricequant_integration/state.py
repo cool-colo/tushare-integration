@@ -61,6 +61,24 @@ class StateStore:
             ),
         )
 
+    def coverage_events(self, spec: DatasetSpec, events: list[dict[str, Any]]) -> None:
+        """Bulk factor checkpoints: one insert instead of 71 HTTP requests."""
+        records = []
+        for event in events:
+            records.append({
+                "event_id": uuid.uuid4().hex, "run_id": self.run_id, "dataset": spec.name,
+                "time_semantics": spec.time_semantics.value, "slice_key": event["slice_key"],
+                "status": event["status"], "range_start": event.get("range_start"),
+                "range_end": event.get("range_end"), "partition_value": event.get("partition_value"),
+                "cursor_json": json.dumps(event.get("cursor", {}), ensure_ascii=False, sort_keys=True),
+                "row_count": event.get("row_count", 0), "content_hash": event.get("content_hash", ""),
+                "quota_bytes_used": max(0, event.get("quota_bytes_used", 0)),
+                "mutable_until": event.get("mutable_until"), "message": event.get("message", ""),
+                "event_time": datetime.now(),
+            })
+        if records:
+            self.storage.insert_frame("ricequant_coverage_event", pd.DataFrame(records))
+
     def coverage_event(
         self,
         spec: DatasetSpec,
@@ -152,6 +170,21 @@ class StateStore:
             """
         )
         return set(frame["slice_key"].astype(str)) if not frame.empty else set()
+
+    def coverage_records(self, dataset: str, prefix: str) -> list[dict[str, Any]]:
+        """Read independent consensus work/proof records without a source API call."""
+        frame = self.storage.client.query_df(f"""
+            SELECT slice_key,
+                argMax(status, tuple(event_time, event_id)) AS latest_status,
+                argMax(cursor_json, tuple(event_time, event_id)) AS latest_cursor,
+                argMax(row_count, tuple(event_time, event_id)) AS latest_rows
+            FROM {self.storage.db}.ricequant_coverage_event
+            WHERE dataset={quote_string(dataset)} AND startsWith(slice_key, {quote_string(prefix)})
+            GROUP BY slice_key
+        """)
+        return [{"slice_key": str(r.slice_key), "status": str(r.latest_status),
+                 "cursor": json.loads(r.latest_cursor or "{}"), "row_count": int(r.latest_rows)}
+                for r in frame.itertuples(index=False)]
 
     def completed_slice_ranges(self, dataset: str) -> dict[str, tuple[date, date]]:
         """Return only authoritative completed bounds for each logical slice.

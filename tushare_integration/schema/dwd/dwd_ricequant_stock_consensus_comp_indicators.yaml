@@ -1,0 +1,45 @@
+id: 3112
+name: dwd_ricequant_stock_consensus_comp_indicators
+comment: 米筐consensus独立标准层；当前源值及日期推导可用性，不宣称完整历史PIT
+builder: raw_versioned
+source_current_values: true
+availability_mode: partial_unknown_disclosure
+disclosure_date_column: trading_date
+source:
+  table_name: ricequant_stock_consensus_comp_indicators
+  schema_name: ricequant/stock_consensus_comp_indicators
+business_key:
+  - report_range
+  - order_book_id
+  - trading_date
+source_filters:
+  - "src.order_book_id != ''"
+instrument_type: stock
+instrument_id_expr: "concat('stock:', src.order_book_id)"
+source_code_expr: src.order_book_id
+exchange_expr: "arrayElement(splitByChar('.', assumeNotNull(src.order_book_id)), 2)"
+event_date_expr: src.trading_date
+calendar_date_expr: src.trading_date
+calendar_source_table: ricequant_trading_calendar
+available_trade_date_expr: "if(isNull(src.trading_date), CAST(NULL, 'Nullable(Date32)'), calendar_map.next_trade_date)"
+extra_columns:
+  - name: availability_basis
+    data_type: str
+    length: 64
+    comment: 事件日之后严格下一交易日；项目推导而非完整源PIT
+    expr: "multiIf(isNull(src.trading_date), 'missing_trading_date', isNull(calendar_map.next_trade_date), 'missing_calendar_date', 'trading_date_next_trade_day')"
+  - name: source_history_basis
+    data_type: str
+    length: 64
+    comment: 不构造本地源修订链，不跨口径补值
+    expr: "if(src.report_range = 0, 'source_current_consensus_range_0', 'source_consensus_range_3_excludes_backfill')"
+partition_key:
+  - toYear(event_date)
+indexes:
+  - name: dwd_ricequant_stock_consensus_comp_indicators_idx
+    columns:
+      - report_range
+      - order_book_id
+      - trading_date
+      - sys_from
+

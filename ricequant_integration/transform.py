@@ -658,6 +658,40 @@ def stock_minute_frame(
     return conform(add_metadata(result, "get_price", batch_id), STOCK_MINUTE_COLUMNS)
 
 
+CAPITAL_FLOW_VALUE_COLUMNS = ("buy_volume", "buy_value", "sell_volume", "sell_value")
+CAPITAL_FLOW_COLUMNS = [
+    "trading_date",
+    "order_book_id",
+    "datetime",
+    *CAPITAL_FLOW_VALUE_COLUMNS,
+]
+
+
+def stock_capital_flow_minute_frame(
+    raw: pd.DataFrame | None, trading_date: date, batch_id: str
+) -> pd.DataFrame:
+    if raw is None or len(raw) == 0:
+        return pd.DataFrame(columns=[*CAPITAL_FLOW_COLUMNS, *METADATA])
+    result = _normalise_index(raw)
+    result["trading_date"] = trading_date
+    missing = set(CAPITAL_FLOW_COLUMNS) - set(result.columns)
+    if missing:
+        raise ValueError(f"RQData minute capital flow lacks columns: {sorted(missing)}")
+    result = result[CAPITAL_FLOW_COLUMNS].copy()
+    if result["order_book_id"].isna().any() or result["order_book_id"].eq("").any():
+        raise ValueError("RQData minute capital flow has a missing order_book_id")
+    result["datetime"] = _shanghai_datetime(result["datetime"])
+    if not result["datetime"].dt.date.eq(trading_date).all():
+        raise ValueError(
+            f"RQData minute capital flow has invalid timestamps for {trading_date}"
+        )
+    for column in CAPITAL_FLOW_VALUE_COLUMNS:
+        result[column] = pd.to_numeric(result[column]).astype("float64")
+        if np.isinf(result[column]).any():
+            raise ValueError(f"RQData minute capital flow has infinite {column}")
+    return add_metadata(result, "get_capital_flow", batch_id)
+
+
 EX_FACTOR_COLUMNS = [
     "order_book_id",
     "ex_date",

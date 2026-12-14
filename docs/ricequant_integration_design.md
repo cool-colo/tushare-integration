@@ -1,5 +1,10 @@
 # RiceQuant（米筐）数据接入设计与开发指南
 
+Consensus研报与一致预期已新增独立采集及DWD，默认2015年起、研报按供应商入库时间回补，
+一致预期分别保存report_range 0/3，采用当前值宽表及原子月分区替换。
+每日入口默认关闭，日期轴、续传、源PIT限制及命令见
+[Consensus开发规则](ricequant_consensus_development.md)。
+
 ## 1. 范围与不变量
 
 本实现是独立的 `ricequant_integration` 包、CLI、配置、状态表和 CronJob。它与现有 Tushare
@@ -114,6 +119,22 @@ Tick 是特殊的两级提交：一个交易日只有一张持久 staging 表；
 
 分钟线与 Tick 一样按日 staging、按股票批次记录游标，整日完成后发布。概念和中信/申万行业仅下载最近
 一周的日期快照；`sector()` 无日期参数，只能从接入日起保留每日观察版本，不能回补或伪造历史快照。
+
+`ricequant_stock_capital_flow_minute` 保存 `rqdatac.get_capital_flow(frequency="1m", market="cn")`
+的股票分钟资金流。按交易日证券快照请求股票，业务键为 `(trading_date, order_book_id, datetime)`。
+`datetime` 保留米筐的上海时间分钟标签。`buy_volume`、`sell_volume` 为主动买卖股数，
+`buy_value`、`sell_value` 为对应金额，沪深样本与分钟行情核对为元。四列保留 SDK 的 Float64 源值，
+保留零和 NULL，缺失分钟无记录。米筐按自身规则判定主动买卖方向，接口粒度为每分钟汇总，
+可用于供应商口径的分钟资金流。
+
+该表按交易日原子发布。整日无返回时保留现有分区，任务报错供排查源历史覆盖或权限。
+配额续传绑定同一交易日的股票集合，历史起点配置默认 `2015-01-01`，可变窗口为 3 个自然日。
+源接口返回查询时的当前值和分钟时间戳，入库时间记录本地观测时间。
+分钟资金流的时间戳异常按股票隔离，正常范围仍原子发布；待补缺口放在既有
+`ricequant_coverage_event`的`gap:交易日:股票`记录中，状态为`gap_pending/gap_resolved`。
+整日有缺口时为`published_with_gaps`而非`complete`，后续任务只补缺口并自动纳入历史遗漏日。
+缺口原日期不改写，不跨源补值；正常发布后清理大stage，只保留小型状态。
+查看命令及续跑约定见[分钟资金流待补缺口](ricequant_capital_flow_gaps.md)。
 
 四组财务业务字段来自 rqdatac 3.8.1 官方常量，分别为 94、194、74、32 个且互不重叠。独立指标表的
 32 列由 `MAINDATA_FIELDS`（2）、`TTM_FIELDS`（23）和研发支出字段（7）组成。每组独立调用接口、独立
@@ -245,6 +266,14 @@ python -m ricequant_integration --config ricequant.yaml status
 python -m ricequant_integration --config ricequant.yaml quota
 ```
 
+分钟资金流通过 `--dataset stock_capital_flow_minute` 单独运行。首次下载使用带日期范围的
+`bootstrap`，配额暂停后重复原命令会跳过完整交易日并继续未完成日。指定日期重拉使用 `backfill`。
+
+```bash
+scripts/run_ricequant_jobs.sh bootstrap --dataset stock_capital_flow_minute --start 2015-01-01 --end 2015-01-09
+scripts/run_ricequant_jobs.sh incremental --dataset stock_capital_flow_minute
+```
+
 `quota` 只调用米筐的额度查询接口，不访问 ClickHouse，也不触发下载。输出保留服务端返回的精确字节数，
 并附带 GiB、使用百分比、框架最小预留额度以及扣除最小预留后的可用字节数。通过 Docker 脚本执行时，
 额度查询不会占用下载任务锁，因此可以在 bootstrap 或 incremental 运行期间查看：
@@ -295,7 +324,7 @@ scripts/run_ricequant_incremental.sh
 30 18 * * 1-5 /data/flc/code/quant/tushare-integration/scripts/run_ricequant_incremental.sh
 ```
 
-`run_ricequant_incremental.sh` 显式调度当前已经实现的全部增量数据集，包括股票日线、分钟线、复权/拆股、
+`run_ricequant_incremental.sh` 显式调度股票日线、分钟线、复权/拆股、
 北向席位持股、基金持仓、分红、指数、期权合约/动态属性/日线、概念、行业、板块、四类财务数据、[10 项 Matrix 数据](ricequant_source_matrix_implementation.md)和 Tick。交易日历及证券列表由依赖解析自动加入。ODS 成功后脚本独立执行
 `run_ricequant_dwd.sh`，构建两张持仓、分红和 10 张 Matrix DWD。Tick 默认开启且可能消耗较多
 额度；若不需要每日 Tick，可在 crontab 命令前设置 `RICEQUANT_INCLUDE_TICK=0`，其余数据集不受影响。
