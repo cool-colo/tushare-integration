@@ -8,6 +8,7 @@ PROJECT_DIR="${PROJECT_DIR:-/data/flc/code/quant/tushare-integration}"
 RUNNER="$PROJECT_DIR/scripts/run_ricequant_jobs.sh"
 DWD_RUNNER="${RICEQUANT_DWD_RUNNER:-$PROJECT_DIR/scripts/run_ricequant_dwd.sh}"
 INCLUDE_TICK="${RICEQUANT_INCLUDE_TICK:-1}"
+INCLUDE_CAPITAL_FLOW="${RICEQUANT_INCLUDE_CAPITAL_FLOW:-0}"
 INCLUDE_FACTORS="${RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY:-0}"
 INCLUDE_CONSENSUS="${RICEQUANT_INCLUDE_CONSENSUS:-0}"
 LOG_DIR="${RICEQUANT_LOG_DIR:-$PROJECT_DIR/logs}"
@@ -31,6 +32,11 @@ case "$INCLUDE_TICK" in
     ;;
 esac
 
+case "$INCLUDE_CAPITAL_FLOW" in
+  0|1) ;;
+  *) echo "RICEQUANT_INCLUDE_CAPITAL_FLOW must be 0 or 1" >&2; exit 2 ;;
+esac
+
 datasets=(
   option_instruments
   option_contract_property
@@ -40,7 +46,6 @@ datasets=(
   index_weights
   index_weights_ex
   stock_daily
-  stock_minute
   stock_ex_factor
   stock_split
   stock_dividend_info
@@ -98,10 +103,19 @@ else
   echo "[$(date '+%F %T')] Skipping RiceQuant DWD sync because ingestion failed."
 fi
 
-# Tick is not an input to these DWDs. Run it only after the non-tick bundle
-# and DWD succeed, so its quota pause/failure cannot suppress ready DWDs.
+# DWD can finish before minute data and tick use the remaining quota.
+if [[ "$status" == "0" ]]; then
+  echo "[$(date '+%F %T')] RiceQuant incremental stock minute phase started after DWD."
+  "$RUNNER" incremental --dataset stock_minute || status=$?
+fi
+
+if [[ "$status" == "0" && "$INCLUDE_CAPITAL_FLOW" == "1" ]]; then
+  echo "[$(date '+%F %T')] RiceQuant incremental minute capital flow phase started after stock minute."
+  "$RUNNER" incremental --dataset stock_capital_flow_minute || status=$?
+fi
+
 if [[ "$status" == "0" && "$INCLUDE_TICK" == "1" ]]; then
-  echo "[$(date '+%F %T')] RiceQuant incremental tick phase started after DWD."
+  echo "[$(date '+%F %T')] RiceQuant incremental tick phase started after minute data."
   "$RUNNER" incremental --dataset tick || status=$?
 fi
 

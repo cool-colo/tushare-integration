@@ -48,7 +48,8 @@ def test_incremental_gate_is_off_by_default_and_preserves_original_jobs(tmp_path
     args = trace.read_text().splitlines()
     assert args.count("stock_factor_daily") == 1
     position = args.index("stock_factor_daily")
-    assert args[:position-1] == original
+    assert args[position - 1] == "--dataset"
+    assert args[:position - 1] + args[position + 1:] == original
 
 
 def test_coverage_does_not_take_ingestion_lock_or_use_default_container_name(tmp_path):

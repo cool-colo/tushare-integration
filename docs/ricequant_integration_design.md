@@ -266,7 +266,7 @@ python -m ricequant_integration --config ricequant.yaml status
 python -m ricequant_integration --config ricequant.yaml quota
 ```
 
-分钟资金流通过 `--dataset stock_capital_flow_minute` 单独运行。首次下载使用带日期范围的
+手动采集分钟资金流时，指定 `--dataset stock_capital_flow_minute`。首次下载使用带日期范围的
 `bootstrap`，配额暂停后重复原命令会跳过完整交易日并继续未完成日。指定日期重拉使用 `backfill`。
 
 ```bash
@@ -325,9 +325,11 @@ scripts/run_ricequant_incremental.sh
 ```
 
 `run_ricequant_incremental.sh` 显式调度股票日线、分钟线、复权/拆股、
-北向席位持股、基金持仓、分红、指数、期权合约/动态属性/日线、概念、行业、板块、四类财务数据、[10 项 Matrix 数据](ricequant_source_matrix_implementation.md)和 Tick。交易日历及证券列表由依赖解析自动加入。ODS 成功后脚本独立执行
-`run_ricequant_dwd.sh`，构建两张持仓、分红和 10 张 Matrix DWD。Tick 默认开启且可能消耗较多
-额度；若不需要每日 Tick，可在 crontab 命令前设置 `RICEQUANT_INCLUDE_TICK=0`，其余数据集不受影响。
+北向席位持股、基金持仓、分红、指数、期权合约/动态属性/日线、概念、行业、板块、四类财务数据、[10 项 Matrix 数据](ricequant_source_matrix_implementation.md)和 Tick。交易日历及证券列表由依赖解析自动加入。脚本先采集分钟线和 Tick 以外的 ODS，再执行
+`run_ricequant_dwd.sh` 构建两张持仓、分红和 10 张 Matrix DWD，然后依次采集股票分钟线、可选的分钟资金流和 Tick。
+各阶段在上一阶段退出码为 0 时启动。可在 crontab 命令前设置 `RICEQUANT_INCLUDE_CAPITAL_FLOW=1` 启用分钟资金流、
+`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY=1` 启用日频因子、`RICEQUANT_INCLUDE_CONSENSUS=1` 启用一致预期采集及其 DWD。
+Tick 默认开启且可能消耗较多额度，可通过 `RICEQUANT_INCLUDE_TICK=0` 关闭。
 wrapper 的标准输出、错误堆栈和最终退出码写入
 `logs/ricequant-incremental-cron-YYYYMMDD.log`；底层任务仍保留自己的
 `logs/ricequant-incremental-YYYYMMDD.log`。
