@@ -21,7 +21,8 @@ tushare:
     stock/special: incremental
   # Implemented jobs outside the current Docker/crontab inventory.
   unscheduled_batches: [future/quotes, stock/moneyflow, index/ths, index/zx]
-  pre_batches:
+  daily_only_jobs:
+    jobs.yaml: airflow/stock-margin-detail
     pre_job.yaml: pre/stock-eod-price
     pre_open_job.yaml: pre/stock-adj-factor
   full_only:

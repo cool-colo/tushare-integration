@@ -31,13 +31,14 @@ def test_ricequant_incremental_script_schedules_every_default_dataset():
         root / "scripts" / "run_ricequant_incremental.sh"
     ).read_text(encoding="utf-8")
     datasets = re.search(r"^datasets=\(\n(.*?)\n\)", script, re.MULTILINE | re.DOTALL)[1]
-    scheduled = set(datasets.split())
+    scheduled = set(re.findall(r"^  (\w+)$", datasets, re.MULTILINE))
     explicit = set(re.findall(r'run_ingestion incremental --dataset ([a-z_]+)', script))
     assert explicit == {"stock_minute", "stock_capital_flow_minute", "tick"}
     scheduled.update(explicit - {"stock_capital_flow_minute"})
     expected = set(DATASET_SPECS) - {
         "trading_calendar",
         "instruments",
+        "stock_securities_margin",
         "stock_capital_flow_minute",  # Opt-in through RICEQUANT_INCLUDE_CAPITAL_FLOW.
         "stock_factor_daily",  # Opt-in through RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY.
         "stock_consensus_indicator",  # Opt-in through RICEQUANT_INCLUDE_CONSENSUS.

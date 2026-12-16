@@ -123,12 +123,16 @@ cronjob:
     name: stock/margin
     spiders:
       - name: stock/margin/margin
-      - name: stock/margin/margin_detail
+      # - name: stock/margin/margin_detail
       - name: stock/margin/slb_len_mm
       - name: stock/margin/slb_len
         update_type: full
       - name: stock/margin/slb_sec_detail
       - name: stock/margin/slb_sec
+  - cron_expr: UnSupported
+    name: airflow/stock-margin-detail
+    spiders:
+      - name: stock/margin/margin_detail
   - cron_expr: UnSupported
     name: stock/moneyflow
     spiders:

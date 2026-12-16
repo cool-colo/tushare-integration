@@ -29,7 +29,7 @@ class DailyMarketJobsScriptTest(unittest.TestCase):
             re.findall(r'"tushare-dwd-sync-[^"]+\|\$DWD_SYNC_IMAGE\|([^"]+)"', self.script)
         )
 
-        self.assertEqual(expected_tables, scheduled_tables)
+        self.assertEqual(expected_tables - {"dwd_stock_margin_trading"}, scheduled_tables)
 
     def test_daily_script_uses_shared_runner(self):
         self.assertIn('source "$SCRIPT_DIR/lib/market_job_runner.sh"', self.script)

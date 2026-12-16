@@ -198,7 +198,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
         ods = {}
         built = {}
         if not full:
-            for filename, name in ts["pre_batches"].items():
+            for filename, name in ts.get("daily_only_jobs", ts.get("pre_batches", {})).items():
                 job = next(
                     job
                     for job in read_yaml(project / filename)["cronjob"]

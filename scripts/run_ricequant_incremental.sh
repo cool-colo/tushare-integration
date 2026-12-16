@@ -120,7 +120,7 @@ datasets=(
   stock_shares
   stock_valuation
   stock_connect
-  stock_securities_margin
+  # stock_securities_margin
   stock_holder_number
   stock_abnormal
   stock_abnormal_detail

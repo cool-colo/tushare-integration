@@ -46,8 +46,9 @@ def test_current_job_inventory(monkeypatch):
             for s in tasks.values()
             if s.stage == layer and s.source == "tushare" and not s.full
         }
-        assert existing == planned - {"dwd_stock_adj_factor__morning"}
-    for name in re.search(r"datasets=\(\n(.*?)\n\)", rq_script, re.S)[1].split():
+        airflow_only = {"dwd_stock_adj_factor__morning", "dwd_stock_margin_trading"}
+        assert existing == planned - airflow_only
+    for name in re.findall(r"^  (\w+)$", re.search(r"datasets=\(\n(.*?)\n\)", rq_script, re.S)[1], re.M):
         assert f"ricequant.ods.{name}" in tasks
     rq_dwd = (PROJECT / "scripts/run_ricequant_dwd.sh").read_text()
     existing = set(re.findall(r"^  (dwd_ricequant_\w+)$", rq_dwd, re.M))
@@ -57,6 +58,7 @@ def test_current_job_inventory(monkeypatch):
     assert planned - existing == {
         "dwd_ricequant_stock_consensus_indicator",
         "dwd_ricequant_stock_consensus_comp_indicators",
+        "dwd_ricequant_stock_securities_margin",
     }
     assert not any(
         tasks[dep].source != spec.source

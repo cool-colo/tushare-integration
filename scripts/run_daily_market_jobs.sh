@@ -57,7 +57,7 @@ main() {
     "tushare-dwd-sync-stock-cashflow|$DWD_SYNC_IMAGE|dwd_stock_cashflow"
     "tushare-dwd-sync-stock-dividend|$DWD_SYNC_IMAGE|dwd_stock_dividend"
     "tushare-dwd-sync-stock-northbound-holding|$DWD_SYNC_IMAGE|dwd_stock_northbound_holding"
-    "tushare-dwd-sync-stock-margin-trading|$DWD_SYNC_IMAGE|dwd_stock_margin_trading"
+    # "tushare-dwd-sync-stock-margin-trading|$DWD_SYNC_IMAGE|dwd_stock_margin_trading"
     "tushare-dwd-sync-stock-chip-distribution|$DWD_SYNC_IMAGE|dwd_stock_chip_distribution"
     "tushare-dwd-sync-stock-share-float|$DWD_SYNC_IMAGE|dwd_stock_share_float"
     "tushare-dwd-sync-stock-research-report|$DWD_SYNC_IMAGE|dwd_stock_research_report"

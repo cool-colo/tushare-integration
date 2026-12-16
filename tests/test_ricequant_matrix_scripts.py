@@ -59,7 +59,8 @@ def test_incremental_includes_matrix_and_original_dataset_arguments(tmp_path):
     args = trace.read_text().splitlines()
     assert "stock_daily" in args and "fund_holdings" in args
     assert "tick" not in args
-    assert all(args.count(dataset) == 1 for dataset in MATRIX_SOURCES)
+    assert all(args.count(dataset) == 1 for dataset in MATRIX_SOURCES.keys() - {"stock_securities_margin"})
+    assert "stock_securities_margin" not in args
 
 
 def test_dwd_defaults_to_all_daily_tables_and_allows_an_explicit_table(tmp_path):
@@ -74,10 +75,14 @@ def test_dwd_defaults_to_all_daily_tables_and_allows_an_explicit_table(tmp_path)
     script = ROOT / "scripts/run_ricequant_dwd.sh"
     assert subprocess.run([str(script)], env=env, capture_output=True).returncode == 0
     args = trace.read_text().splitlines()
-    assert all(args.count("dwd_" + cfg.table) == 1 for cfg in MATRIX_SOURCES.values())
+    assert all(
+        args.count("dwd_" + MATRIX_SOURCES[dataset].table) == 1
+        for dataset in MATRIX_SOURCES.keys() - {"stock_securities_margin"}
+    )
+    assert "dwd_ricequant_stock_securities_margin" not in args
     assert "dwd_ricequant_fund_holding" in args
     trace.unlink()
-    assert subprocess.run([str(script), "--table", "dwd_ricequant_stock_shares"], env=env, capture_output=True).returncode == 0
+    assert subprocess.run([str(script), "--table", "dwd_ricequant_stock_securities_margin"], env=env, capture_output=True).returncode == 0
     args = trace.read_text().splitlines()
-    assert "dwd_ricequant_stock_shares" in args
+    assert "dwd_ricequant_stock_securities_margin" in args
     assert "dwd_ricequant_fund_holding" not in args

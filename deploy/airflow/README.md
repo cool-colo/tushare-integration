@@ -39,7 +39,7 @@ sudo env AIRFLOW_MARKET_UI_PORT=4000 AIRFLOW_MARKET_UI_LAN_IP=172.18.193.207 \
 
 ## 时间、任务和日期
 
-- [schedule.yaml](dags/market_pipeline/schedule.yaml) 记录当前任务、更新时间和依赖。Tushare 采集由现有 `jobs.yaml`、`pre_job.yaml` 和 `pre_open_job.yaml` 的启用项及更新类型筛选。DWD 输入读取现有 schema。清单中标记的既有输入需由现行管道先建立，例如 Tushare 期货日线和中信行业成分。
+- [schedule.yaml](dags/market_pipeline/schedule.yaml) 记录当前任务、更新时间和依赖。Tushare 的 `daily_only_jobs` 按文件名引用仅用于日常运行的采集 job。采集节点的执行由各自的 `slots`（或默认时点）和依赖决定。DWD 输入读取现有 schema。清单中标记的既有输入需由现行管道先建立，例如 Tushare 期货日线和中信行业成分。
 - 在 `MARKET_SCHEDULE_FILE` 指定独立 YAML 可调整执行时点。`dependencies` 可为节点增加同一来源的任务或阶段（例如 `tushare.dwd`）。`cross_source_dependencies` 可以给下游节点增加另一来源的完整 Task ID。跨源边只在上游成功且数据目标日期匹配时放行。
 - 米筐更新时间取用户提供的接口表。普通交易所指数采用 16:05。扩大指数范围时，需按实际成分调整 `index_daily` 和 `index_components` 时间，并在 `verified_index_ids` 登记已核实的指数范围。中证、中信等晚更新行业指数按 23:15，米筐 VIX 按 17:25。特色指数成分使用该指数的专表时间。已有多个指数的同一 CLI 任务取所覆盖品种的最晚时点。未核实明确时点的接口保留 18:30。
 - `MARKET_CALENDAR_FILE` 可覆盖内置休市表。内置表适用 2025-12-31 至 2026-12-31。提前按交易所公告更新覆盖期，日常批次在范围外报错。次交易日任务以当前执行日定位上一开市日，共用的交易日历只用于调度，业务仍由自身日历决定。 [上交所 2026 年休市公告](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml)

@@ -38,7 +38,7 @@ tables=(
   dwd_ricequant_stock_shares
   dwd_ricequant_stock_valuation
   dwd_ricequant_stock_connect
-  dwd_ricequant_stock_securities_margin
+  # dwd_ricequant_stock_securities_margin
   dwd_ricequant_stock_holder_number
   dwd_ricequant_stock_abnormal
   dwd_ricequant_stock_abnormal_detail
@@ -46,8 +46,8 @@ tables=(
   dwd_ricequant_stock_main_floatholder
 )
 
-# No arguments syncs all daily RiceQuant DWDs. Historical source
-# jobs may select only their own DWDs rather than rebuild unrelated holdings.
+# No arguments syncs the legacy cron DWDs. Historical jobs may select tables
+# explicitly, including the margin table scheduled separately by Airflow.
 requested_tables=()
 consensus_tables=(dwd_ricequant_stock_consensus_indicator dwd_ricequant_stock_consensus_comp_indicators)
 case "${RICEQUANT_INCLUDE_CONSENSUS:-0}" in
@@ -60,7 +60,7 @@ while [[ "$#" -gt 0 ]]; do
     --table)
       [[ "$#" -ge 2 ]] || { echo "--table requires a name" >&2; exit 2; }
       found=0
-      for known_table in "${tables[@]}" "${consensus_tables[@]}"; do
+      for known_table in "${tables[@]}" "${consensus_tables[@]}" dwd_ricequant_stock_securities_margin; do
         [[ "$known_table" != "$2" ]] || found=1
       done
       [[ "$found" == "1" ]] || { echo "Unknown RiceQuant DWD table: $2" >&2; exit 2; }
