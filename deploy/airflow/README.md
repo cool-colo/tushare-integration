@@ -123,3 +123,5 @@ docker compose -f compose.yaml -f compose.real.yaml up -d --build
 ```
 
 需要分开镜像时可配置 `TUSHARE_BASIC_IMAGE`、`TUSHARE_DWD_IMAGE`、`TUSHARE_DWS_IMAGE`、`TUSHARE_DQC_IMAGE` 和 `RICEQUANT_DWD_IMAGE`。真实环境应配置独有的 `AIRFLOW_MARKET_DB_PASSWORD`、`AIRFLOW_MARKET_JWT_SECRET`、`AIRFLOW_MARKET_API_SECRET`。已有 crontab 和 Airflow 同时写同一个库会绕过 Airflow 的 Pool。生产切换时先停对应的旧调度入口，确认旧任务退出，再启用真实调度。
+
+如果需要从宿主机外访问真实环境，在 `.env.airflow-real` 中将 `AIRFLOW_MARKET_UI_LAN_IP` 设为宿主机网卡的内网 IP，然后重新应用 Compose 配置。Airflow 同时监听该地址和 `127.0.0.1`，端口由 `AIRFLOW_MARKET_UI_PORT` 指定。

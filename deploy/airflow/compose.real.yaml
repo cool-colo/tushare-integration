@@ -31,3 +31,5 @@ services:
   api-server:
     environment:
       AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}
+    ports:
+      - "${AIRFLOW_MARKET_UI_LAN_IP:-127.0.0.1}:${AIRFLOW_MARKET_UI_PORT:-8080}:8080"
