@@ -11,6 +11,7 @@ services:
       MARKET_HOST_BUSINESS_DIR: ${MARKET_HOST_BUSINESS_DIR:?set an absolute path to a verified business configuration directory}
       MARKET_LOCAL_BUSINESS_DIR: /opt/airflow/business
       MARKET_RUNTIME_DIR: ${MARKET_RUNTIME_DIR:?set an absolute writable path for generated files and logs}
+      DINGTALK_WEBHOOK: ${DINGTALK_WEBHOOK:-}
       TUSHARE_IMAGE: ${TUSHARE_IMAGE:?set the tested Tushare image}
       TUSHARE_BASIC_IMAGE: ${TUSHARE_BASIC_IMAGE:-${TUSHARE_IMAGE}}
       TUSHARE_DWD_IMAGE: ${TUSHARE_DWD_IMAGE:-${TUSHARE_IMAGE}}

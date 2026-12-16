@@ -45,6 +45,25 @@ sudo env AIRFLOW_MARKET_UI_PORT=4000 AIRFLOW_MARKET_UI_LAN_IP=172.18.193.207 \
 - `MARKET_CALENDAR_FILE` 可覆盖内置休市表。内置表适用 2025-12-31 至 2026-12-31。提前按交易所公告更新覆盖期，日常批次在范围外报错。次交易日任务以当前执行日定位上一开市日，共用的交易日历只用于调度，业务仍由自身日历决定。 [上交所 2026 年休市公告](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml)
 - 通过部署环境设置 `RICEQUANT_INCLUDE_TICK`（默认 1）、`RICEQUANT_INCLUDE_CAPITAL_FLOW`、`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY`、`RICEQUANT_INCLUDE_CONSENSUS`（默认 0），然后重新部署。池容量用 `MARKET_SYNC_SLOTS` 设置，最小值为 2。Pool 限并发，API 频控仍由现有采集器负责。
 
+### 只启用指定节点
+
+复制 [schedule.yaml](dags/market_pipeline/schedule.yaml)，在副本的顶层加 `enabled_tasks`，再用 `MARKET_SCHEDULE_FILE` 指向副本。以下示例只启用米筐估值 ODS、估值 DWD 和股票日线。
+
+```yaml
+enabled_tasks:
+  - ricequant.ods.stock_daily
+  - ricequant.ods.stock_valuation
+  - ricequant.dwd.dwd_ricequant_stock_valuation
+```
+
+可填完整 Task ID，也可填来源或阶段组，如 `ricequant.ods`、`tushare`、`tushare_full`。省略 `enabled_tasks` 时使用原清单，`enabled_tasks: []` 时关闭全部业务节点。原有 `RICEQUANT_INCLUDE_*` 开关先于清单生效。启用下游时须同时列入其所有计划内上游（含跨源依赖），缺失上游或写错 ID 会报 DAG 导入错误。清单也约束手动全量和追加。
+
+可先在仓库根目录列出当前节点及直接上游。把 `MARKET_SCHEDULE` 指向副本即可验证选出的范围。等在跑的批次结束后，再按原部署方式应用新的 `MARKET_SCHEDULE_FILE`。建议使用绝对路径。
+
+```sh
+PYTHONPATH=deploy/airflow/dags python -m market_pipeline.catalog
+```
+
 调度时间代表任务最早可执行时间。现有 CLI 对空数据、停牌、回扫、发布和验证的处理仍然生效。需确认完整覆盖时按业务日检查现有覆盖状态或数据质量。
 
 Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一交易日为截止日，检查该日的 ODS 入库后才记录日期覆盖。对应北向持仓和融资融券明细 DWD 还会在发布前检查待发布表的 `event_date`。`stk_limit` 和早盘 `adj_factor` 仍按调度日查询。Airflow 通过 DAG 管理爬虫依赖，每个业务容器只执行指定爬虫。
@@ -52,6 +71,8 @@ Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一
 米筐默认的 `daily_data_ready_time: "18:00"` 在 Airflow 中按数据集替换为各自的发布时间。业务配置自定义截止时间时，取配置和发布时间中较晚的时点。支持日期覆盖校验的数据集使用业务持久化的覆盖记录校验目标日期。
 
 米筐分红日常刷新以批次目标日为截止，同时兼容按日续传的既有游标。较早批次迟到时，会保留较新批次的未完成游标。
+
+米筐真实任务（ODS、DWD、追加）在开始及结束时发送钉钉通知，区分失败、配额暂停和有缺口的完成。通知含节点、批次日、数据日期、运行 ID 和尝试次数。Webhook 优先取 `DINGTALK_WEBHOOK`，未设置则使用业务目录 `config.yaml` 的 `dingtalk_webhook`。演练无需配置 webhook。发送失败记录在任务日志中。
 
 ## 重试与追加
 

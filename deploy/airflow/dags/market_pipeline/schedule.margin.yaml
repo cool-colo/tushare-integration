@@ -1,0 +1,185 @@
+enabled_tasks:
+  - tushare.ods.stock__basic__trade_cal
+  - tushare.ods.stock__margin__margin_detail
+  - tushare.dwd.dwd_stock_margin_trading
+  - ricequant.ods.stock_securities_margin
+  - ricequant.dwd.dwd_ricequant_stock_securities_margin
+
+tushare:
+  batches:
+    stock/basic: incremental
+    index/basic: full
+    future/basic: full
+    stock/financial: incremental
+    fund/basic: full
+    fund/quotes: incremental
+    stock/margin: incremental
+    stock/market: incremental
+    stock/quotes: incremental
+    index/quotes: incremental
+    index/sw: all
+    stock/special: incremental
+  # Implemented jobs outside the current Docker/crontab inventory.
+  unscheduled_batches: [future/quotes, stock/moneyflow, index/ths, index/zx]
+  pre_batches:
+    pre_job.yaml: pre/stock-eod-price
+    pre_open_job.yaml: pre/stock-adj-factor
+  full_only:
+    fund/portfolio: full
+  full_prerequisites: [stock/basic/stock_basic, stock/basic/trade_cal]
+  crawl_dependencies:
+    stock/special/hk_hold: [stock/basic/trade_cal]
+    stock/special/hm_detail: [stock/basic/trade_cal]
+  default: ["20:00", weekday, project evening schedule]
+  slots:
+    - time: "08:00"
+      rule: weekday
+      source: deploy/tushare-integration/values.yaml
+      tasks: [stock/basic/stock_basic, stock/basic/trade_cal, index/basic/index_basic, future/basic/fut_basic]
+    - time: "08:05"
+      rule: previous_session
+      source: "Tushare table supplied by operator: next session 08:00"
+      tasks: [stock/special/hk_hold]
+    - time: "09:05"
+      rule: session
+      source: https://tushare.pro/document/2?doc_id=183
+      tasks: [stock/quotes/stk_limit]
+    - time: "09:06"
+      rule: previous_session
+      source: operator schedule
+      tasks: [stock/margin/margin_detail]
+    - time: "09:10"
+      rule: previous_session
+      source: https://tushare.pro/document/2?doc_id=58
+      tasks: [stock/margin/margin]
+    - time: "09:25"
+      rule: session
+      source: https://tushare.pro/document/2?doc_id=28
+      tasks: [stock/quotes/adj_factor]
+    - time: "16:05"
+      rule: session
+      source: https://tushare.pro/document/2?doc_id=27
+      tasks: [stock/quotes/daily]
+    - time: "17:05"
+      rule: session
+      source: "https://tushare.pro/document/2?doc_id=32; supplied fund_adj time"
+      tasks: [stock/quotes/daily_basic, fund/quotes/fund_adj]
+    - time: "17:05"
+      rule: friday
+      source: "Tushare table supplied by operator: Friday 15:00–17:00"
+      tasks: [stock/quotes/weekly]
+    - time: "18:15"
+      rule: session
+      source: https://tushare.pro/document/2?doc_id=95
+      tasks: [index/quotes/index_daily]
+    - time: "19:05"
+      rule: session
+      source: "Tushare table supplied by operator; https://tushare.pro/document/2?doc_id=293"
+      tasks: [stock/market/stk_holdertrade, stock/special/cyq_perf]
+    - time: "20:05"
+      rule: session
+      source: "Tushare table supplied by operator: 20:00"
+      tasks: [stock/market/top_list, stock/market/top_inst]
+  dwd: [
+    dwd_trade_calendar, dwd_stock_eod_price, dwd_stock_adj_factor,
+    dwd_index_eod_price, dwd_future_eod_price, dwd_etf_eod_price, dwd_etf_adj_factor,
+    dwd_etf_limit, dwd_etf_basic, dwd_etf_index, dwd_index_classify, dwd_sw_industry_member,
+    dwd_ci_industry_member, dwd_index_weight, dwd_security_master, dwd_stock_daily_basic,
+    dwd_stock_eod_quote_metrics, dwd_stock_limit, dwd_stock_st, dwd_stock_financial_indicator,
+    dwd_stock_income, dwd_stock_balance_sheet, dwd_stock_cashflow, dwd_stock_dividend,
+    dwd_stock_northbound_holding, dwd_stock_margin_trading, dwd_stock_chip_distribution,
+    dwd_stock_share_float, dwd_stock_research_report, dwd_stock_holder_number,
+    dwd_stock_top_list, dwd_stock_top10_holders, dwd_stock_top10_floatholders,
+    dwd_stock_ccass_holding_detail, dwd_stock_main_business, dwd_fund_portfolio,
+    dwd_dc_concept, dwd_dc_concept_cons, dwd_dc_index, dwd_dc_member
+  ]
+  disclosure: [
+    dwd_stock_financial_indicator, dwd_stock_income, dwd_stock_balance_sheet,
+    dwd_stock_cashflow, dwd_stock_dividend, dwd_stock_share_float, dwd_stock_research_report,
+    dwd_stock_top10_holders, dwd_stock_top10_floatholders, dwd_stock_main_business, dwd_fund_portfolio
+  ]
+  dws:
+    dws_stock_financial_indicator_quarter: [dwd_stock_financial_indicator]
+    dws_stock_cashflow_quarter: [dwd_stock_cashflow]
+    dws_stock_income_quarter: [dwd_stock_income]
+    dws_stock_factor_wide: &wide [
+      dwd_stock_eod_price, dwd_stock_adj_factor, dwd_stock_daily_basic, dwd_stock_eod_quote_metrics,
+      dwd_stock_financial_indicator, dws_stock_financial_indicator_quarter, dws_stock_income_quarter,
+      dws_stock_cashflow_quarter, dwd_stock_income, dwd_stock_balance_sheet, dwd_stock_cashflow,
+      dwd_stock_northbound_holding, dwd_stock_margin_trading, dwd_stock_chip_distribution
+    ]
+    dws_stock_factor_wide_v2:
+      - *wide
+      - [dwd_index_eod_price, dwd_stock_limit, dwd_security_master, dwd_sw_industry_member,
+         dwd_stock_holder_number, dwd_stock_top_list, dwd_index_weight, dwd_stock_dividend,
+         dwd_stock_research_report, dwd_stock_st, dwd_ci_industry_member, trade_cal]
+
+ricequant:
+  # dataset: [API, Airflow time, day rule, timing provenance, optional env flag]
+  datasets:
+    option_instruments: [all_instruments, "08:37", session, supplied]
+    option_contract_property: [options.get_contract_property, "21:07", session, supplied]
+    option_daily: [get_price:option:1d, "16:30", session, supplied]
+    index_daily: [get_price:index:1d, "16:05", session, supplied]
+    index_components: [index_components, "09:05", session, supplied]
+    index_weights: [index_weights, "22:20", session, supplied]
+    index_weights_ex: [index_weights_ex, "21:10", session, supplied]
+    stock_daily: [get_price:stock:1d, "16:35", session, supplied]
+    stock_minute: [get_price:stock:1m, "16:35", session, supplied]
+    stock_capital_flow_minute: [get_capital_flow:1m, "17:50", session, supplied, RICEQUANT_INCLUDE_CAPITAL_FLOW]
+    tick: [get_price:stock:tick, "17:05", session, supplied, RICEQUANT_INCLUDE_TICK]
+    stock_ex_factor: [get_ex_factor, "20:15", weekday, supplied]
+    stock_split: [get_split, "23:30", weekday, supplied]
+    stock_dividend_info: [get_dividend_info, "20:20", weekday, supplied]
+    stock_connect_holding_details: [get_stock_connect_holding_details, "18:30", session, project]
+    fund_holdings: [fund.all_instruments + fund.get_holdings, "22:45", weekday, supplied]
+    financial_income: [get_pit_financials_ex, "20:25", weekday, supplied]
+    financial_balance: [get_pit_financials_ex, "20:25", weekday, supplied]
+    financial_cashflow: [get_pit_financials_ex, "20:25", weekday, supplied]
+    financial_metric: [get_pit_financials_ex, "20:25", weekday, supplied]
+    concept_catalog: [get_concept_list, "18:30", weekday, project]
+    concept_members: [get_concept, "18:30", weekday, project]
+    concept_snapshot: [concept_list + concept, "18:30", weekday, project]
+    industry_mapping: [get_industry_mapping, "08:50", session, supplied]
+    industry_members: [get_industry_change, "08:50", session, supplied]
+    industry_snapshot: [get_instrument_industry + shenwan_instrument_industry, "18:30", session, project]
+    sector_snapshot: [sector, "08:50", session, supplied]
+    stock_turnover_rate: [get_turnover_rate, "21:05", session, supplied]
+    stock_shares: [get_shares, "20:55", session, supplied]
+    stock_valuation: [get_factor, "22:35", session, supplied]
+    stock_connect: [get_stock_connect, "08:35", previous_session, supplied clock; prior market observation]
+    stock_securities_margin: [get_securities_margin, "08:59", previous_session, operator schedule]
+    stock_holder_number: [get_holder_number, "21:50", weekday, supplied]
+    stock_abnormal: [get_abnormal_stocks, "19:45", session, supplied]
+    stock_abnormal_detail: [get_abnormal_stocks_detail, "19:45", session, supplied]
+    stock_main_shareholder: [get_main_shareholder, "05:45", weekday, supplied]
+    stock_main_floatholder: [get_main_shareholder, "05:45", weekday, supplied]
+    stock_factor_daily: [get_factor, "22:35", session, supplied, RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY]
+    stock_consensus_indicator: [consensus.get_indicator, "18:30", previous_calendar_day, project, RICEQUANT_INCLUDE_CONSENSUS]
+    stock_consensus_comp_indicators: [consensus.get_comp_indicators, "18:30", previous_calendar_day, project, RICEQUANT_INCLUDE_CONSENSUS]
+  dwd:
+    dwd_ricequant_stock_connect_holding_detail: stock_connect_holding_details
+    dwd_ricequant_fund_holding: fund_holdings
+    dwd_ricequant_stock_dividend_info: stock_dividend_info
+    dwd_ricequant_stock_turnover_rate: stock_turnover_rate
+    dwd_ricequant_stock_shares: stock_shares
+    dwd_ricequant_stock_valuation: stock_valuation
+    dwd_ricequant_stock_connect: stock_connect
+    dwd_ricequant_stock_securities_margin: stock_securities_margin
+    dwd_ricequant_stock_holder_number: stock_holder_number
+    dwd_ricequant_stock_abnormal: stock_abnormal
+    dwd_ricequant_stock_abnormal_detail: stock_abnormal_detail
+    dwd_ricequant_stock_main_shareholder: stock_main_shareholder
+    dwd_ricequant_stock_main_floatholder: stock_main_floatholder
+    dwd_ricequant_stock_consensus_indicator: stock_consensus_indicator
+    dwd_ricequant_stock_consensus_comp_indicators: stock_consensus_comp_indicators
+  outer_dependencies:
+    industry_members: [industry_mapping]
+    industry_snapshot: [industry_mapping]
+    concept_snapshot: [concept_catalog]
+    concept_members: [concept_catalog]
+    option_daily: [option_instruments]
+    option_contract_property: [option_instruments]
+  # All built-in index IDs are broad or exchange indices. Custom universes require an explicit time.
+  verified_index_ids: [000016.XSHG, 000300.XSHG, 000510.XSHG, 000905.XSHG, 000906.XSHG,
+                    000852.XSHG, 932000.INDX, 000688.XSHG, 000922.XSHG, 399006.XSHE]

@@ -1,3 +1,7 @@
+# enabled_tasks:
+#   - ricequant.ods.stock_daily
+#   - ricequant.ods.stock_valuation
+#   - ricequant.dwd.dwd_ricequant_stock_valuation
 tushare:
   batches:
     stock/basic: incremental

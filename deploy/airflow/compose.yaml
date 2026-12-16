@@ -39,7 +39,7 @@ x-airflow: &airflow
     - ../../pre_open_job.yaml:/opt/airflow/market-project/pre_open_job.yaml:ro
     - ../../tushare_integration/schema:/opt/airflow/market-project/tushare_integration/schema:ro
     - ${MARKET_CALENDAR_FILE:-./dags/market_pipeline/calendar.yaml}:/opt/airflow/input/calendar.yaml:ro
-    - ${MARKET_SCHEDULE_FILE:-./dags/market_pipeline/schedule.yaml}:/opt/airflow/input/schedule.yaml:ro
+    - ${MARKET_SCHEDULE_FILE:-./dags/market_pipeline/schedule.margin.yaml}:/opt/airflow/input/schedule.yaml:ro
     - airflow-auth:/opt/airflow/auth
     - airflow-logs:/opt/airflow/logs
   depends_on:

@@ -5,9 +5,9 @@ from functools import cached_property
 import os
 from pathlib import Path
 
-from airflow.exceptions import AirflowFailException, AirflowSkipException
 from airflow.providers.standard.triggers.temporal import DateTimeTrigger
 from airflow.sdk import BaseOperator
+from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException, AirflowTaskTimeout
 
 from market_pipeline.business import (
     BusinessError,
@@ -20,6 +20,7 @@ from market_pipeline.business import (
 )
 from market_pipeline.catalog import SHANGHAI, build_catalog, load_calendar, read_yaml, switch
 from market_pipeline.history import History, append_run_id, append_worker, verify_append
+from market_pipeline.notifications import notify_ricequant
 
 
 def batch_day(context):
@@ -84,11 +85,16 @@ class MarketTask(BaseOperator):
 
     def _select_spec(self, context, day):
         if self.spec_id is not None:
-            return self.specs[self.spec_id], None
+            spec = self.specs.get(self.spec_id)
+            if spec is None:
+                raise AirflowSkipException(f"节点已禁用: {self.spec_id}")
+            return spec, None
         conf = context["dag_run"].conf or {}
         if conf.get("mode") != "append":
             raise AirflowFailException("追加节点要求 mode=append")
-        spec = self.specs[conf["task_id"]]
+        spec = self.specs.get(conf["task_id"])
+        if spec is None:
+            raise AirflowFailException(f"追加节点未启用: {conf['task_id']}")
         if self.task_id != append_worker(spec):
             raise AirflowFailException("追加节点与业务并发池不匹配")
         try:
@@ -114,6 +120,43 @@ class MarketTask(BaseOperator):
         if target is None:
             raise AirflowSkipException(f"{spec.rule}: {day} 无需运行")
         real = switch("AIRFLOW_EXECUTE_BUSINESS")
+        notify = real and spec.source == "ricequant"
+        try:
+            deadline, target = self._prepare(context, spec, day, target, calendar, real, receipt_for)
+            if notify:
+                notify_ricequant(self.log, context, spec.task_id, day, target, "开始")
+            status, request = self._run_task(context, spec, day, target, real, deadline)
+        except BusinessPaused as error:
+            if notify:
+                notify_ricequant(
+                    self.log, context, spec.task_id, day, target, "配额暂停", str(error)
+                )
+            raise AirflowFailException(str(error)) from error
+        except AirflowSkipException:
+            raise
+        except (Exception, AirflowTaskTimeout) as error:
+            if notify:
+                detail = (
+                    str(error) if isinstance(error, (BusinessError, AirflowFailException))
+                    else type(error).__name__
+                )
+                notify_ricequant(self.log, context, spec.task_id, day, target, "失败", detail)
+            raise
+        if notify:
+            outcome = "完成（存在数据缺口）" if status == "complete_with_gaps" else "完成"
+            notify_ricequant(self.log, context, spec.task_id, day, target, outcome)
+        return {
+            "task_id": spec.task_id,
+            "target_date": target.isoformat(),
+            "batch_date": day.isoformat(),
+            "mode": "real" if real else "preview",
+            "status": status,
+            "verified_target_date": target.isoformat()
+            if real and status == "complete" and request.verifies_target
+            else None,
+        }
+
+    def _prepare(self, context, spec, day, target, calendar, real, receipt_for):
         deadline = None
         if spec.time_of_day:
             deadline = spec.deadline(day)
@@ -166,61 +209,51 @@ class MarketTask(BaseOperator):
                 raise AirflowFailException(
                     f"跨源上游 {upstream} 没有 {target} 的完整成功记录"
                 )
+        return deadline, target
 
+    def _run_task(self, context, spec, day, target, real, deadline):
         historical = not spec.full and is_historical_run(context["dag_run"], day)
         try:
-            try:
-                request = invocation(spec, day, target, historical=historical)
-            except BusinessError as error:
-                if real or self.spec_id is None:
-                    raise AirflowFailException(str(error)) from error
-                # Replay a historical date to exercise the schedule in preview.
-                request = invocation(spec, day, target)
+            request = invocation(spec, day, target, historical=historical)
+        except BusinessError as error:
+            if real or self.spec_id is None:
+                raise AirflowFailException(str(error)) from error
+            # Replay a historical date to exercise the schedule in preview.
+            request = invocation(spec, day, target)
+        self.log.info(
+            "%s %s batch=%s target=%s release=%s (%s) argv=%s",
+            "LIVE" if real else "PREVIEW",
+            spec.task_id,
+            day,
+            target,
+            deadline.strftime("%H:%M") if deadline else "dependencies",
+            spec.timing,
+            " ".join(request.args),
+        )
+        if request.generated_job:
             self.log.info(
-                "%s %s batch=%s target=%s release=%s (%s) argv=%s",
-                "LIVE" if real else "PREVIEW",
-                spec.task_id,
-                day,
-                target,
-                deadline.strftime("%H:%M") if deadline else "dependencies",
-                spec.timing,
-                " ".join(request.args),
+                "Tushare spider=%s update_type=%s", spec.api, spec.job_type
             )
-            if request.generated_job:
-                self.log.info(
-                    "Tushare spider=%s update_type=%s", spec.api, spec.job_type
-                )
-            if spec.existing_inputs:
-                self.log.info(
-                    "Pre-existing inputs: %s", ", ".join(spec.existing_inputs)
-                )
-            status = "preview"
-            # Disclosure combines a source fetch with a ClickHouse sync. The
-            # shared lock lets it use the ClickHouse pool and still serialize
-            # with the rest of the Tushare crawler.
-            lock_dir = Path(os.environ["MARKET_LOCK_DIR"])
-            source_lock = (
-                "tushare-crawl"
-                if spec.action in {"tushare_crawl", "disclosure"}
-                else None
+        if spec.existing_inputs:
+            self.log.info(
+                "Pre-existing inputs: %s", ", ".join(spec.existing_inputs)
             )
-            with named_lock(lock_dir, source_lock):
-                if real:
-                    self.business = DockerBusiness(self.log)
-                    status = self.business.run(spec, request, context["run_id"])
-                    self.business = None
-        except BusinessPaused as error:
-            raise AirflowFailException(str(error)) from error
-        return {
-            "task_id": spec.task_id,
-            "target_date": target.isoformat(),
-            "batch_date": day.isoformat(),
-            "mode": "real" if real else "preview",
-            "status": status,
-            "verified_target_date": target.isoformat()
-            if real and status == "complete" and request.verifies_target
-            else None,
-        }
+        status = "preview"
+        # Disclosure combines a source fetch with a ClickHouse sync. The
+        # shared lock lets it use the ClickHouse pool and still serialize
+        # with the rest of the Tushare crawler.
+        lock_dir = Path(os.environ["MARKET_LOCK_DIR"])
+        source_lock = (
+            "tushare-crawl"
+            if spec.action in {"tushare_crawl", "disclosure"}
+            else None
+        )
+        with named_lock(lock_dir, source_lock):
+            if real:
+                self.business = DockerBusiness(self.log)
+                status = self.business.run(spec, request, context["run_id"])
+                self.business = None
+        return status, request
 
     def on_kill(self):
         if self.business:

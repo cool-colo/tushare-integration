@@ -146,6 +146,27 @@ def _dws_inputs(value):
     )
 
 
+def _select_tasks(tasks, selectors):
+    if not isinstance(selectors, list) or any(not isinstance(item, str) for item in selectors):
+        raise ValueError("enabled_tasks must be a list of task IDs or task groups")
+    enabled = set()
+    for selector in selectors:
+        matches = {
+            name for name in tasks if name == selector or name.startswith(selector + ".")
+        }
+        if not matches:
+            raise ValueError(f"Unknown enabled_tasks selector: {selector}")
+        enabled.update(matches)
+    missing = [
+        f"{name}: {', '.join(sorted(set(spec.dependencies) - enabled))}"
+        for name, spec in tasks.items()
+        if name in enabled and set(spec.dependencies) - enabled
+    ]
+    if missing:
+        raise ValueError("enabled_tasks is missing upstream tasks:\n" + "\n".join(missing))
+    return {name: spec for name, spec in tasks.items() if name in enabled}
+
+
 def build_catalog(project=PROJECT, schedule_path=None):
     schedule = read_yaml(
         schedule_path or os.environ.get("MARKET_SCHEDULE", HERE / "schedule.yaml")
@@ -436,4 +457,12 @@ def build_catalog(project=PROJECT, schedule_path=None):
             {name: spec.dependencies for name, spec in tasks.items()}
         ).static_order()
     )
+    if "enabled_tasks" in schedule:
+        return _select_tasks(tasks, schedule["enabled_tasks"])
     return tasks
+
+
+if __name__ == "__main__":
+    for task_id, spec in sorted(build_catalog().items()):
+        upstreams = ", ".join(spec.dependencies)
+        print(f"{task_id} <- {upstreams}" if upstreams else task_id)

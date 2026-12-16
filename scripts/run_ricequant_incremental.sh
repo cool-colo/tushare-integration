@@ -5,6 +5,8 @@ set -Eeuo pipefail
 # Calendar and instrument snapshots are dependencies and are added by the
 # runner automatically, so they must not be scheduled as separate jobs.
 PROJECT_DIR="${PROJECT_DIR:-/data/flc/code/quant/tushare-integration}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/market_job_runner.sh"
 RUNNER="$PROJECT_DIR/scripts/run_ricequant_jobs.sh"
 DWD_RUNNER="${RICEQUANT_DWD_RUNNER:-$PROJECT_DIR/scripts/run_ricequant_dwd.sh}"
 INCLUDE_TICK="${RICEQUANT_INCLUDE_TICK:-1}"
@@ -17,6 +19,58 @@ CRON_LOG="${RICEQUANT_CRON_LOG_FILE:-$LOG_DIR/ricequant-incremental-cron-$(date 
 mkdir -p "$LOG_DIR"
 exec >>"$CRON_LOG" 2>&1
 
+load_dingtalk_webhook "${TUSHARE_CONFIG_FILE:-$PROJECT_DIR/config.yaml}"
+phase="初始化"
+quota_phases=()
+gap_phases=()
+paused_exit_phase=""
+result_file=""
+notification_context=$'- 开始时间：'"$(TZ=Asia/Shanghai date '+%F %T')"$'\n- 日志：'"\`$CRON_LOG\`"
+
+finish() {
+  local exit_code="$?" outcome="完成" details
+  details="- 当前阶段：$phase"$'\n'"- 退出码：$exit_code"
+  if (( ${#gap_phases[@]} )); then
+    outcome="完成（存在数据缺口）"
+    details+=$'\n- 存在数据缺口：'"${gap_phases[*]}"
+  fi
+  if (( ${#quota_phases[@]} )); then
+    outcome="配额暂停"
+    details+=$'\n- 配额暂停：'"${quota_phases[*]}"
+  fi
+  if (( exit_code != 0 )) && [[ "$exit_code" != 75 || "$paused_exit_phase" != "$phase" ]]; then
+    outcome="失败"
+  fi
+  [[ -z "$result_file" ]] || rm -f -- "$result_file" || true
+  notify_dingtalk "米筐增量批次$outcome" \
+    "$details"$'\n- 结束时间：'"$(TZ=Asia/Shanghai date '+%F %T')"$'\n'"$notification_context"
+}
+
+run_ingestion() {
+  local runner_status summary
+  : > "$result_file"
+  "$RUNNER" "$@" | awk -v result="$result_file" '
+    /^\{"run_id"/ && /"status": "(quota_paused|complete|complete_with_gaps)"/ { print > result }
+    { print; fflush() }
+  '
+  runner_status=${PIPESTATUS[0]}
+  summary="$(tail -n 1 "$result_file")"
+  case "$summary" in
+    *'"status": "quota_paused"'*)
+      quota_phases+=("$phase")
+      if (( runner_status == 75 )); then
+        paused_exit_phase="$phase"
+      fi
+      ;;
+    *'"status": "complete_with_gaps"'*) gap_phases+=("$phase") ;;
+  esac
+  return "$runner_status"
+}
+
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+notify_dingtalk "米筐增量批次开始" "$notification_context"
 echo "[$(date '+%F %T')] RiceQuant incremental cron wrapper started. include_tick=$INCLUDE_TICK"
 
 if [[ ! -x "$RUNNER" ]]; then
@@ -95,9 +149,12 @@ for dataset in "${datasets[@]}"; do
 done
 
 status=0
-"$RUNNER" "${args[@]}" || status=$?
+result_file="$(mktemp)"
+phase="ODS"
+run_ingestion "${args[@]}" || status=$?
 
 if [[ "$status" == "0" ]]; then
+  phase="DWD"
   "$DWD_RUNNER" || status=$?
 else
   echo "[$(date '+%F %T')] Skipping RiceQuant DWD sync because ingestion failed."
@@ -106,17 +163,20 @@ fi
 # DWD can finish before minute data and tick use the remaining quota.
 if [[ "$status" == "0" ]]; then
   echo "[$(date '+%F %T')] RiceQuant incremental stock minute phase started after DWD."
-  "$RUNNER" incremental --dataset stock_minute || status=$?
+  phase="stock_minute"
+  run_ingestion incremental --dataset stock_minute || status=$?
 fi
 
 if [[ "$status" == "0" && "$INCLUDE_CAPITAL_FLOW" == "1" ]]; then
   echo "[$(date '+%F %T')] RiceQuant incremental minute capital flow phase started after stock minute."
-  "$RUNNER" incremental --dataset stock_capital_flow_minute || status=$?
+  phase="stock_capital_flow_minute"
+  run_ingestion incremental --dataset stock_capital_flow_minute || status=$?
 fi
 
 if [[ "$status" == "0" && "$INCLUDE_TICK" == "1" ]]; then
   echo "[$(date '+%F %T')] RiceQuant incremental tick phase started after minute data."
-  "$RUNNER" incremental --dataset tick || status=$?
+  phase="tick"
+  run_ingestion incremental --dataset tick || status=$?
 fi
 
 echo "[$(date '+%F %T')] RiceQuant incremental cron wrapper finished. exit_code=$status"

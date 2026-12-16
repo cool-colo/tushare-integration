@@ -334,6 +334,8 @@ wrapper 的标准输出、错误堆栈和最终退出码写入
 `logs/ricequant-incremental-cron-YYYYMMDD.log`；底层任务仍保留自己的
 `logs/ricequant-incremental-YYYYMMDD.log`。
 
+增量 cron 批次发送钉钉开始和结束通知，结束通知包含阶段、退出码和日志路径，并区分失败、配额暂停和有缺口的完成。Webhook 优先取 `DINGTALK_WEBHOOK`，未设置则使用 `TUSHARE_CONFIG_FILE` 指定的配置（默认 `config.yaml`）中的 `dingtalk_webhook`。发送失败记录在批次日志中。各阶段继续按现有退出码规则调度。
+
 默认日志写入 `logs/ricequant-<mode>-YYYYMMDD.log`。可使用 `RICEQUANT_IMAGE`、
 `RICEQUANT_CONFIG_FILE`、`RICEQUANT_ENV_FILE` 和 `RICEQUANT_LOG_DIR` 覆盖默认路径。
 

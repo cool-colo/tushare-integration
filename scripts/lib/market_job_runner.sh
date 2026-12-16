@@ -24,11 +24,7 @@ market_job_runner_init() {
   USE_SUDO="${USE_SUDO:-auto}"
   CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-0}"
   RUN_LABEL="${RUN_LABEL:-$log_prefix}"
-  # 钉钉webhook:优先用环境变量,否则从config.yaml读取 dingtalk_webhook
-  if [[ -z "${DINGTALK_WEBHOOK:-}" && -f "$CONFIG_FILE" ]]; then
-    DINGTALK_WEBHOOK="$(sed -nE 's/^[[:space:]]*dingtalk_webhook:[[:space:]]*"?([^"#]+)"?.*$/\1/p' "$CONFIG_FILE" | head -n1)"
-    DINGTALK_WEBHOOK="${DINGTALK_WEBHOOK%"${DINGTALK_WEBHOOK##*[![:space:]]}"}"
-  fi
+  load_dingtalk_webhook "$CONFIG_FILE"
   NORMAL_JOBS_HAD_FAILURE=0
   DWD_SYNC_HAD_FAILURE=0
   DWS_SYNC_HAD_FAILURE=0
@@ -62,7 +58,15 @@ docker_cmd() {
   "${DOCKER_PREFIX[@]}" "$DOCKER_BIN" "$@"
 }
 
-# 发送钉钉告警。仅用于中断流程的失败;subject为标题,content为markdown正文。
+load_dingtalk_webhook() {
+  local config_file="$1"
+  if [[ -z "${DINGTALK_WEBHOOK:-}" && -r "$config_file" ]]; then
+    DINGTALK_WEBHOOK="$(sed -nE "s/^[[:space:]]*dingtalk_webhook:[[:space:]]*[\"']?([^\"'#]+).*/\1/p" "$config_file" | sed -n '1p' || true)"
+    DINGTALK_WEBHOOK="${DINGTALK_WEBHOOK%"${DINGTALK_WEBHOOK##*[![:space:]]}"}"
+  fi
+}
+
+# 发送钉钉通知，subject 为标题，content 为 Markdown 正文。
 notify_dingtalk() {
   local subject="$1" content="$2"
   if [[ -z "${DINGTALK_WEBHOOK:-}" ]]; then
@@ -73,15 +77,18 @@ notify_dingtalk() {
   local text body
   text="### ${subject}"$'\n\n'"${content}"
   # 用python构造JSON,避免正文里的引号/换行/反斜杠破坏payload
-  body="$(SUBJECT="$subject" TEXT="$text" python3 -c 'import json,os; print(json.dumps({"msgtype":"markdown","markdown":{"title":"牛 "+os.environ["SUBJECT"],"text":os.environ["TEXT"]}}))' 2>/dev/null)"
-  if [[ -z "$body" ]]; then
+  if ! body="$(SUBJECT="$subject" TEXT="$text" python3 -c 'import json,os; print(json.dumps({"msgtype":"markdown","markdown":{"title":"牛 "+os.environ["SUBJECT"],"text":os.environ["TEXT"]}}))' 2>/dev/null)"; then
     echo "[$(date '+%F %T')] Failed to build dingtalk payload, skip notify: $subject"
     return 0
   fi
 
   local resp
-  resp="$(curl -sS -m 10 -X POST -H 'Content-Type: application/json' -d "$body" "$DINGTALK_WEBHOOK" 2>&1)" || true
-  echo "[$(date '+%F %T')] Sent dingtalk notify: $subject; response: $resp"
+  if resp="$(curl -fsS -m 10 -X POST -H 'Content-Type: application/json' -d "$body" -- "$DINGTALK_WEBHOOK" 2>/dev/null)" &&
+    python3 -c 'import json,sys; sys.exit(json.load(sys.stdin).get("errcode") != 0)' <<< "$resp" 2>/dev/null; then
+    echo "[$(date '+%F %T')] Sent dingtalk notify: $subject"
+  else
+    echo "[$(date '+%F %T')] DingTalk notification failed: $subject"
+  fi
 }
 
 # 收集容器最近日志,作为告警正文的一部分。

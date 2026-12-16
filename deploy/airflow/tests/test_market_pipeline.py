@@ -1,11 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 import importlib.util
+import io
+import json
 from pathlib import Path
 import re
 import sys
 from threading import Event
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import yaml
@@ -23,6 +26,7 @@ from market_pipeline.business import (
 )
 from market_pipeline.catalog import PROJECT, build_catalog, load_calendar
 from market_pipeline.history import verify_append
+from market_pipeline import notifications
 
 
 def test_current_job_inventory(monkeypatch):
@@ -104,6 +108,69 @@ def test_cross_source_edges_and_cycle_validation(tmp_path):
     modified.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError, match="cycle"):
         build_catalog(schedule_path=modified)
+
+
+def test_enabled_tasks_filters_by_id_or_group_without_removing_dependencies(monkeypatch, tmp_path):
+    monkeypatch.setenv("RICEQUANT_INCLUDE_TICK", "0")
+    original = build_catalog()
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    modified = tmp_path / "schedule.yaml"
+    upstream = "ricequant.ods.stock_valuation"
+    downstream = "ricequant.dwd.dwd_ricequant_stock_valuation"
+    cross_source = "tushare.ods.stock__quotes__daily"
+    cross_source_upstreams = set(original[cross_source].dependencies)
+    schedule["cross_source_dependencies"] = {downstream: [cross_source]}
+    schedule["enabled_tasks"] = ["ricequant.ods", downstream, cross_source, *sorted(cross_source_upstreams)]
+    modified.write_text(yaml.safe_dump(schedule))
+    selected = build_catalog(schedule_path=modified)
+    assert set(selected) == {
+        name for name in original if name.startswith("ricequant.ods.")
+    } | {downstream, cross_source} | cross_source_upstreams
+    assert selected[downstream].dependencies == (upstream, cross_source)
+    assert selected[downstream].same_date_dependencies == (cross_source,)
+    assert "ricequant.ods.tick" not in selected
+
+    schedule["enabled_tasks"] = [downstream]
+    modified.write_text(yaml.safe_dump(schedule))
+    with pytest.raises(ValueError, match=f"{upstream}, {cross_source}"):
+        build_catalog(schedule_path=modified)
+
+    schedule["enabled_tasks"] = ["ricequant.ods.typo"]
+    modified.write_text(yaml.safe_dump(schedule))
+    with pytest.raises(ValueError, match="Unknown enabled_tasks selector"):
+        build_catalog(schedule_path=modified)
+
+    schedule["enabled_tasks"] = []
+    modified.write_text(yaml.safe_dump(schedule))
+    assert build_catalog(schedule_path=modified) == {}
+
+
+@pytest.mark.parametrize("override", [False, True])
+def test_dingtalk_message_contains_run_context(monkeypatch, tmp_path, override):
+    config = tmp_path / "config.yaml"
+    config.write_text('dingtalk_webhook: "https://example.invalid/config"\n')
+    monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
+    monkeypatch.delenv("DINGTALK_WEBHOOK", raising=False)
+    if override:
+        monkeypatch.setenv("DINGTALK_WEBHOOK", "https://example.invalid/override")
+    delivery = Mock(return_value=io.BytesIO(b'{"errcode":0}'))
+    monkeypatch.setattr(notifications, "urlopen", delivery)
+    day, target = date(2026, 12, 14), date(2026, 12, 11)
+    context = {"run_id": "run-test", "ti": SimpleNamespace(try_number=2)}
+    log = Mock()
+    notifications.notify_ricequant(log, context, "ricequant.ods.stock_securities_margin", day, target, "完成")
+    request = delivery.call_args.args[0]
+    assert request.full_url == f"https://example.invalid/{'override' if override else 'config'}"
+    assert delivery.call_args.kwargs == {"timeout": 10}
+    message = json.loads(request.data)["markdown"]
+    assert message["title"] == "牛 米筐任务完成 [ricequant.ods.stock_securities_margin]"
+    assert all(value in message["text"] for value in (str(day), str(target), "run-test", "尝试次数：2"))
+    log.warning.assert_not_called()
+
+    delivery.side_effect = OSError("https://example.invalid/secret")
+    notifications.notify_ricequant(log, context, "ricequant.ods.stock_securities_margin", day, target, "失败")
+    log.warning.assert_called_once()
+    assert "secret" not in str(log.warning.call_args)
 
 
 def test_business_invocation_date_and_legacy_resume():
@@ -425,18 +492,105 @@ def test_airflow_import_and_preview_has_no_business_side_effects(monkeypatch, tm
     assert ts.pool != rq.pool
     assert ts.task_id not in rq.upstream_task_ids
     assert rq.task_id not in ts.upstream_task_ids
-    from market_pipeline.operators import DockerBusiness
+    from market_pipeline import operators
 
     monkeypatch.setenv("AIRFLOW_EXECUTE_BUSINESS", "0")
     monkeypatch.setenv("MARKET_LOCK_DIR", str(tmp_path))
     monkeypatch.setattr(
-        DockerBusiness, "run", lambda *args: pytest.fail("business code in preview")
+        operators.DockerBusiness, "run", lambda *args: pytest.fail("business code in preview")
     )
+    monkeypatch.setattr(operators, "notify_ricequant", lambda *args: pytest.fail("notification in preview"))
     context = {
         "dag_run": SimpleNamespace(run_type="scheduled", conf={"batch_date": day.isoformat()})
     }
     for task in (ts, rq):
         assert task._dispatch(context)["status"] == "preview"
+
+
+def test_airflow_graph_and_append_respect_enabled_tasks(monkeypatch, tmp_path):
+    dag = load_dag()
+    from market_pipeline.operators import AirflowFailException, AirflowSkipException, pipeline_branch
+
+    old_task = dag.get_task("ricequant.ods.stock_minute")
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    schedule["enabled_tasks"] = ["ricequant.ods.stock_daily"]
+    modified = tmp_path / "schedule.yaml"
+    modified.write_text(yaml.safe_dump(schedule))
+    monkeypatch.setenv("MARKET_SCHEDULE", str(modified))
+    selected = load_dag()
+    assert set(selected.task_ids) & build_catalog().keys() == {"ricequant.ods.stock_daily"}
+    assert not any(task_id.startswith("tushare.") for task_id in selected.task_ids)
+    assert old_task.task_id not in selected.task_ids
+    context = {"dag_run": SimpleNamespace(conf={"batch_date": "2026-12-11"})}
+    with pytest.raises(AirflowSkipException, match="已禁用"):
+        old_task._dispatch(context)
+    context["dag_run"].conf.update(mode="append", batch_run_id="test", task_id=old_task.task_id)
+    with pytest.raises(AirflowFailException, match="已存在的日常任务 ID"):
+        pipeline_branch(**context)
+
+
+@pytest.mark.parametrize(
+    ("result", "error", "outcome"),
+    [
+        ("complete", None, "完成"),
+        ("complete_with_gaps", None, "完成（存在数据缺口）"),
+        (None, BusinessPaused("quota"), "配额暂停"),
+        (None, BusinessError("exit code 1"), "失败"),
+    ],
+)
+def test_live_ricequant_task_sends_start_and_outcome(monkeypatch, tmp_path, result, error, outcome):
+    dag = load_dag()
+    from market_pipeline import operators
+
+    monkeypatch.setenv("AIRFLOW_EXECUTE_BUSINESS", "1")
+    monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
+    monkeypatch.setenv("MARKET_LOCK_DIR", str(tmp_path))
+    (tmp_path / "ricequant.yaml").write_text('{}')
+    business = Mock(return_value=result, side_effect=error)
+    monkeypatch.setattr(operators.DockerBusiness, "run", business)
+    notify = Mock()
+    monkeypatch.setattr(operators, "notify_ricequant", notify)
+    task = dag.get_task("ricequant.ods.stock_daily")
+    context = {
+        "dag_run": SimpleNamespace(run_type="scheduled", conf={"batch_date": "2026-12-11"}),
+        "run_id": "scheduled__test",
+    }
+    if error:
+        error_type = operators.AirflowFailException if isinstance(error, BusinessPaused) else BusinessError
+        with pytest.raises(error_type):
+            task._dispatch(context)
+    else:
+        assert task._dispatch(context)["status"] == result
+    assert [call.args[5] for call in notify.call_args_list] == ["开始", outcome]
+    business.assert_called_once()
+
+
+def test_live_ricequant_task_waits_for_release_before_notifications(monkeypatch, tmp_path):
+    dag = load_dag()
+    from airflow.sdk.exceptions import TaskDeferred
+    from market_pipeline import operators
+
+    class BeforeRelease(datetime):
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, 11, 10, tzinfo=tz)
+
+    monkeypatch.setenv("AIRFLOW_EXECUTE_BUSINESS", "1")
+    monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
+    (tmp_path / "ricequant.yaml").write_text('{}')
+    monkeypatch.setattr(operators, "datetime", BeforeRelease)
+    notify = Mock()
+    monkeypatch.setattr(operators, "notify_ricequant", notify)
+    task = dag.get_task("ricequant.ods.stock_daily")
+    context = {"dag_run": SimpleNamespace(run_type="scheduled", conf={"batch_date": "2026-12-11"})}
+    with pytest.raises(TaskDeferred):
+        task._dispatch(context)
+    notify.assert_not_called()
+
+    (tmp_path / "ricequant.yaml").unlink()
+    with pytest.raises(FileNotFoundError):
+        task._dispatch(context)
+    assert notify.call_args.args[5:] == ("失败", "FileNotFoundError")
 
 
 def test_run_mode_uses_trigger_date_and_not_execution_date():
