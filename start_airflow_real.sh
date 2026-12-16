@@ -10,6 +10,6 @@ compose=(
 )
 
 "${compose[@]}" config --quiet
-"${compose[@]}" up -d --build
+"${compose[@]}" up -d --no-build --pull never
 "${compose[@]}" ps
 "${compose[@]}" exec -T scheduler airflow dags list-import-errors
