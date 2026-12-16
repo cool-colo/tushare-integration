@@ -1,4 +1,6 @@
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -158,3 +160,36 @@ class JobUpdateTypeTest(unittest.TestCase):
         callback = manager.process.crawl.return_value.addCallback.call_args.args[0]
         callback(None)
         self.assertEqual(manager.process.crawl.call_args, mock.call("second", job_update_type="incremental"))
+
+    def test_scheduler_job_runs_one_spider_and_requires_target_in_raw_and_latest(self):
+        manager = object.__new__(CrawlManager)
+        manager.settings = SimpleNamespace(database=SimpleNamespace(db_name="market"))
+        manager.process = mock.Mock()
+        manager.get_spiders_by_job = mock.Mock(return_value=["stock/margin/margin_detail"])
+        manager.get_all_spiders = mock.Mock()
+        manager.run_spiders_in_sequence = mock.Mock()
+        manager.report = mock.Mock()
+        manager.raise_for_signal = mock.Mock()
+        from tushare_integration.spiders.stock.margin import MarginDetailSpider
+
+        manager.process.spider_loader.load.return_value = MarginDetailSpider
+        target = date(2026, 12, 11)
+        with mock.patch("tushare_integration.manager.DatabaseEngineFactory.create") as engine:
+            query = engine.return_value.query_df
+            query.side_effect = [SimpleNamespace(empty=False), SimpleNamespace(empty=True)]
+            with self.assertRaisesRegex(RuntimeError, "2026-12-11 in margin_detail_raw"):
+                manager.run_job("airflow", "incremental", through_date=target,
+                                no_dependencies=True, require_coverage=True)
+            self.assertIn("`trade_date` = '2026-12-11'", query.call_args.args[0])
+        manager.get_all_spiders.assert_not_called()
+        manager.run_spiders_in_sequence.assert_called_once_with(
+            ["stock/margin/margin_detail"], update_type="incremental", through_date=target,
+        )
+
+    def test_scheduler_job_fails_when_no_spiders_match(self):
+        manager = object.__new__(CrawlManager)
+        manager.get_spiders_by_job = mock.Mock(return_value=[])
+        manager.run_spiders_in_sequence = mock.Mock()
+        with self.assertRaisesRegex(ValueError, "No spiders matched job=airflow"):
+            manager.run_job("airflow", "incremental", no_dependencies=True)
+        manager.run_spiders_in_sequence.assert_not_called()

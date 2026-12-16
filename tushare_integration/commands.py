@@ -396,13 +396,22 @@ def sync_dwd_table(
         "--validation-mode",
         help="Override validation mode: strict, warn_only, or skip",
     ),
+    require_event_date: str | None = typer.Option(None, "--require-event-date"),
 ):
+    try:
+        required_date = dt.date.fromisoformat(require_event_date) if require_event_date else None
+    except ValueError as error:
+        raise typer.BadParameter("Expected YYYY-MM-DD", param_hint="--require-event-date") from error
     manager = DWDManager()
     resolved_mode = _resolve_validation_mode(skip_validation, validation_mode)
     if table_name == 'all':
+        if required_date:
+            raise typer.BadParameter("Requires a single DWD table", param_hint="--require-event-date")
         manager.sync_all(validation_mode=resolved_mode, skip_validation=skip_validation)
         return
-    manager.sync_table(table_name, validation_mode=resolved_mode, skip_validation=skip_validation)
+    date_options = {"require_event_date": required_date} if required_date else {}
+    manager.sync_table(table_name, validation_mode=resolved_mode, skip_validation=skip_validation,
+                       **date_options)
 
 
 @dwd_app.command('sync-disclosure', help="Collect a weekday disclosure window, then sync its DWD")
@@ -605,9 +614,19 @@ def run_job(
         "-u",
         help="Optional update dimension to run: incremental/daily or full/fully.",
     ),
+    through_date: str | None = typer.Option(None, "--through-date", help="Cap date-aware requests at YYYY-MM-DD."),
+    require_coverage: bool = typer.Option(False, "--require-coverage", help="Require stored data for --through-date."),
+    no_dependencies: bool = typer.Option(False, "--no-dependencies", help="Run only the spiders listed in the job."),
 ):
+    try:
+        end = dt.date.fromisoformat(through_date) if through_date else None
+    except ValueError as error:
+        raise typer.BadParameter("Expected YYYY-MM-DD", param_hint="--through-date") from error
+    if require_coverage and end is None:
+        raise typer.BadParameter("Requires --through-date", param_hint="--require-coverage")
     manager = CrawlManager()
-    manager.run_job(job_name, update_type=update_type)
+    manager.run_job(job_name, update_type=update_type, through_date=end,
+                    require_coverage=require_coverage, no_dependencies=no_dependencies)
 
 
 @crawl_app.command('spider', help="Run spiders", no_args_is_help=True)

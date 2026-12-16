@@ -58,6 +58,7 @@ class TushareSpider(scrapy.Spider):
     raw_schema: dict = {}
     spider_settings: TushareIntegrationSettings  # 不能直接叫settings，会覆盖掉scrapy的settings
     db_engine: DBEngine
+    job_through_date: datetime.date | None = None
 
     custom_settings: dict = {}
 
@@ -92,6 +93,10 @@ class TushareSpider(scrapy.Spider):
 
     def is_full_job(self) -> bool:
         return getattr(self, "job_update_type", None) == "full"
+
+    def request_date_limit_sql(self) -> str:
+        cutoff = self.job_through_date
+        return f"'{cutoff.isoformat()}'" if cutoff is not None else "today()"
 
     def parse(self, response, **kwargs):
         item = self.parse_response(response, **kwargs)
@@ -315,6 +320,9 @@ class DailySpider(TushareSpider):
         table_name = table_name or self.get_table_name()
         db_name = self.spider_settings.database.db_name
         min_cal_date = self.get_min_cal_date()
+        if self.job_through_date is not None:
+            predicate = f"`{date_field}` <= {self.request_date_limit_sql()}"
+            where_clause = f"{where_clause} AND {predicate}" if where_clause else f"WHERE {predicate}"
 
         latest_data = conn.query_df(
             f"""
@@ -349,7 +357,7 @@ class DailySpider(TushareSpider):
                 )
                   AND is_open = 1
                   AND cal_date >= '{start_date}'
-                  AND cal_date <= today()
+                  AND cal_date <= {self.request_date_limit_sql()}
                   AND exchange = 'SSE'
                 ORDER BY cal_date
                 """  # 期货交易日历共享同一张表，所以这里过滤SSE

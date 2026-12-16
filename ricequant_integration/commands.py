@@ -7,6 +7,7 @@ import logging
 import signal
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
+from hashlib import sha256
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from types import FrameType
@@ -14,7 +15,7 @@ from typing import Any, Iterator
 
 from ricequant_integration.client import RqDataClient
 from ricequant_integration.quota import QuotaSnapshot
-from ricequant_integration.runner import RiceQuantRunner
+from ricequant_integration.runner import INDEX_WEIGHTS_EX_INDEXES, RiceQuantRunner
 from ricequant_integration.settings import RiceQuantSettings
 from ricequant_integration.storage import RiceQuantStorage
 from ricequant_integration.factor_catalog import FACTOR_DATASET, select_factors, catalog_records
@@ -22,6 +23,7 @@ from ricequant_integration.factor_coverage import factor_coverage
 from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
 from ricequant_integration.consensus_coverage import consensus_coverage
 from ricequant_integration.data_gaps import CAPITAL_FLOW_DATASET, gap_records
+from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.state import StateStore
 
 
@@ -66,6 +68,21 @@ def runner_lock(path: str) -> Iterator[None]:
 
 def _date(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
+
+
+def _coverage_keys(dataset, target, settings):
+    if dataset in {"stock_daily", "stock_minute", CAPITAL_FLOW_DATASET, "tick", "stock_connect_holding_details"}:
+        return (target.isoformat(),)
+    if dataset in {"option_daily", "option_contract_property"}:
+        return (target.strftime("%Y-%m"),)
+    if dataset in {"index_daily", "index_components", "index_weights_ex"}:
+        indexes = INDEX_WEIGHTS_EX_INDEXES if dataset == "index_weights_ex" else settings.indexes
+        if indexes:
+            return tuple(f"{index}:{target}" for index in indexes)
+    if dataset in MATRIX_SOURCES:
+        scope = sha256(b"").hexdigest()[:16]
+        return (f"{scope}:{target:%Y-%m}",)
+    raise ValueError(f"{dataset} has no supported date coverage contract")
 
 
 def quota_payload(
@@ -118,6 +135,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--config", default="ricequant.yaml")
     parser.add_argument("--log-level", default="INFO")
+    parser.set_defaults(
+        require_data_through=None,
+        require_covered_date=None,
+        resume_dividend_refresh=False,
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("init-db", help="create RiceQuant final and control tables")
@@ -130,6 +152,12 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--consensus-report-range", type=int, choices=(0, 3), action="append", dest="consensus_report_ranges")
         command.add_argument("--start")
         command.add_argument("--end")
+        if name == "incremental":
+            command.add_argument("--resume-dividend-refresh", action="store_true",
+                                 help="Resume the recurring dividend refresh with a fixed --end date.")
+            date_proof = command.add_mutually_exclusive_group()
+            date_proof.add_argument("--require-data-through")
+            date_proof.add_argument("--require-covered-date")
     subparsers.add_parser("status", help="show the latest dataset coverage events")
     subparsers.add_parser("quota", help="show the current RQData daily byte quota")
     subparsers.add_parser("factor-catalog", help="show the local 71-name catalog without API access")
@@ -247,7 +275,22 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("repair-consensus-boundaries requires --end")
         args.datasets = args.datasets or [INDICATOR]
     with runner_lock(settings.lock_file):
-        summary = RiceQuantRunner(settings).run(
+        runner = RiceQuantRunner(settings)
+        required_coverage = _date(args.require_covered_date)
+        required_date = required_coverage or _date(args.require_data_through)
+        if required_date and runner.today < required_date:
+            raise ValueError(f"Required {required_date} but RiceQuant data cutoff is {runner.today}")
+        keys = ()
+        if required_coverage:
+            if len(args.datasets or ()) != 1 or args.instruments or args.factors or _date(args.end) != required_coverage:
+                raise ValueError("Date coverage requires one full-scope dataset and the matching --end date")
+            dataset = args.datasets[0]
+            keys = _coverage_keys(dataset, required_coverage, settings)
+        refresh_options = (
+            {"resume_dividend_refresh": True}
+            if args.resume_dividend_refresh else {}
+        )
+        summary = runner.run(
             mode=args.command,
             datasets=args.datasets,
             start=_date(args.start),
@@ -256,7 +299,15 @@ def main(argv: list[str] | None = None) -> int:
             factors=args.factors,
             consensus_date_rule=args.consensus_date_rule,
             consensus_report_ranges=args.consensus_report_ranges,
+            **refresh_options,
         )
+        if keys and summary.status in {"complete", "complete_with_gaps"}:
+            completed = runner.state.completed_slice_ranges(dataset, slice_keys=keys)
+            missing = [key for key in keys if key not in completed or not (
+                completed[key][0] <= required_coverage <= completed[key][1]
+            )]
+            if missing:
+                raise RuntimeError(f"{dataset} has no complete coverage for {required_coverage}: {', '.join(missing)}")
     print(json.dumps(summary.__dict__, ensure_ascii=False))
     if summary.status == "quota_paused" and set(args.datasets or ()).intersection({"stock_consensus_indicator", "stock_consensus_comp_indicators"}):
         # New consensus wrappers must never build DWD from a paused bundle.

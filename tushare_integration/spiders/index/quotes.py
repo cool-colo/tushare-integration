@@ -59,7 +59,7 @@ class IndexDailySpider(DailySpider):
         db_name = self.spider_settings.database.db_name
         table_name = self.get_table_name()
         start_date = self.get_incremental_start_date(conn, "trade_date")
-        end_date = self.get_request_end_date()
+        end_date = self.job_through_date or self.get_request_end_date()
 
         if start_date > end_date:
             return
@@ -188,7 +188,7 @@ class IndexWeightSpider(DailySpider):
         conn = self.get_db_engine()
         db_name = self.spider_settings.database.db_name
         start_date = self.get_incremental_start_date(conn, "trade_date")
-        end_date = self.get_request_end_date()
+        end_date = self.job_through_date or self.get_request_end_date()
 
         index_list = conn.query_df(
             f"""

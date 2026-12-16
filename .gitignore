@@ -6,5 +6,6 @@ __pycache__
 config.yaml
 ricequant.yaml
 ricequant.env
+/.env.airflow-real
 data/ricequant-realtime/
 data/ricequant-realtime-csi2000/

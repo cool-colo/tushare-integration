@@ -253,6 +253,39 @@ def test_quota_pause_resumes_unfinished_stocks_before_extending_end_and_universe
     assert [e["range_end"] for e in cycles] == [str(old_end), str(two.today)]
 
 
+def test_scheduled_dividend_resume_after_midnight_keeps_batch_end():
+    target = date(2026, 12, 14)
+    runner = make_runner(today=target)
+    runner.client.pause_after = 1
+    assert runner.run("incremental", ["stock_dividend_info"]).status == "quota_paused"
+    runner.today = target + timedelta(days=1)
+    runner.client.pause_after = None
+
+    result = runner.run("incremental", ["stock_dividend_info"], end=target, resume_dividend_refresh=True)
+
+    assert result.status == "complete"
+    assert runner.client.calls == [
+        (["000001.XSHE"], date(2015, 1, 1), target),
+        (["600000.XSHG"], date(2015, 1, 1), target),
+    ]
+    assert runner.client.universe_calls == 1
+    assert all(end == target for _, (_, _, end) in runner.storage.publications)
+
+
+def test_older_dividend_batch_does_not_consume_newer_partial_cursor():
+    target = date(2026, 12, 14)
+    runner = make_runner(today=target + timedelta(days=1))
+    runner.client.pause_after = 1
+    assert runner.run("incremental", ["stock_dividend_info"]).status == "quota_paused"
+    shared_key = runner.state.events[-1]["key"]
+    runner.client.pause_after = None
+
+    assert runner.run("incremental", ["stock_dividend_info"], end=target, resume_dividend_refresh=True).status == "complete"
+
+    assert [end for _, _, end in runner.client.calls[1:]] == [target, target]
+    assert runner.state.latest("stock_dividend_info", shared_key).status == "partial"
+
+
 def test_crash_during_batch_publication_resumes_after_last_published_instrument():
     runner = make_runner(batch_size=2)
     runner.storage.fail_identifier = "600000.XSHG"

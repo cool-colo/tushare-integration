@@ -1,0 +1,32 @@
+name: market-airflow-real
+
+services:
+  init:
+    environment:
+      AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}
+
+  scheduler:
+    environment:
+      AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}
+      MARKET_HOST_BUSINESS_DIR: ${MARKET_HOST_BUSINESS_DIR:?set an absolute path to a verified business configuration directory}
+      MARKET_LOCAL_BUSINESS_DIR: /opt/airflow/business
+      MARKET_RUNTIME_DIR: ${MARKET_RUNTIME_DIR:?set an absolute writable path for generated files and logs}
+      TUSHARE_IMAGE: ${TUSHARE_IMAGE:?set the tested Tushare image}
+      TUSHARE_BASIC_IMAGE: ${TUSHARE_BASIC_IMAGE:-${TUSHARE_IMAGE}}
+      TUSHARE_DWD_IMAGE: ${TUSHARE_DWD_IMAGE:-${TUSHARE_IMAGE}}
+      TUSHARE_DWS_IMAGE: ${TUSHARE_DWS_IMAGE:-${TUSHARE_DWD_IMAGE:-${TUSHARE_IMAGE}}}
+      TUSHARE_DQC_IMAGE: ${TUSHARE_DQC_IMAGE:-${TUSHARE_DWS_IMAGE:-${TUSHARE_DWD_IMAGE:-${TUSHARE_IMAGE}}}}
+      RICEQUANT_IMAGE: ${RICEQUANT_IMAGE:?set the tested RiceQuant image}
+      RICEQUANT_DWD_IMAGE: ${RICEQUANT_DWD_IMAGE:-${RICEQUANT_IMAGE}}
+    group_add:
+      - ${MARKET_DOCKER_GID:?set the Docker socket group ID}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${MARKET_HOST_BUSINESS_DIR}/config.yaml:/opt/airflow/business/config.yaml:ro
+      - ${MARKET_HOST_BUSINESS_DIR}/ricequant.yaml:/opt/airflow/business/ricequant.yaml:ro
+      - ${MARKET_HOST_BUSINESS_DIR}/ricequant.env:/opt/airflow/business/ricequant.env:ro
+      - ${MARKET_RUNTIME_DIR}:${MARKET_RUNTIME_DIR}
+
+  api-server:
+    environment:
+      AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}

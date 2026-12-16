@@ -1,0 +1,105 @@
+name: market-airflow-preview
+
+x-airflow: &airflow
+  image: market-airflow:3.4.0
+  build:
+    context: .
+    args:
+      AIRFLOW_BASE_IMAGE: ${AIRFLOW_BASE_IMAGE:-apache/airflow:3.4.0-python3.12}
+      PIP_SOURCE: ${PIP_SOURCE:-https://pypi.org/simple}
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &airflow-env
+    AIRFLOW_EXECUTE_BUSINESS: "0"
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Shanghai
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api-server:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "market:admin"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/auth/passwords.json
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_MARKET_DB_PASSWORD:-airflow}@postgres/airflow
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_MARKET_JWT_SECRET:-local-market-preview-jwt-secret-2026}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_MARKET_API_SECRET:-local-market-preview-api-secret-2026}
+    MARKET_AIRFLOW_PASSWORDS: /opt/airflow/auth/passwords.json
+    MARKET_PROJECT_DIR: /opt/airflow/market-project
+    MARKET_CALENDAR: /opt/airflow/input/calendar.yaml
+    MARKET_SCHEDULE: /opt/airflow/input/schedule.yaml
+    MARKET_LOCK_DIR: /opt/airflow/logs/market-locks
+    MARKET_SYNC_SLOTS: ${MARKET_SYNC_SLOTS:-2}
+    RICEQUANT_INCLUDE_TICK: ${RICEQUANT_INCLUDE_TICK:-1}
+    RICEQUANT_INCLUDE_CAPITAL_FLOW: ${RICEQUANT_INCLUDE_CAPITAL_FLOW:-0}
+    RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY: ${RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY:-0}
+    RICEQUANT_INCLUDE_CONSENSUS: ${RICEQUANT_INCLUDE_CONSENSUS:-0}
+    TZ: Asia/Shanghai
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ../../jobs.yaml:/opt/airflow/market-project/jobs.yaml:ro
+    - ../../pre_job.yaml:/opt/airflow/market-project/pre_job.yaml:ro
+    - ../../pre_open_job.yaml:/opt/airflow/market-project/pre_open_job.yaml:ro
+    - ../../tushare_integration/schema:/opt/airflow/market-project/tushare_integration/schema:ro
+    - ${MARKET_CALENDAR_FILE:-./dags/market_pipeline/calendar.yaml}:/opt/airflow/input/calendar.yaml:ro
+    - ${MARKET_SCHEDULE_FILE:-./dags/market_pipeline/schedule.yaml}:/opt/airflow/input/schedule.yaml:ro
+    - airflow-auth:/opt/airflow/auth
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    init:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: ${AIRFLOW_POSTGRES_IMAGE:-postgres:16}
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_MARKET_DB_PASSWORD:-airflow}
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  init:
+    <<: *airflow
+    command: [python, /opt/airflow/bootstrap.py]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api-server:
+    <<: *airflow
+    command: api-server
+    ports:
+      - "127.0.0.1:${AIRFLOW_MARKET_UI_PORT:-8080}:8080"
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/api/v2/monitor/health]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      api-server:
+        condition: service_healthy
+
+  dag-processor:
+    <<: *airflow
+    command: dag-processor
+
+  triggerer:
+    <<: *airflow
+    command: triggerer
+
+volumes:
+  airflow-auth:
+  airflow-db:
+  airflow-logs:

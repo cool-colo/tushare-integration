@@ -118,7 +118,7 @@ class StockHSGTSpider(DailySpider):
                 FROM {db_name}.trade_cal
                 WHERE is_open = 1
                   AND cal_date >= '{min_start_date}'
-                  AND cal_date <= today()
+                  AND cal_date <= {self.request_date_limit_sql()}
                   AND exchange = 'SSE'
                 ORDER BY cal_date
                 """

@@ -1,5 +1,6 @@
 from __future__ import annotations
 from copy import deepcopy
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -783,6 +784,8 @@ FROM dedup d
         table_name: str,
         validation_mode: ValidationMode | None = None,
         skip_validation: bool = False,
+        *,
+        require_event_date: date | None = None,
     ) -> None:
         spec = self.load_spec(table_name)
         self.ensure_source_tables(spec)
@@ -822,6 +825,11 @@ FROM dedup d
             db_engine.create_table(quarantine_tmp, self.build_quarantine_schema(spec))
             for build_spec in build_specs:
                 db_engine.query(self._render_generic_sync_sql(build_spec, quarantine_tmp, quarantine=True))
+
+        if require_event_date is not None and db_engine.query_df(
+            f"SELECT 1 FROM {db_name}.{tmp_table} WHERE event_date = '{require_event_date}' LIMIT 1"
+        ).empty:
+            raise RuntimeError(f"{target_table} has no data for {require_event_date}; publication aborted")
 
         QualityManager(settings=self.settings, db_engine=db_engine).validate_publish(
             layer="dwd",

@@ -34,7 +34,7 @@ class StockWeeklySpider(TushareSpider):
                 SELECT DISTINCT cal_date
                 FROM {db_name}.trade_cal
                 WHERE is_open = 1
-                    AND cal_date <= today()
+                    AND cal_date <= {self.request_date_limit_sql()}
                     AND exchange = 'SSE'
                 ORDER BY cal_date
                 """
@@ -103,7 +103,7 @@ class StockWeeklyMonthlySpider(StockWeeklySpider):
         return trade_dates['trade_date'].iloc[-1]
 
     def get_weekly_trade_date(self):
-        today = datetime.date.today()
+        today = self.job_through_date or datetime.date.today()
         weekday = today.weekday()
         if weekday == 6:
             return today
@@ -112,7 +112,7 @@ class StockWeeklyMonthlySpider(StockWeeklySpider):
         return self.get_latest_trade_date(self.get_db_engine(), self.spider_settings.database.db_name, sunday)
 
     def get_end_of_month(self):
-        today = datetime.date.today()
+        today = self.job_through_date or datetime.date.today()
         end_date_of_month = today.replace(day=calendar.monthrange(today.year, today.month)[1]).strftime("%Y-%m-%d")
 
         return self.get_latest_trade_date(
@@ -137,6 +137,8 @@ class StockWeeklyMonthlySpider(StockWeeklySpider):
         monthly_trade_dates['freq'] = 'month'
 
         trade_dates = pd.concat([weekly_trade_dates, monthly_trade_dates], ignore_index=True)
+        if cutoff := self.job_through_date:
+            trade_dates = trade_dates[pd.to_datetime(trade_dates['cal_date']) <= pd.Timestamp(cutoff)]
 
         for trade_date, freq in trade_dates[['cal_date', 'freq']].itertuples(index=False):
             yield self.get_scrapy_request(params={"trade_date": trade_date.strftime("%Y%m%d"), "freq": freq})

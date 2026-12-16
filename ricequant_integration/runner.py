@@ -199,11 +199,20 @@ class RiceQuantRunner:
         factors: Iterable[str] | None = None,
         consensus_date_rule: str | None = None,
         consensus_report_ranges: Iterable[int] | None = None,
+        *,
+        resume_dividend_refresh: bool = False,
     ) -> RunSummary:
         self.requested_order_book_ids = tuple(
             sorted({str(value) for value in (instruments or ())})
         )
         selected = self._resolve_datasets(datasets)
+        if resume_dividend_refresh and (
+            mode != "incremental" or start is not None or end is None
+            or set(selected) != {"trading_calendar", "instruments", "stock_dividend_info"}
+        ):
+            raise ValueError("--resume-dividend-refresh requires only incremental stock_dividend_info with --end")
+        if resume_dividend_refresh and end > self.today:
+            raise ValueError(f"Dividend refresh cutoff {end} exceeds ready date {self.today}")
         if mode == "repair-consensus-boundaries" and (set(selected)-{"trading_calendar"} != {INDICATOR} or consensus_date_rule not in (None,"rice_create_tm")):
             raise ValueError("boundary repair only supports stock_consensus_indicator rice_create_tm")
         if consensus_date_rule is not None and INDICATOR not in selected:
@@ -257,7 +266,9 @@ class RiceQuantRunner:
             )
             try:
                 dividend_refresh = (
-                    self._plan_stock_dividend_refresh(mode, start, end)
+                    self._plan_stock_dividend_refresh(
+                        mode, start, end, resume_auto_end=resume_dividend_refresh,
+                    )
                     if "stock_dividend_info" in selected
                     else None
                 )
@@ -2322,7 +2333,7 @@ class RiceQuantRunner:
         )
 
     def _plan_stock_dividend_refresh(
-        self, mode: str, start: date | None, end: date | None
+        self, mode: str, start: date | None, end: date | None, *, resume_auto_end: bool = False
     ) -> _DividendRefresh:
         lower = start or self._dataset_history_start("stock_dividend_info")
         upper = min(end or self.today, self.today)
@@ -2334,6 +2345,13 @@ class RiceQuantRunner:
         refresh_key = f"refresh:{mode}:{start or 'auto'}:{end or 'auto'}:{requested_scope}"
         previous = self.state.latest("stock_dividend_info", refresh_key)
         saved = previous.cursor if previous and previous.status == "partial" else None
+        if resume_auto_end and not saved:
+            recurring_key = f"refresh:{mode}:{start or 'auto'}:auto:{requested_scope}"
+            recurring = self.state.latest("stock_dividend_info", recurring_key)
+            recurring_cursor = recurring.cursor if recurring and recurring.status == "partial" else None
+            if not recurring_cursor or date.fromisoformat(recurring_cursor["range_end"]) <= upper:
+                return _DividendRefresh(lower, upper, recurring_key, recurring_cursor)
+            # The shared key belongs to a newer refresh. Leave its cursor in place.
         return _DividendRefresh(lower, upper, refresh_key, saved)
 
     def _sync_stock_dividends(

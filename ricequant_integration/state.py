@@ -186,13 +186,16 @@ class StateStore:
                  "cursor": json.loads(r.latest_cursor or "{}"), "row_count": int(r.latest_rows)}
                 for r in frame.itertuples(index=False)]
 
-    def completed_slice_ranges(self, dataset: str) -> dict[str, tuple[date, date]]:
+    def completed_slice_ranges(self, dataset: str, *, slice_keys: tuple[str, ...] = ()) -> dict[str, tuple[date, date]]:
         """Return only authoritative completed bounds for each logical slice.
 
         A partial-month backfill can share a month-shaped slice key with a
         later full bootstrap. Callers must compare bounds rather than treating
         the key alone as proof that the whole planned interval is complete.
         """
+        key_filter = ""
+        if slice_keys:
+            key_filter = " AND slice_key IN (" + ", ".join(map(quote_string, slice_keys)) + ")"
         frame = self.storage.client.query_df(
             f"""
             SELECT slice_key, latest_range_start, latest_range_end
@@ -202,7 +205,7 @@ class StateStore:
                        argMax(range_start, tuple(event_time, event_id)) AS latest_range_start,
                        argMax(range_end, tuple(event_time, event_id)) AS latest_range_end
                 FROM {self.storage.db}.`ricequant_coverage_event`
-                WHERE dataset = {quote_string(dataset)}
+                WHERE dataset = {quote_string(dataset)}{key_filter}
                 GROUP BY slice_key
             )
             WHERE latest_status = 'complete'

@@ -262,6 +262,32 @@ def test_gaps_command_is_read_only_and_filters_without_token(runner,monkeypatch,
     api.assert_not_called();client.close.assert_called_once()
 
 
+def test_required_coverage_rejects_clamped_or_empty_incremental_run(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    import ricequant_integration.commands as commands
+
+    settings = SimpleNamespace(lock_file=str(tmp_path / "runner.lock"))
+    monkeypatch.setattr(commands.RiceQuantSettings, "load", lambda *a, **kw: settings)
+    runner = Mock(today=DAY)
+    runner.run.return_value = SimpleNamespace(run_id="test", status="complete")
+    monkeypatch.setattr(commands, "RiceQuantRunner", lambda _: runner)
+    args = ["incremental", "--dataset", "stock_daily", "--start", str(NEXT),
+            "--end", str(NEXT), "--require-covered-date", str(NEXT)]
+    with pytest.raises(ValueError, match="data cutoff"):
+        main(args)
+    runner.run.assert_not_called()
+
+    runner.today = NEXT
+    runner.state.completed_slice_ranges.return_value = {str(DAY): (DAY, DAY)}
+    with pytest.raises(RuntimeError, match="no complete coverage"):
+        main(args)
+    assert runner.run.call_args.kwargs["start"] == NEXT
+    assert runner.run.call_args.kwargs["end"] == NEXT
+
+    runner.state.completed_slice_ranges.return_value = {str(NEXT): (NEXT, NEXT)}
+    assert main(args) == 0
+
+
 def test_gap_records_keep_resolved_history_and_limit(runner):
     download(runner)
     assert len(gap_records(runner.state,limit=1))==1

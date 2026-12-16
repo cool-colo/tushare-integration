@@ -219,7 +219,7 @@ class DailyTypeSpider(DailySpider):
                 FROM {db_name}.trade_cal
                 WHERE is_open = 1
                   AND cal_date >= '{min_start_date}'
-                  AND cal_date <= today()
+                  AND cal_date <= {self.request_date_limit_sql()}
                   AND exchange = 'SSE'
                 ORDER BY cal_date
                 """
@@ -268,7 +268,7 @@ class DailyBoardMemberSpider(DailySpider):
                 FROM {db_name}.{self.board_table}
                 WHERE {self.board_code_field} != ''
                   AND trade_date >= '{start_date}'
-                  AND trade_date <= today()
+                  AND trade_date <= {self.request_date_limit_sql()}
                 ORDER BY trade_date, board_code
                 """
         )

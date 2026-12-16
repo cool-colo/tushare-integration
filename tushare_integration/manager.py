@@ -1,3 +1,4 @@
+from datetime import date
 import json
 import logging
 import re
@@ -224,17 +225,23 @@ class CrawlManager(object):
                 return selected_spiders
         raise ValueError(f"Job {job_name} not found")
 
-    def run_spiders_in_sequence(self, spiders: list[str], update_type: str | None = None):
+    def run_spiders_in_sequence(self, spiders: list[str], update_type: str | None = None,
+                                *, through_date: date | None = None):
         logging.error(spiders)
 
         if len(spiders) == 0:
             return
 
         crawl_kwargs = {"job_update_type": update_type} if update_type is not None else {}
+        if through_date is not None:
+            crawl_kwargs["job_through_date"] = through_date
         deferred = self.process.crawl(spiders[0], **crawl_kwargs)
         deferred.addErrback(self._record_crawl_failure, spiders[0])
         if len(spiders) > 1:
-            deferred.addCallback(lambda _: self.run_spiders_in_sequence(spiders[1:], update_type=update_type))
+            date_options = {"through_date": through_date} if through_date is not None else {}
+            deferred.addCallback(lambda _: self.run_spiders_in_sequence(
+                spiders[1:], update_type=update_type, **date_options
+            ))
 
     def _record_crawl_failure(self, failure, spider_name):
         # 引擎/下载器启动阶段的失败不会触发spider_error信号，在此显式记录
@@ -242,21 +249,42 @@ class CrawlManager(object):
         logging.error("Crawl bootstrap failed for spider %s:\n%s", spider_name, detail)
         self.critical_errors.append(f"spider={spider_name}\n{detail}")
 
-    def run_job(self, job_name: str, update_type: str | None = None):
+    def run_job(self, job_name: str, update_type: str | None = None, *,
+                through_date: date | None = None, require_coverage: bool = False,
+                no_dependencies: bool = False):
         normalized_update_type = self.normalize_update_type(update_type)
         spiders = self.get_spiders_by_job(job_name, update_type=normalized_update_type)
-        all_spiders = self.get_all_spiders(spiders)
+        if no_dependencies and not spiders:
+            raise ValueError(f"No spiders matched job={job_name} update_type={update_type}")
+        all_spiders = spiders if no_dependencies else self.get_all_spiders(spiders)
+        if require_coverage and (through_date is None or len(spiders) != 1):
+            raise ValueError("Date coverage requires one selected spider and an explicit cutoff")
 
         if len(all_spiders) == 0:
             logging.info("No spiders matched job=%s update_type=%s; skipping crawl.", job_name, update_type)
             return
 
-        self.run_spiders_in_sequence(all_spiders, update_type=normalized_update_type)
+        date_options = {"through_date": through_date} if through_date is not None else {}
+        self.run_spiders_in_sequence(all_spiders, update_type=normalized_update_type, **date_options)
         self.process.start()
 
         self.report()
         # 如果有异常就抛出
         self.raise_for_signal()
+        if require_coverage:
+            from tushare_integration.spiders.tushare import DailySpider
+
+            spider = self.process.spider_loader.load(spiders[0])()
+            if not isinstance(spider, DailySpider):
+                raise ValueError(f"Date coverage is unsupported for {spiders[0]}")
+            db = self.settings.database.db_name
+            engine = DatabaseEngineFactory.create(self.settings)
+            for table in (spider.get_latest_table_name(), spider.get_raw_table_name()):
+                rows = engine.query_df(
+                    f"SELECT 1 FROM {db}.{table} WHERE `{spider.get_trade_date_field()}` = '{through_date}' LIMIT 1"
+                )
+                if rows.empty:
+                    raise RuntimeError(f"{spiders[0]} has no stored coverage for {through_date} in {table}")
 
     def run_spider(self, spider: str):
         spiders = self.list_spiders(spider)

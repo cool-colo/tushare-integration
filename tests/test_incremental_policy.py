@@ -1,3 +1,4 @@
+from datetime import date
 import json
 import unittest
 from unittest import mock
@@ -51,6 +52,18 @@ class IncrementalPolicyTest(unittest.TestCase):
         self.assertEqual([self._request_params(request) for request in requests], [{"trade_date": "20260511"}])
         self.assertTrue(any("cal_date >= '2026-05-01'" in query for query in spider.db_engine.queries))
         self.assertNotIn("1970-01-01", spider.db_engine.queries[-1])
+
+    def test_explicit_cutoff_limits_watermark_and_request_dates(self):
+        spider = StockDailySpider(job_through_date=date(2026, 12, 11))
+        spider.spider_settings = self._settings()
+        spider.db_engine = DummyDB([
+            pd.DataFrame({"row_count": [1], "latest_trade_date": [pd.Timestamp("2026-12-10")]}),
+            pd.DataFrame({"cal_date": pd.to_datetime(["2026-12-11"])}),
+        ])
+        requests = list(spider.start_requests())
+        self.assertEqual([self._request_params(request) for request in requests], [{"trade_date": "20261211"}])
+        self.assertIn("`trade_date` <= '2026-12-11'", spider.db_engine.queries[0])
+        self.assertIn("cal_date <= '2026-12-11'", spider.db_engine.queries[1])
 
     def test_empty_daily_table_uses_configured_default_when_min_cal_date_missing(self):
         spider = StockDailySpider()

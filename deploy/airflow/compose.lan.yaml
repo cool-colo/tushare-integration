@@ -1,0 +1,4 @@
+services:
+  api-server:
+    ports:
+      - "${AIRFLOW_MARKET_UI_LAN_IP:?set AIRFLOW_MARKET_UI_LAN_IP}:${AIRFLOW_MARKET_UI_PORT:-8080}:8080"
