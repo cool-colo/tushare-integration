@@ -1,11 +1,13 @@
 import json
 import unittest
+from datetime import date
 from unittest import mock
 
 import pandas as pd
 
 from tushare_integration.dwd import DWDManager
 from tushare_integration.quality import (
+    DWD_EVENT_ROW_COUNT,
     DqcManager,
     QualityManager,
     QualityValidationError,
@@ -199,6 +201,85 @@ class QualityValidationTest(unittest.TestCase):
 
         self.assertEqual(manager.resolve_mode("dwd", "dwd_stock_financial_indicator"), "skip")
         self.assertEqual(manager.resolve_mode("dwd", "dwd_stock_eod_price"), "strict")
+
+    def test_strict_margin_balance_warning_allows_publication(self):
+        manager = QualityManager(settings=self._settings(), db_engine=DummyDB())
+        warning = ValidationResult(
+            rule_id="margin_total_balance_reconciliation", severity="WARN", status="FAIL",
+            issue_count=1, description="total balance mismatch",
+        )
+        with mock.patch.object(manager, "run_rules", return_value=[warning]):
+            run = manager.validate_publish(
+                layer="dwd", table_name="dwd_stock_margin_trading",
+                target_table_name="dwd_stock_margin_trading_tmp", stage="pre_dwd_publish",
+            )
+
+        self.assertEqual((run.mode, run.status), ("strict", "FAIL"))
+        self.assertFalse(run.should_block)
+
+    def test_margin_tables_default_to_strict(self):
+        manager = QualityManager(
+            settings=self._settings({"dwd_mode": "warn_only", "create_result_tables": False}),
+            db_engine=DummyDB(),
+        )
+        tables = ("dwd_stock_margin_trading", "dwd_ricequant_stock_securities_margin")
+        for table in tables:
+            with self.subTest(table=table):
+                self.assertEqual(manager.resolve_mode("dwd", table), "strict")
+                self.assertEqual(manager.resolve_mode("dwd", table, override_mode="warn_only"), "warn_only")
+
+        self.assertEqual(manager.resolve_mode("dwd", "dwd_stock_eod_price"), "warn_only")
+        manager.settings.quality.table_modes[tables[0]] = "warn_only"
+        self.assertEqual(manager.resolve_mode("dwd", tables[0]), "warn_only")
+        self.assertEqual(manager.resolve_mode("dwd", tables[1]), "strict")
+
+        margin_rules = {rule.rule_id: rule.severity for rule in manager.list_rules("dwd", tables[0])}
+        self.assertNotIn("margin_nonnegative_fields", margin_rules)
+        self.assertEqual(margin_rules["margin_total_balance_reconciliation"], "WARN")
+
+    def test_dwd_event_row_requirement_follows_normal_validation_modes(self):
+        required_date = date(2026, 12, 16)
+        table = "dwd_stock_margin_trading"
+        for rows, mode, status, published in (
+            (0, None, "FAIL", False),
+            (2, None, "FAIL", False),
+            (3, None, "FAIL", False),
+            (4, None, "PASS", True),
+            (0, "warn_only", "FAIL", True),
+            (0, "skip", "SKIPPED", True),
+        ):
+            with self.subTest(rows=rows, mode=mode):
+                manager = DWDManager.__new__(DWDManager)
+                manager.settings = self._settings()
+                manager.db_engine = mock.Mock()
+                manager.db_engine.query_df.return_value = pd.DataFrame({"count": [rows]})
+                with (
+                    mock.patch.object(manager, "ensure_source_tables"),
+                    mock.patch.object(manager, "_replace_clickhouse_table_from_tmp") as publish,
+                    mock.patch.object(QualityManager, "run_rules", return_value=[]),
+                ):
+                    event_options = dict(require_event_date=required_date, require_event_rows_over=3)
+                    if published:
+                        run = manager.sync_table(table, validation_mode=mode, **event_options)
+                        publish.assert_called_once_with(table, table + "_tmp")
+                    else:
+                        with self.assertRaises(QualityValidationError) as raised:
+                            manager.sync_table(table, validation_mode=mode, **event_options)
+                        run = raised.exception.run
+                        publish.assert_not_called()
+
+                self.assertEqual(run.status, status)
+                if mode == "skip":
+                    manager.db_engine.query_df.assert_not_called()
+                    self.assertEqual(run.results, [])
+                    continue
+                manager.db_engine.query_df.assert_called_once()
+                sql = manager.db_engine.query_df.call_args.args[0]
+                self.assertIn(f"FROM default.{table}_tmp", sql)
+                self.assertIn("event_date = '2026-12-16' AND sys_to = toDateTime64(", sql)
+                result, = run.results
+                self.assertEqual((result.rule_id, result.severity, result.status), (DWD_EVENT_ROW_COUNT, "BLOCKER", status))
+                self.assertEqual(result.message, f"event_date=2026-12-16 rows={rows} required_rows_over=3")
 
     def test_run_rules_computes_total_count_and_issue_rate(self):
         db = DummyDB()

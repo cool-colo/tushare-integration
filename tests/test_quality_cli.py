@@ -1,6 +1,7 @@
 import json
 import unittest
 from dataclasses import replace
+from datetime import date
 from unittest import mock
 
 import pandas as pd
@@ -8,6 +9,7 @@ from typer.testing import CliRunner
 
 from tushare_integration import commands
 from tushare_integration.quality import (
+    DWD_EVENT_ROW_COUNT,
     VALIDATION_SYSTEM_ERROR,
     DqcResult,
     DqcRun,
@@ -114,6 +116,33 @@ class QualityCliTest(unittest.TestCase):
         FakeQualityManager.calls = []
         FakeDqcManager.calls = []
         self.runner = CliRunner()
+
+    def test_dwd_sync_event_row_options(self):
+        with mock.patch.object(commands, "DWDManager") as manager:
+            sync = manager.return_value.sync_table
+            sync.return_value.results = [mock.Mock(rule_id=DWD_EVENT_ROW_COUNT, status="PASS")]
+            result = self.runner.invoke(commands.dwd_app, [
+                "sync", "dwd_stock_margin_trading", "--require-event-date", "2026-12-16",
+                "--require-event-rows-over", "0",
+            ])
+
+        self.assertEqual(result.exit_code, 0, result.output)
+        sync.assert_called_once_with(
+            "dwd_stock_margin_trading", validation_mode=None, skip_validation=False,
+            require_event_date=date(2026, 12, 16), require_event_rows_over=0,
+        )
+        self.assertEqual(json.loads(result.output), {"verified_target_date": "2026-12-16"})
+
+    def test_dwd_sync_rejects_invalid_event_row_options(self):
+        for args in (
+            ["dwd_stock_margin_trading", "--require-event-rows-over", "0"],
+            ["dwd_stock_margin_trading", "--require-event-rows-over", "-1", "--require-event-date", "2026-12-16"],
+            ["all", "--require-event-rows-over", "0", "--require-event-date", "2026-12-16"],
+        ):
+            with self.subTest(args=args), mock.patch.object(commands, "DWDManager") as manager:
+                result = self.runner.invoke(commands.dwd_app, ["sync", *args])
+                self.assertEqual(result.exit_code, 2, result.output)
+                manager.assert_not_called()
 
     def test_quality_run_all_cli_syntax(self):
         with (

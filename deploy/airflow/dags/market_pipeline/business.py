@@ -2,7 +2,7 @@
 
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
-from datetime import time
+from datetime import date, time
 import fcntl
 from hashlib import sha256
 import json
@@ -33,6 +33,7 @@ RICEQUANT_DAILY_PROOF = {
     "stock_connect", "stock_securities_margin",
 }
 TUSHARE_PREVIOUS_DWD = {"dwd_stock_margin_trading", "dwd_stock_northbound_holding"}
+COMPLETE_WITHOUT_DATE_PROOF = "complete_without_date_proof"
 TUSHARE_REGISTERED_NAMES = {
     f"stock/special/{name}": f"stock/limit/{name}"
     for name in ("limit_list_d", "hm_list", "hm_detail")
@@ -56,6 +57,7 @@ class Invocation:
     ready_time: str | None = None
     needs_logs: bool = False
     verifies_target: bool = False
+    expected_target_date: date | None = None
 
 
 def ricequant_ready_time(config, publication):
@@ -159,19 +161,22 @@ def invocation(spec, day, target, *, historical=False):
             if spec.source == "ricequant"
             else f"TUSHARE_{spec.stage.upper()}_IMAGE"
         )
-        verifies_target = (
+        verifies_target = spec.require_event_rows_over is not None or (
             spec.source == "tushare" and not spec.full
             and (table in TUSHARE_PREVIOUS_DWD or spec.requires_target_coverage)
         )
         args = (*common, spec.stage, "sync", table)
         if verifies_target:
             args += ("--require-event-date", target.isoformat())
+        if spec.require_event_rows_over is not None:
+            args += ("--require-event-rows-over", str(spec.require_event_rows_over))
         return Invocation(
             image_key,
             args,
             table,
             needs_logs=table == "dws_stock_factor_wide_v2",
             verifies_target=verifies_target,
+            expected_target_date=target if verifies_target else None,
         )
     if spec.action == "dqc":
         return Invocation(
@@ -192,17 +197,20 @@ def invocation(spec, day, target, *, historical=False):
     raise ValueError(f"unrecognized action {spec.action}")
 
 
-def evaluate_status(spec, exit_code, tail):
+def _last_json_record(tail, *fields):
+    for line in reversed(tail.splitlines()):
+        try:
+            candidate = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(candidate, dict) and all(field in candidate for field in fields):
+            return candidate
+    return None
+
+
+def evaluate_status(spec, exit_code, tail, *, expected_target_date: date | None = None):
     if spec.action == "ricequant_crawl":
-        summary = None
-        for line in reversed(tail.splitlines()):
-            try:
-                candidate = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(candidate, dict) and {"run_id", "status"} <= candidate.keys():
-                summary = candidate
-                break
+        summary = _last_json_record(tail, "run_id", "status")
         if summary and summary["status"] == "quota_paused":
             raise BusinessPaused("米筐配额暂停，保留业务覆盖记录，恢复后清除该任务重跑")
         if exit_code == 0:
@@ -214,6 +222,14 @@ def evaluate_status(spec, exit_code, tail):
             return summary["status"]
     if exit_code != 0:
         raise BusinessError(f"业务容器退出码 {exit_code}")
+    if spec.action == "dwd" and spec.require_event_rows_over is not None:
+        proof = _last_json_record(tail, "verified_target_date")
+        if (
+            expected_target_date is None
+            or proof is None
+            or proof["verified_target_date"] != expected_target_date.isoformat()
+        ):
+            return COMPLETE_WITHOUT_DATE_PROOF
     return "complete"
 
 
@@ -269,7 +285,7 @@ class DockerBusiness:
                 status, tail = self._execute(
                     client, spec, request, image, mounts, env, container_name, runtime
                 )
-        return evaluate_status(spec, status, tail)
+        return evaluate_status(spec, status, tail, expected_target_date=request.expected_target_date)
 
     @staticmethod
     def _inputs(spec, request, host_business, local_business, generated, runtime):

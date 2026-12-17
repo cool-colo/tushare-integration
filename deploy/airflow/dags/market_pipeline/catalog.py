@@ -76,6 +76,7 @@ class TaskSpec:
     full: bool = False
     indexes: tuple[str, ...] = ()
     requires_target_coverage: bool = False
+    require_event_rows_over: int | None = None
 
     @property
     def task_id(self):
@@ -454,6 +455,15 @@ def build_catalog(project=PROJECT, schedule_path=None):
             dependencies=task.dependencies + tuple(upstreams),
             same_date_dependencies=tuple(upstreams),
         )
+    thresholds = schedule.get("dwd_require_event_rows_over", {})
+    if not isinstance(thresholds, dict):
+        raise ValueError("dwd_require_event_rows_over must map DWD task IDs to nonnegative integers")
+    for task_id, rows_over in thresholds.items():
+        if task_id not in tasks or tasks[task_id].action != "dwd":
+            raise ValueError(f"dwd_require_event_rows_over requires a DWD sync task: {task_id}")
+        if type(rows_over) is not int or rows_over < 0:
+            raise ValueError(f"dwd_require_event_rows_over for {task_id} must be a nonnegative integer")
+        tasks[task_id] = replace(tasks[task_id], require_event_rows_over=rows_over)
     for spec in tasks.values():
         if spec.time_of_day:
             time.fromisoformat(spec.time_of_day)

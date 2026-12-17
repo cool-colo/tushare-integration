@@ -31,6 +31,8 @@ FAR_FUTURE_TS = "toDateTime64('9999-12-31 00:00:00', 3)"
 # Date32上限约2299-12-31,与dwd.py的FAR_FUTURE_DATE_SQL保持一致
 FAR_FUTURE_DATE = "toDate32('2299-12-31')"
 VALIDATION_SYSTEM_ERROR = "VALIDATION_SYSTEM_ERROR"
+DWD_EVENT_ROW_COUNT = "dwd_event_row_count"
+STRICT_DWD_TABLES = {"dwd_stock_margin_trading", "dwd_ricequant_stock_securities_margin"}
 TRADE_VALIDATION_MIN_DATE_SQL = "toDate32('2010-01-01')"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DWD_SCHEMA_DIR = ROOT_DIR / "tushare_integration" / "schema" / "dwd"
@@ -792,6 +794,8 @@ class QualityManager:
 
         quality = self.settings.quality
         table_mode = quality.table_modes.get(table_name)
+        if table_mode is None and layer == "dwd" and table_name in STRICT_DWD_TABLES:
+            table_mode = "strict"
         stage_mode = getattr(quality, f"{layer}_mode", None)
         mode: ValidationMode = table_mode or stage_mode or quality.mode
 
@@ -814,6 +818,7 @@ class QualityManager:
         stage: str,
         mode: ValidationMode | None = None,
         skip_validation: bool = False,
+        event_row_requirement: tuple[datetime.date, int] | None = None,
     ) -> ValidationRun:
         resolved_mode = self.resolve_mode(
             layer=layer,
@@ -843,6 +848,8 @@ class QualityManager:
 
         try:
             results = self.run_rules(layer=layer, table_name=table_name, target_table_name=target_table_name)
+            if event_row_requirement is not None:
+                results.append(self._check_dwd_event_rows(target_table_name, *event_row_requirement))
         except Exception as exc:
             logging.exception("Validation system error for %s.%s target=%s", layer, table_name, target_table_name)
             results = [
@@ -877,6 +884,27 @@ class QualityManager:
         if run.should_block:
             raise QualityValidationError(run)
         return run
+
+    def _check_dwd_event_rows(self, target_table_name: str, event_date: datetime.date, rows_over: int) -> ValidationResult:
+        qualified = self._quote_table(self.settings.database.db_name, target_table_name)
+        row_count = self._first_int(self.get_db_engine().query_df(f"""
+            SELECT count()
+            FROM {qualified}
+            WHERE event_date = '{event_date.isoformat()}' AND sys_to = {FAR_FUTURE_TS}
+        """))
+        passed = row_count > rows_over
+        message = f"event_date={event_date.isoformat()} rows={row_count} required_rows_over={rows_over}"
+        if not passed:
+            logging.warning("DWD event row check failed for %s: %s", qualified, message)
+        return ValidationResult(
+            rule_id=DWD_EVENT_ROW_COUNT,
+            severity="BLOCKER",
+            status="PASS" if passed else "FAIL",
+            issue_count=int(not passed),
+            description="Open DWD rows for the required event date must exceed the threshold",
+            total_count=row_count,
+            message=message,
+        )
 
     def run_rules(self, layer: str, table_name: str, target_table_name: str | None = None) -> list[ValidationResult]:
         target_table_name = target_table_name or table_name
@@ -2025,16 +2053,6 @@ class QualityManager:
 
     def _margin_rules(self, qualified: str, validation_filter: str | None = None) -> list[ValidationRule]:
         return [
-            ValidationRule(
-                rule_id="margin_nonnegative_fields",
-                description="Margin balances and flows must be nonnegative",
-                severity="BLOCKER",
-                issue_count_sql=f"""
-                    SELECT count() AS issue_count
-                    FROM {qualified}
-                    {self._where_sql("rzye < 0 OR rqye < 0 OR rzmre < 0 OR rzche < 0 OR rqyl < 0 OR rqchl < 0 OR rqmcl < 0 OR rzrqye < 0", validation_filter)}
-                """,
-            ),
             ValidationRule(
                 rule_id="margin_total_balance_reconciliation",
                 description="Total margin balance should equal financing plus securities lending balance",

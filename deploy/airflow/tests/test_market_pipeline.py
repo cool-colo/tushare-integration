@@ -17,6 +17,7 @@ DAGS_DIR = Path(__file__).resolve().parents[1] / "dags"
 sys.path.insert(0, str(DAGS_DIR))
 
 from market_pipeline.business import (
+    COMPLETE_WITHOUT_DATE_PROOF,
     BusinessError,
     BusinessPaused,
     DockerBusiness,
@@ -120,6 +121,49 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
         dwd = tasks[f"tushare.dwd.{table}"]
         assert set(dwd.dependencies) == {ods_id, trade_cal}
         assert invocation(dwd, day, day).args[-2:] == ("--require-event-date", str(day))
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_margin_dwd_coverage_thresholds(schedule_name):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    calendar = load_calendar()
+    for task_id, threshold in (
+        ("tushare.dwd.dwd_stock_margin_trading", "3594"),
+        ("ricequant.dwd.dwd_ricequant_stock_securities_margin", "2832"),
+    ):
+        spec = tasks[task_id]
+        upstream = next(tasks[task_id] for task_id in spec.dependencies if tasks[task_id].rule == "previous_session")
+        for day, expected in (
+            (date(2026, 12, 14), "2026-12-11"),
+            (date(2026, 10, 8), "2026-09-30"),
+        ):
+            request = invocation(spec, day, upstream.target(day, calendar))
+            assert request.args[-4:] == ("--require-event-date", expected, "--require-event-rows-over", threshold)
+            assert request.verifies_target
+            assert request.expected_target_date == date.fromisoformat(expected)
+        target = date(2026, 12, 11)
+        matching_proof = '{"verified_target_date":"2026-12-11"}'
+        assert evaluate_status(spec, 0, matching_proof, expected_target_date=target) == "complete"
+        assert evaluate_status(spec, 0, matching_proof) == COMPLETE_WITHOUT_DATE_PROOF
+        for invalid in (None, "", "2026-12-10", "2026-02-30", 20261211):
+            proof = json.dumps({"verified_target_date": invalid})
+            assert evaluate_status(spec, 0, proof, expected_target_date=target) == COMPLETE_WITHOUT_DATE_PROOF
+        with pytest.raises(BusinessError, match="业务容器退出码"):
+            evaluate_status(spec, 1, matching_proof, expected_target_date=target)
+
+
+@pytest.mark.parametrize("task_id,threshold", [
+    ("tushare.dwd.dwd_stock_eod_price", -1),
+    ("tushare.dwd.dwd_stock_eod_price", True),
+    ("ricequant.ods.stock_securities_margin", 0),
+])
+def test_invalid_dwd_coverage_threshold_configuration(tmp_path, task_id, threshold):
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    schedule["dwd_require_event_rows_over"][task_id] = threshold
+    path = tmp_path / "schedule.yaml"
+    path.write_text(yaml.safe_dump(schedule))
+    with pytest.raises(ValueError, match="dwd_require_event_rows_over"):
+        build_catalog(schedule_path=path)
 
 
 def test_cross_source_edges_and_cycle_validation(tmp_path):
@@ -658,3 +702,75 @@ def test_tushare_next_session_dwd_requires_proven_ods_date(monkeypatch, tmp_path
     receipt["verified_target_date"] = "2026-12-11"
     assert task._dispatch(context)["verified_target_date"] == "2026-12-11"
     assert business.call_args.args[1].args[-2:] == ("--require-event-date", "2026-12-11")
+
+
+@pytest.mark.parametrize("task_id,threshold", [
+    ("tushare.dwd.dwd_stock_margin_trading", "3594"),
+    ("ricequant.dwd.dwd_ricequant_stock_securities_margin", "2832"),
+])
+def test_margin_dwd_dispatch_uses_previous_session_for_coverage(monkeypatch, tmp_path, task_id, threshold):
+    task = load_dag().get_task(task_id)
+    docker = pytest.importorskip("docker")
+    monkeypatch.setenv("AIRFLOW_EXECUTE_BUSINESS", "1")
+    monkeypatch.setenv("MARKET_LOCK_DIR", str(tmp_path))
+    monkeypatch.setenv("MARKET_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("MARKET_HOST_BUSINESS_DIR", str(tmp_path))
+    monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
+    monkeypatch.setenv("TUSHARE_DWD_IMAGE", "test")
+    monkeypatch.setenv("RICEQUANT_DWD_IMAGE", "test")
+    monkeypatch.setattr("market_pipeline.operators.notify_ricequant", Mock())
+    monkeypatch.setattr(docker, "from_env", Mock())
+    execute = Mock(side_effect=[
+        (0, '{"verified_target_date":"2026-09-30"}'),
+        (0, '{"verified_target_date":"2026-09-29"}'),
+        (0, '{"verified_target_date":null}'),
+    ])
+    monkeypatch.setattr(DockerBusiness, "_execute", execute)
+    context = {
+        "dag_run": SimpleNamespace(run_type="scheduled", conf={"batch_date": "2026-10-08"}),
+        "run_id": "scheduled__test",
+        "ti": SimpleNamespace(xcom_pull=lambda **_: {
+            "status": "complete", "target_date": "2026-09-30", "verified_target_date": "2026-09-30",
+        }),
+    }
+
+    assert task._dispatch(context)["verified_target_date"] == "2026-09-30"
+    assert execute.call_args.args[2].args[-4:] == (
+        "--require-event-date", "2026-09-30", "--require-event-rows-over", threshold,
+    )
+    for _ in range(2):
+        receipt = task._dispatch(context)
+        assert receipt["status"] == "complete"
+        assert receipt["verified_target_date"] is None
+
+
+@pytest.mark.parametrize("upstream,downstream", [
+    ("ricequant.dwd.dwd_ricequant_stock_securities_margin", "tushare.dwd.dwd_stock_eod_price"),
+    ("tushare.dwd.dwd_stock_margin_trading", "ricequant.dwd.dwd_ricequant_stock_valuation"),
+])
+def test_cross_source_threshold_requires_matching_proof_for_live_run(monkeypatch, tmp_path, upstream, downstream):
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    schedule["cross_source_dependencies"] = {downstream: [upstream]}
+    path = tmp_path / "schedule.yaml"
+    path.write_text(yaml.safe_dump(schedule))
+    monkeypatch.setenv("MARKET_SCHEDULE", str(path))
+    task = load_dag().get_task(downstream)
+    from market_pipeline.operators import AirflowFailException
+
+    spec = task.specs[downstream]
+    day = date(2026, 12, 11)
+    calendar = load_calendar()
+    receipt = {"status": "complete", "target_date": day.isoformat()}
+
+    def receipt_for(task_id):
+        return receipt if task_id == upstream else None
+
+    for date_proof in (None, "2026-12-10", "invalid"):
+        receipt["verified_target_date"] = date_proof
+        with pytest.raises(AirflowFailException, match="跨源上游.*没有 2026-12-11"):
+            task._prepare({}, spec, day, day, calendar, True, receipt_for)
+
+    receipt["verified_target_date"] = day.isoformat()
+    assert task._prepare({}, spec, day, day, calendar, True, receipt_for) == (None, day)
+    receipt.update(status="preview", verified_target_date=None)
+    assert task._prepare({}, spec, day, day, calendar, False, receipt_for) == (None, day)

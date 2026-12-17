@@ -7,7 +7,7 @@ from typing import Any
 import yaml
 
 from tushare_integration.db_engine import DatabaseEngineFactory
-from tushare_integration.quality import QualityManager, ValidationMode
+from tushare_integration.quality import QualityManager, ValidationMode, ValidationRun
 from tushare_integration.settings import TushareIntegrationSettings
 from tushare_integration.storage import build_raw_schema
 
@@ -786,12 +786,24 @@ FROM dedup d
         skip_validation: bool = False,
         *,
         require_event_date: date | None = None,
-    ) -> None:
+        require_event_rows_over: int | None = None,
+    ) -> ValidationRun:
+        event_row_requirement = None
+        if require_event_rows_over is not None:
+            if require_event_date is None:
+                raise ValueError("require_event_rows_over requires require_event_date")
+            if type(require_event_rows_over) is not int or require_event_rows_over < 0:
+                raise ValueError("require_event_rows_over must be a nonnegative integer")
+            event_row_requirement = (require_event_date, require_event_rows_over)
         spec = self.load_spec(table_name)
-        self.ensure_source_tables(spec)
         target_table = spec["name"]
         tmp_table = f"{target_table}_tmp"
         schema = self.build_schema(spec)
+        if event_row_requirement is not None and not all(
+            _schema_has_column(schema, column) for column in ("event_date", "sys_to")
+        ):
+            raise ValueError(f"{target_table} requires event_date and sys_to for event row validation")
+        self.ensure_source_tables(spec)
         tmp_schema = deepcopy(schema)
         tmp_schema["comment"] = f"{schema['comment']} TMP"
 
@@ -826,18 +838,19 @@ FROM dedup d
             for build_spec in build_specs:
                 db_engine.query(self._render_generic_sync_sql(build_spec, quarantine_tmp, quarantine=True))
 
-        if require_event_date is not None and db_engine.query_df(
+        if require_event_date is not None and event_row_requirement is None and db_engine.query_df(
             f"SELECT 1 FROM {db_name}.{tmp_table} WHERE event_date = '{require_event_date}' LIMIT 1"
         ).empty:
             raise RuntimeError(f"{target_table} has no data for {require_event_date}; publication aborted")
 
-        QualityManager(settings=self.settings, db_engine=db_engine).validate_publish(
+        validation_run = QualityManager(settings=self.settings, db_engine=db_engine).validate_publish(
             layer="dwd",
             table_name=target_table,
             target_table_name=tmp_table,
             stage="pre_dwd_publish",
             mode=validation_mode,
             skip_validation=skip_validation,
+            event_row_requirement=event_row_requirement,
         )
 
         if self.settings.database.db_type == "clickhouse":
@@ -848,7 +861,7 @@ FROM dedup d
             self._replace_clickhouse_table_from_tmp(target_table, tmp_table)
             if source_tmp is not None:
                 db_engine.query(f"DROP TABLE IF EXISTS {db_name}.{source_tmp}")
-            return
+            return validation_run
 
         if quarantine_table is not None:
             db_engine.create_table(quarantine_table, self.build_quarantine_schema(spec))
@@ -862,6 +875,7 @@ FROM dedup d
         db_engine.query(f"DROP TABLE IF EXISTS {db_name}.{tmp_table}")
         if source_tmp is not None:
             db_engine.query(f"DROP TABLE IF EXISTS {db_name}.{source_tmp}")
+        return validation_run
 
     def sync_all(
         self,

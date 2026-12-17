@@ -10,6 +10,10 @@ enabled_tasks:
   - ricequant.ods.stock_securities_margin
   - ricequant.dwd.dwd_ricequant_stock_securities_margin
 
+dwd_require_event_rows_over:
+  tushare.dwd.dwd_stock_margin_trading: 3594
+  ricequant.dwd.dwd_ricequant_stock_securities_margin: 2832
+
 tushare:
   batches:
     stock/basic: incremental

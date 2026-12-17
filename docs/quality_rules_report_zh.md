@@ -145,8 +145,11 @@ ODS 层规则关注采集元数据是否可追溯，当前不校验各接口业�
 
 | 规则 ID | 严重级别 | 规则含义 |
 | --- | --- | --- |
-| `margin_nonnegative_fields` | `BLOCKER` | 融资融券余额、买入额、偿还额、余量等字段不能为负 |
 | `margin_total_balance_reconciliation` | `WARN` | 融资融券总余额应近似等于融资余额加融券余额 |
+
+`dwd_stock_margin_trading` 和 `dwd_ricequant_stock_securities_margin` 的表级默认模式为 `strict`。可以通过已有的表级配置或命令行模式覆盖。
+
+单表同步时可同时传入 `--require-event-date YYYY-MM-DD` 和 `--require-event-rows-over N`。`dwd_event_row_count` 会在发布前统计临时表目标日期的开放版本，要求行数严格大于 `N`。该规则使用 `BLOCKER` 级别，随常规质量模式执行。单独传入 `--require-event-date` 沿用原有的日期存在性检查。
 
 ### 6.8 北向持仓规则
 

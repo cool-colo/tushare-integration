@@ -10,6 +10,7 @@ from airflow.sdk import BaseOperator
 from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException, AirflowTaskTimeout
 
 from market_pipeline.business import (
+    COMPLETE_WITHOUT_DATE_PROOF,
     BusinessError,
     BusinessPaused,
     DockerBusiness,
@@ -150,7 +151,7 @@ class MarketTask(BaseOperator):
             "target_date": target.isoformat(),
             "batch_date": day.isoformat(),
             "mode": "real" if real else "preview",
-            "status": status,
+            "status": "complete" if status == COMPLETE_WITHOUT_DATE_PROOF else status,
             "verified_target_date": target.isoformat()
             if real and status == "complete" and request.verifies_target
             else None,
@@ -191,14 +192,22 @@ class MarketTask(BaseOperator):
                         or receipt.get("status") != "complete"
                     ):
                         raise AirflowFailException(f"上游 {upstream} 未证明数据覆盖 {expected}")
-                    if receipt and "target_date" in receipt:
+                    if spec.require_event_rows_over is not None:
+                        if expected is None:
+                            raise AirflowSkipException(f"上游 {upstream} 在 {day} 无目标日期")
+                        target = expected
+                    elif receipt and "target_date" in receipt:
                         target = date.fromisoformat(receipt["target_date"])
                     break
         for upstream in spec.same_date_dependencies:
             receipt = receipt_for(upstream)
             upstream_spec = self.specs[upstream]
-            requires_proof = real and upstream_spec.source == "tushare" and (
-                upstream_spec.rule == "previous_session" or upstream_spec.name in TUSHARE_PREVIOUS_DWD
+            requires_proof = real and (
+                upstream_spec.require_event_rows_over is not None
+                or (
+                    upstream_spec.source == "tushare"
+                    and (upstream_spec.rule == "previous_session" or upstream_spec.name in TUSHARE_PREVIOUS_DWD)
+                )
             )
             if (
                 not receipt
