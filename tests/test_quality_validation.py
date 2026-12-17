@@ -281,6 +281,53 @@ class QualityValidationTest(unittest.TestCase):
                 self.assertEqual((result.rule_id, result.severity, result.status), (DWD_EVENT_ROW_COUNT, "BLOCKER", status))
                 self.assertEqual(result.message, f"event_date=2026-12-16 rows={rows} required_rows_over=3")
 
+    def test_daily_price_requires_event_rows_before_replacing_formal_table(self):
+        table = "dwd_stock_eod_price"
+        required_date = date(2026, 12, 17)
+        ohlc_failure = ValidationResult(
+            rule_id="market_ohlc_consistency", severity="BLOCKER", status="FAIL",
+            issue_count=2, description="invalid OHLC relationship",
+        )
+        for rows, mode, published in (
+            (0, "warn_only", False),
+            (4460, "warn_only", False),
+            (4461, "warn_only", True),
+            (4460, "skip", False),
+            (4461, "skip", True),
+        ):
+            with self.subTest(rows=rows, mode=mode):
+                manager = DWDManager.__new__(DWDManager)
+                manager.settings = self._settings()
+                manager.db_engine = mock.Mock()
+                manager.db_engine.query_df.return_value = pd.DataFrame({"count": [rows]})
+                event_options = dict(require_event_date=required_date, require_event_rows_over=4460)
+                with (
+                    mock.patch.object(manager, "ensure_source_tables"),
+                    mock.patch.object(manager, "_replace_clickhouse_table_from_tmp") as publish,
+                    mock.patch.object(QualityManager, "run_rules", return_value=[ohlc_failure]) as rules,
+                    mock.patch.object(QualityManager, "_record_run") as record,
+                ):
+                    if published:
+                        manager.sync_table(table, validation_mode=mode, **event_options)
+                        publish.assert_called_once_with(table, table + "_tmp")
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, rf"rows={rows} required_rows_over=4460"):
+                            manager.sync_table(table, validation_mode=mode, **event_options)
+                        publish.assert_not_called()
+
+                manager.db_engine.query_df.assert_called_once()
+                record.assert_called_once()
+                run = record.call_args.args[0]
+                self.assertEqual(run.mode, mode)
+                if mode == "skip":
+                    rules.assert_not_called()
+                    self.assertEqual(run.status, "SKIPPED" if published else "FAIL")
+                else:
+                    rules.assert_called_once()
+                    self.assertEqual(run.status, "FAIL")
+                self.assertEqual(run.results[-1].rule_id, DWD_EVENT_ROW_COUNT)
+                self.assertEqual(run.results[-1].status, "PASS" if published else "FAIL")
+
     def test_run_rules_computes_total_count_and_issue_rate(self):
         db = DummyDB()
         db.query_df = mock.Mock(return_value=pd.DataFrame({"issue_count": [5]}))

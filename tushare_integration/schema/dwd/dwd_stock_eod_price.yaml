@@ -2,6 +2,7 @@ id: 2002
 name: dwd_stock_eod_price
 comment: 股票日线行情标准层
 builder: raw_versioned
+enforce_event_row_requirement: true
 source:
   table_name: daily_raw
   schema_name: stock/quotes/daily

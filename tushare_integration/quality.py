@@ -819,6 +819,7 @@ class QualityManager:
         mode: ValidationMode | None = None,
         skip_validation: bool = False,
         event_row_requirement: tuple[datetime.date, int] | None = None,
+        enforce_event_row_requirement: bool = False,
     ) -> ValidationRun:
         resolved_mode = self.resolve_mode(
             layer=layer,
@@ -828,44 +829,36 @@ class QualityManager:
         )
         started_at = datetime.datetime.now()
         run_id = uuid.uuid4().hex
+        required_event_result = None
+        if event_row_requirement is not None and enforce_event_row_requirement:
+            required_event_result = self._check_dwd_event_rows(target_table_name, *event_row_requirement)
 
         if resolved_mode == "skip":
-            run = ValidationRun(
-                run_id=run_id,
-                layer=layer,
-                stage=stage,
-                table_name=table_name,
-                target_table_name=target_table_name,
-                mode=resolved_mode,
-                status="SKIPPED",
-                started_at=started_at,
-                finished_at=datetime.datetime.now(),
-                results=[],
-            )
-            self._record_run(run)
+            results = []
             logging.warning("Validation skipped for %s.%s target=%s", layer, table_name, target_table_name)
-            return run
+        else:
+            try:
+                results = self.run_rules(layer=layer, table_name=table_name, target_table_name=target_table_name)
+                if event_row_requirement is not None and required_event_result is None:
+                    results.append(self._check_dwd_event_rows(target_table_name, *event_row_requirement))
+            except Exception as exc:
+                logging.exception("Validation system error for %s.%s target=%s", layer, table_name, target_table_name)
+                results = [
+                    ValidationResult(
+                        rule_id=VALIDATION_SYSTEM_ERROR,
+                        severity="BLOCKER",
+                        status="FAIL",
+                        issue_count=1,
+                        description="Validation engine raised an internal error",
+                        message=repr(exc),
+                    )
+                ]
+                if resolved_mode == "warn_only":
+                    logging.warning("Continuing because validation mode is warn_only")
 
-        try:
-            results = self.run_rules(layer=layer, table_name=table_name, target_table_name=target_table_name)
-            if event_row_requirement is not None:
-                results.append(self._check_dwd_event_rows(target_table_name, *event_row_requirement))
-        except Exception as exc:
-            logging.exception("Validation system error for %s.%s target=%s", layer, table_name, target_table_name)
-            results = [
-                ValidationResult(
-                    rule_id=VALIDATION_SYSTEM_ERROR,
-                    severity="BLOCKER",
-                    status="FAIL",
-                    issue_count=1,
-                    description="Validation engine raised an internal error",
-                    message=repr(exc),
-                )
-            ]
-            if resolved_mode == "warn_only":
-                logging.warning("Continuing because validation mode is warn_only")
-
-        status = "PASS"
+        if required_event_result is not None:
+            results.append(required_event_result)
+        status = "SKIPPED" if resolved_mode == "skip" else "PASS"
         if any(result.status == "FAIL" for result in results):
             status = "FAIL"
         run = ValidationRun(
@@ -881,6 +874,8 @@ class QualityManager:
             results=results,
         )
         self._record_run(run)
+        if required_event_result is not None and required_event_result.status == "FAIL":
+            raise RuntimeError(f"{table_name} publication aborted: {required_event_result.message}")
         if run.should_block:
             raise QualityValidationError(run)
         return run

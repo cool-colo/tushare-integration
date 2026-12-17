@@ -13,6 +13,7 @@ enabled_tasks:
 dwd_require_event_rows_over:
   tushare.dwd.dwd_stock_margin_trading: 3594
   ricequant.dwd.dwd_ricequant_stock_securities_margin: 2832
+  tushare.dwd.dwd_stock_eod_price: 4460
 
 tushare:
   batches:

@@ -851,6 +851,7 @@ FROM dedup d
             mode=validation_mode,
             skip_validation=skip_validation,
             event_row_requirement=event_row_requirement,
+            enforce_event_row_requirement=spec.get("enforce_event_row_requirement", False),
         )
 
         if self.settings.database.db_type == "clickhouse":

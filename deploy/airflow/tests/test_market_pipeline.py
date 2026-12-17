@@ -107,9 +107,9 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
     assert tasks[basic].time_of_day == tasks[trade_cal].time_of_day == "08:00"
     assert "tushare.ods.stock__quotes__adj_factor__late" not in tasks
     assert "tushare.dwd.dwd_stock_adj_factor__morning" not in tasks
-    for spider, table, time_of_day, inputs in (
-        ("adj_factor", "dwd_stock_adj_factor", "09:21", {trade_cal}),
-        ("daily", "dwd_stock_eod_price", "16:00", {trade_cal, basic}),
+    for spider, table, time_of_day, inputs, coverage_args in (
+        ("adj_factor", "dwd_stock_adj_factor", "09:21", {trade_cal}, ()),
+        ("daily", "dwd_stock_eod_price", "16:00", {trade_cal, basic}, ("--require-event-rows-over", "4460")),
     ):
         ods_id = f"tushare.ods.stock__quotes__{spider}"
         ods = tasks[ods_id]
@@ -120,7 +120,9 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
         assert invocation(ods, day, day).args[-3:] == ("--through-date", str(day), "--require-coverage")
         dwd = tasks[f"tushare.dwd.{table}"]
         assert set(dwd.dependencies) == {ods_id, trade_cal}
-        assert invocation(dwd, day, day).args[-2:] == ("--require-event-date", str(day))
+        assert invocation(dwd, day, day).args == (
+            "python", "main.py", "dwd", "sync", table, "--require-event-date", str(day), *coverage_args,
+        )
 
 
 @pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
