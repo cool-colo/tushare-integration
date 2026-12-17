@@ -33,8 +33,6 @@ main() {
   )
   local dwd_sync_tasks=(
     "tushare-dwd-sync-trade-calendar|$DWD_SYNC_IMAGE|dwd_trade_calendar"
-    "tushare-dwd-sync-stock-eod-price|$DWD_SYNC_IMAGE|dwd_stock_eod_price"
-    "tushare-dwd-sync-stock-adj-factor|$DWD_SYNC_IMAGE|dwd_stock_adj_factor"
     "tushare-dwd-sync-index-eod-price|$DWD_SYNC_IMAGE|dwd_index_eod_price"
     "tushare-dwd-sync-future-eod-price|$DWD_SYNC_IMAGE|dwd_future_eod_price"
     "tushare-dwd-sync-etf-eod-price|$DWD_SYNC_IMAGE|dwd_etf_eod_price"
@@ -71,6 +69,8 @@ main() {
   if [[ "$UPDATE_TYPE" == "full" ]]; then
     dwd_sync_tasks+=(
       "tushare-dwd-sync-fund-portfolio|$DWD_SYNC_IMAGE|dwd_fund_portfolio"
+      "tushare-dwd-sync-stock-eod-price|$DWD_SYNC_IMAGE|dwd_stock_eod_price"
+      "tushare-dwd-sync-stock-adj-factor|$DWD_SYNC_IMAGE|dwd_stock_adj_factor"
     )
   fi
   local disclosure_as_of=""

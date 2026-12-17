@@ -196,7 +196,7 @@ cronjob:
       - name: stock/quotes/weekly
       - name: stock/quotes/monthly
       - name: stock/quotes/stk_week_month_adj
-      - name: stock/quotes/adj_factor
+      # - name: stock/quotes/adj_factor
       - name: stock/quotes/suspend_d
       - name: stock/quotes/hsgt_top10
       - name: stock/quotes/stk_limit

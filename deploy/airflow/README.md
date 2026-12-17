@@ -68,6 +68,10 @@ PYTHONPATH=deploy/airflow/dags python -m market_pipeline.catalog
 
 Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一交易日为截止日，检查该日的 ODS 入库后才记录日期覆盖。对应北向持仓和融资融券明细 DWD 还会在发布前检查待发布表的 `event_date`。`stk_limit` 和早盘 `adj_factor` 仍按调度日查询。Airflow 通过 DAG 管理爬虫依赖，每个业务容器只执行指定爬虫。
 
+默认部署使用 [schedule.margin.yaml](dags/market_pipeline/schedule.margin.yaml)。Tushare 股票基础资料和交易日历各调度一次。交易日 09:21 采集复权因子，16:00 采集股票日线，各自成功后发布对应 DWD。`require_target_coverage` 为这两路启用当天 ODS 和 DWD 校验，`adj_factor_evening_rescan: false` 关闭晚间的复权因子重复节点。
+
+切换时注释宿主机 crontab 中调用 `run_pre_open_jobs.sh` 和 `run_pre_market_jobs.sh` 的两行。晚间增量脚本已移除复权因子采集和这两张 DWD 的重建，其他旧爬虫仍可根据自身依赖刷新基础资料和交易日历。
+
 米筐默认的 `daily_data_ready_time: "18:00"` 在 Airflow 中按数据集替换为各自的发布时间。业务配置自定义截止时间时，取配置和发布时间中较晚的时点。支持日期覆盖校验的数据集使用业务持久化的覆盖记录校验目标日期。
 
 米筐分红日常刷新以批次目标日为截止，同时兼容按日续传的既有游标。较早批次迟到时，会保留较新批次的未完成游标。

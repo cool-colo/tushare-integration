@@ -75,6 +75,7 @@ class TaskSpec:
     append_kind: str = "current"
     full: bool = False
     indexes: tuple[str, ...] = ()
+    requires_target_coverage: bool = False
 
     @property
     def task_id(self):
@@ -180,6 +181,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
         }
     )
     jobs = {job["name"]: job for job in read_yaml(project / "jobs.yaml")["cronjob"]}
+    required_coverage = set(ts.get("require_target_coverage", ()))
     slots = {}
     for block in ts["slots"]:
         for name in block["tasks"]:
@@ -214,6 +216,8 @@ def build_catalog(project=PROJECT, schedule_path=None):
         if full:
             for spider in ts.get("full_prerequisites", ("stock/basic/stock_basic", "stock/basic/trade_cal")):
                 ods.setdefault(spider, "incremental")
+        elif missing := required_coverage - ods.keys():
+            raise ValueError(f"Unknown Tushare spiders in require_target_coverage: {sorted(missing)}")
 
         ods_ids = {}
         for spider, kind in ods.items():
@@ -233,6 +237,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
                 spider.rsplit("/", 1)[-1],
                 kind,
                 full=full,
+                requires_target_coverage=not full and spider in required_coverage,
             )
         for spider, spec in ods_ids.items():
             dependencies = dict.fromkeys([
@@ -251,9 +256,9 @@ def build_catalog(project=PROJECT, schedule_path=None):
                 )
             )
 
-        # The original schedule publishes a morning factor DWD and repeats the work in the daily batch.
         adj = "stock/quotes/adj_factor"
-        if not full:
+        late = None
+        if not full and ts.get("adj_factor_evening_rescan", True):
             late = replace(
                 tasks[ods_ids[adj].task_id],
                 name=adj + "__late",
@@ -267,6 +272,10 @@ def build_catalog(project=PROJECT, schedule_path=None):
             schema = read_yaml(schemas / "dwd" / f"{table}.yaml")
             inputs = _dwd_inputs(schema)
             disclosure = not full and table in ts["disclosure"]
+            verifies_target = (
+                not full and not disclosure
+                and schema.get("source", {}).get("schema_name") in required_coverage
+            )
             edges = tuple(ods_ids[name].task_id for name in inputs if name in ods_ids)
             existing = tuple(
                 name
@@ -276,7 +285,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
                     disclosure and name == schema.get("source", {}).get("schema_name")
                 )
             )
-            if not full and table == "dwd_stock_adj_factor":
+            if late is not None and table == "dwd_stock_adj_factor":
                 early = TaskSpec(
                     "tushare",
                     "dwd",
@@ -286,6 +295,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
                     dependencies=edges,
                     inputs=inputs,
                     append_kind="rebuild",
+                    requires_target_coverage=verifies_target,
                 )
                 add(early)
                 edges = tuple(
@@ -313,6 +323,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
                     existing_inputs=existing,
                     append_kind="dated" if disclosure else "rebuild",
                     full=full,
+                    requires_target_coverage=verifies_target,
                 )
             )
 

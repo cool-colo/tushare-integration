@@ -107,7 +107,9 @@ def invocation(spec, day, target, *, historical=False):
             args += ("--update-type", spec.job_type)
         if not spec.full:
             args += ("--through-date", target.isoformat())
-        verifies_target = not spec.full and spec.rule == "previous_session"
+        verifies_target = not spec.full and (
+            spec.rule == "previous_session" or spec.requires_target_coverage
+        )
         if verifies_target:
             args += ("--require-coverage",)
         basic = spider.startswith("stock/basic/") or (
@@ -158,7 +160,8 @@ def invocation(spec, day, target, *, historical=False):
             else f"TUSHARE_{spec.stage.upper()}_IMAGE"
         )
         verifies_target = (
-            spec.source == "tushare" and not spec.full and table in TUSHARE_PREVIOUS_DWD
+            spec.source == "tushare" and not spec.full
+            and (table in TUSHARE_PREVIOUS_DWD or spec.requires_target_coverage)
         )
         args = (*common, spec.stage, "sync", table)
         if verifies_target:

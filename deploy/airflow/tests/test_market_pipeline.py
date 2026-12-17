@@ -95,6 +95,33 @@ def test_timing_dates_and_direct_dependencies():
     assert rq_margin.pool != tasks["tushare.ods.stock__margin__margin"].pool
 
 
+def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_target():
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
+    calendar = load_calendar()
+    day = date(2026, 12, 17)
+    holiday = date(2026, 10, 5)
+    basic = "tushare.ods.stock__basic__stock_basic"
+    trade_cal = "tushare.ods.stock__basic__trade_cal"
+    assert len(tasks) == 10
+    assert tasks[basic].time_of_day == tasks[trade_cal].time_of_day == "08:00"
+    assert "tushare.ods.stock__quotes__adj_factor__late" not in tasks
+    assert "tushare.dwd.dwd_stock_adj_factor__morning" not in tasks
+    for spider, table, time_of_day, inputs in (
+        ("adj_factor", "dwd_stock_adj_factor", "09:21", {trade_cal}),
+        ("daily", "dwd_stock_eod_price", "16:00", {trade_cal, basic}),
+    ):
+        ods_id = f"tushare.ods.stock__quotes__{spider}"
+        ods = tasks[ods_id]
+        assert set(ods.dependencies) == inputs
+        assert ods.deadline(day).strftime("%H:%M %z") == f"{time_of_day} +0800"
+        assert ods.target(day, calendar) == day
+        assert ods.target(holiday, calendar) is None
+        assert invocation(ods, day, day).args[-3:] == ("--through-date", str(day), "--require-coverage")
+        dwd = tasks[f"tushare.dwd.{table}"]
+        assert set(dwd.dependencies) == {ods_id, trade_cal}
+        assert invocation(dwd, day, day).args[-2:] == ("--require-event-date", str(day))
+
+
 def test_cross_source_edges_and_cycle_validation(tmp_path):
     schedule = DAGS_DIR / "market_pipeline" / "schedule.yaml"
     data = yaml.safe_load(schedule.read_text())

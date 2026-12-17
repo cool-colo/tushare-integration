@@ -1,7 +1,12 @@
 enabled_tasks:
+  - tushare.ods.stock__basic__stock_basic
   - tushare.ods.stock__basic__trade_cal
   - tushare.ods.stock__margin__margin_detail
+  - tushare.ods.stock__quotes__adj_factor
+  - tushare.ods.stock__quotes__daily
   - tushare.dwd.dwd_stock_margin_trading
+  - tushare.dwd.dwd_stock_adj_factor
+  - tushare.dwd.dwd_stock_eod_price
   - ricequant.ods.stock_securities_margin
   - ricequant.dwd.dwd_ricequant_stock_securities_margin
 
@@ -28,6 +33,8 @@ tushare:
   full_only:
     fund/portfolio: full
   full_prerequisites: [stock/basic/stock_basic, stock/basic/trade_cal]
+  adj_factor_evening_rescan: false
+  require_target_coverage: [stock/quotes/adj_factor, stock/quotes/daily]
   crawl_dependencies:
     stock/special/hk_hold: [stock/basic/trade_cal]
     stock/special/hm_detail: [stock/basic/trade_cal]
@@ -53,13 +60,13 @@ tushare:
       rule: previous_session
       source: https://tushare.pro/document/2?doc_id=58
       tasks: [stock/margin/margin]
-    - time: "09:25"
+    - time: "09:21"
       rule: session
-      source: https://tushare.pro/document/2?doc_id=28
+      source: operator schedule
       tasks: [stock/quotes/adj_factor]
-    - time: "16:05"
+    - time: "16:00"
       rule: session
-      source: https://tushare.pro/document/2?doc_id=27
+      source: existing daily cron
       tasks: [stock/quotes/daily]
     - time: "17:05"
       rule: session
