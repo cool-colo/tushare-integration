@@ -1664,6 +1664,9 @@ class RiceQuantRunner:
             fetch_bars = self.client.stock_minute
             transform_bars = stock_minute_frame
         dataset_started = monotonic()
+        skip_completed = mode == "bootstrap" or (
+            dataset == "stock_daily" and mode == "incremental" and start is None
+        )
         LOGGER.info(
             "dataset_started dataset=%s mode=%s range=%s..%s trading_days=%d batch_size=%d",
             dataset,
@@ -1675,7 +1678,7 @@ class RiceQuantRunner:
         )
         for day_position, slice_ in enumerate(slices, start=1):
             latest = self.state.latest(dataset, slice_.slice_key)
-            if mode == "bootstrap" and latest and latest.status == "complete":
+            if skip_completed and latest and latest.status == "complete":
                 LOGGER.info(
                     "bar_day_skipped dataset=%s date=%s day=%d/%d reason=complete",
                     dataset,

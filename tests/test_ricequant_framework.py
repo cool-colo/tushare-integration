@@ -239,6 +239,68 @@ def test_incremental_start_uses_manifest_end_and_bounded_rescan():
     ) == date(2025, 5, 4)
 
 
+def test_stock_minute_incremental_does_not_rescan_completed_days():
+    runner = object.__new__(RiceQuantRunner)
+    runner.state = Mock()
+    trading_dates = [date(2026, 12, day) for day in (14, 15, 16, 17, 18)]
+    target = trading_dates[-1]
+    runner.state.latest_completed_end.return_value = date(2026, 12, 17)
+
+    assert runner._date_bounds("incremental", trading_dates, None, target, "stock_minute", "") == (target, target)
+    assert runner._date_bounds("incremental", trading_dates, None, target, "stock_capital_flow_minute", "") == (
+        date(2026, 12, 15), target,
+    )
+
+    runner.state.latest_completed_end.return_value = date(2026, 12, 15)
+    assert runner._date_bounds("incremental", trading_dates, None, target, "stock_minute", "") == (
+        date(2026, 12, 16), target,
+    )
+
+    runner.state.latest_completed_end.return_value = target
+    assert runner._date_bounds("incremental", trading_dates, None, target, "stock_minute", "") is None
+    replay_day = date(2026, 12, 14)
+    assert runner._date_bounds("backfill", trading_dates, replay_day, replay_day, "stock_minute", "") == (
+        replay_day, replay_day,
+    )
+
+
+def test_stock_daily_incremental_downloads_gaps_without_refreshing_completed_days():
+    runner = object.__new__(RiceQuantRunner)
+    runner.settings = SimpleNamespace(stock_daily_batch_size=200)
+    runner.run_id = "daily-test"
+    runner.state = Mock()
+    runner.client = Mock()
+    runner.storage = Mock()
+    runner._sync_instruments = Mock()
+    instruments = ["000001.XSHE", "600519.XSHG"]
+    runner._active_order_book_ids = Mock(return_value=instruments)
+    runner._fetch = Mock(side_effect=lambda _dataset, _slice_key, fetch: (fetch(), 0))
+    runner.client.stock_daily.return_value = pd.DataFrame()
+    trading_dates = [date(2026, 12, day) for day in (14, 15, 16, 17, 18)]
+    already_complete, missing, unfinished, last_complete, target = trading_dates
+    runner.state.latest_completed_end.return_value = last_complete
+    states = {
+        str(already_complete): SimpleNamespace(status="complete"),
+        str(unfinished): SimpleNamespace(status="quota_paused", cursor={"last_order_book_id": instruments[0]}),
+        str(last_complete): SimpleNamespace(status="complete"),
+    }
+    runner.state.latest.side_effect = lambda _dataset, day: states.get(day)
+    runner.storage.prepare_daily_stage.side_effect = lambda _spec, day: ("stage", day == unfinished)
+
+    runner._sync_stock_bars("stock_daily", "incremental", trading_dates, None, target)
+
+    assert [request.args for request in runner.client.stock_daily.call_args_list] == [
+        (instruments, missing), ([instruments[1]], unfinished), (instruments, target),
+    ]
+    assert [publication.args[2] for publication in runner.storage.publish_daily_stage.call_args_list] == [
+        missing, unfinished, target,
+    ]
+
+    runner.client.stock_daily.reset_mock()
+    runner._sync_stock_bars("stock_daily", "backfill", trading_dates, already_complete, already_complete)
+    runner.client.stock_daily.assert_called_once_with(instruments, already_complete)
+
+
 def test_tick_key_preserves_multiple_ticks_at_same_timestamp_and_is_replay_stable():
     raw = pd.DataFrame(
         {"last": [10.0, 10.1, 10.2], "volume": [1, 2, 3]},

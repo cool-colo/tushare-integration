@@ -146,7 +146,6 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
         primary_key=("trading_date", "order_book_id", "datetime"),
         partition_expression="trading_date",
         cadence="daily",
-        mutable_days=3,
         dependencies=("trading_calendar", "instruments"),
     ),
     "stock_capital_flow_minute": DatasetSpec(

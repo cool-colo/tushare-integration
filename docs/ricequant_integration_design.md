@@ -330,6 +330,10 @@ scripts/run_ricequant_incremental.sh
 各阶段在上一阶段退出码为 0 时启动。可在 crontab 命令前设置 `RICEQUANT_INCLUDE_CAPITAL_FLOW=1` 启用分钟资金流、
 `RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY=1` 启用日频因子、`RICEQUANT_INCLUDE_CONSENSUS=1` 启用一致预期采集及其 DWD。
 Tick 默认开启且可能消耗较多额度，可通过 `RICEQUANT_INCLUDE_TICK=0` 关闭。
+普通股票分钟线（`stock_minute`）的日常增量从最后完成日期的下一交易日开始，不自动重拉已完成日期；源数据修订可用显式起止日期补采。分钟资金流的回扫和历史缺口重试不受此规则影响。
+
+股票日线（`stock_daily`）日常增量保留原 7 个自然日的覆盖检查窗口：跳过已记录为完整发布的交易日，补采缺日或续跑未完成的交易日。已发布日期仍可通过显式指定日期的补采刷新。
+
 wrapper 的标准输出、错误堆栈和最终退出码写入
 `logs/ricequant-incremental-cron-YYYYMMDD.log`；底层任务仍保留自己的
 `logs/ricequant-incremental-YYYYMMDD.log`。

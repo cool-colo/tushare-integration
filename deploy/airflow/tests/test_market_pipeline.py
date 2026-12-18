@@ -86,8 +86,10 @@ def test_timing_dates_and_direct_dependencies():
         tasks["tushare.ods.stock__special__hk_hold"].target(monday, calendar) == friday
     )
     assert rq_margin.deadline(monday).strftime("%H:%M %z") == "09:35 +0800"
-    assert tasks["ricequant.ods.stock_minute"].deadline(monday).hour == 16
-    assert "ricequant.dwd.dwd_ricequant_stock_valuation" in tasks["ricequant.ods.stock_minute"].dependencies
+    minute = tasks["ricequant.ods.stock_minute"]
+    assert minute.deadline(monday).strftime("%H:%M %z") == "15:50 +0800"
+    assert invocation(minute, monday, monday).ready_time == "15:50"
+    assert minute.dependencies == ()
     assert {
         "tushare.ods.stock__quotes__daily",
         "tushare.ods.stock__basic__trade_cal",
@@ -212,10 +214,11 @@ def test_real_schedule_includes_all_ricequant_batches(monkeypatch):
 
 
 @pytest.mark.parametrize("capital_flow", ["0", "1"])
-def test_ricequant_bulk_crawls_wait_for_core_ods_and_dwd(monkeypatch, capital_flow):
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_ricequant_bulk_crawls_wait_for_core_ods_and_dwd(monkeypatch, capital_flow, schedule_name):
     monkeypatch.setenv("RICEQUANT_INCLUDE_CAPITAL_FLOW", capital_flow)
     monkeypatch.setenv("RICEQUANT_INCLUDE_TICK", "1")
-    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
     minute = "ricequant.ods.stock_minute"
     flow = "ricequant.ods.stock_capital_flow_minute"
     tick = "ricequant.ods.tick"
@@ -223,13 +226,14 @@ def test_ricequant_bulk_crawls_wait_for_core_ods_and_dwd(monkeypatch, capital_fl
         task_id for task_id, spec in tasks.items()
         if spec.source == "ricequant" and task_id not in {minute, flow, tick}
     }
-    assert set(tasks[minute].dependencies) == core
+    assert tasks[minute].time_of_day == "15:50"
+    assert tasks[minute].dependencies == ()
     if capital_flow == "1":
-        assert tasks[flow].dependencies == (minute,)
+        assert set(tasks[flow].dependencies) == core | {minute}
         assert tasks[tick].dependencies == (flow,)
     else:
         assert flow not in tasks
-        assert tasks[tick].dependencies == (minute,)
+        assert set(tasks[tick].dependencies) == core | {minute}
 
 
 def test_ricequant_bulk_order_only_uses_enabled_tasks(tmp_path, monkeypatch):
@@ -240,6 +244,21 @@ def test_ricequant_bulk_order_only_uses_enabled_tasks(tmp_path, monkeypatch):
     path.write_text(yaml.safe_dump(schedule))
     tasks = build_catalog(schedule_path=path)
     assert tasks["ricequant.ods.tick"].dependencies == ("ricequant.ods.stock_valuation",)
+
+
+def test_ricequant_custom_schedule_keeps_old_bulk_order_without_opt_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("RICEQUANT_INCLUDE_TICK", "1")
+    path = tmp_path / "schedule.yaml"
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    del schedule["ricequant"]["stock_minute_before_core"]
+    minute, valuation, tick = (
+        "ricequant.ods.stock_minute", "ricequant.ods.stock_valuation", "ricequant.ods.tick",
+    )
+    schedule["enabled_tasks"] = [minute, valuation, tick]
+    path.write_text(yaml.safe_dump(schedule))
+    tasks = build_catalog(schedule_path=path)
+    assert tasks[minute].dependencies == (valuation,)
+    assert tasks[tick].dependencies == (minute,)
 
 
 def test_consensus_airflow_resumes_only_scheduled_refreshes(monkeypatch):

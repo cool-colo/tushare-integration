@@ -170,10 +170,11 @@ def _select_tasks(tasks, selectors):
     return {name: spec for name, spec in tasks.items() if name in enabled}
 
 
-def _order_ricequant_bulk_tasks(tasks):
+def _order_ricequant_bulk_tasks(tasks, *, stock_minute_before_core=False):
     bulk_ids = tuple(
         task_id for name in RICEQUANT_BULK_ORDER
         if (task_id := f"ricequant.ods.{name}") in tasks
+        and not (name == "stock_minute" and stock_minute_before_core)
     )
     upstreams = tuple(
         task_id for task_id, spec in tasks.items()
@@ -504,7 +505,7 @@ def build_catalog(project=PROJECT, schedule_path=None):
     if "enabled_tasks" in schedule:
         tasks = _select_tasks(tasks, schedule["enabled_tasks"])
     if rq.get("bulk_after_core", False):
-        _order_ricequant_bulk_tasks(tasks)
+        _order_ricequant_bulk_tasks(tasks, stock_minute_before_core=rq.get("stock_minute_before_core", False))
     tuple(
         TopologicalSorter(
             {name: spec.dependencies for name, spec in tasks.items()}

@@ -1,6 +1,6 @@
 # 单机 Airflow 日常调度
 
-`market_daily` 把 Tushare 和米筐编排在同一个 DAG。两家采集各有一个槽位，可以同时运行。DWD/DWS/DQC 使用共享的 ClickHouse Pool。两个普通同步可以并行，因子宽表 V2 占用两个槽位。Tushare 公告增量的采集与同步由同一个现有 CLI 完成，占用一个 ClickHouse 槽，并通过本机进程锁与普通 Tushare 采集互斥。该节点等锁时也占用 ClickHouse 槽。米筐的 `bulk_after_core` 让当批已启用的核心 ODS 和 DWD 全部成功后，再按分钟线 → 分钟资金流 → Tick 的顺序运行已启用的批量任务。各任务仍须到达原定最早开始时间。
+`market_daily` 把 Tushare 和米筐编排在同一个 DAG。两家采集各有一个槽位，可以同时运行。DWD/DWS/DQC 使用共享的 ClickHouse Pool。两个普通同步可以并行，因子宽表 V2 占用两个槽位。Tushare 公告增量的采集与同步由同一个现有 CLI 完成，占用一个 ClickHouse 槽，并通过本机进程锁与普通 Tushare 采集互斥。该节点等锁时也占用 ClickHouse 槽。米筐的 `bulk_after_core` 默认让当批核心 ODS 和 DWD 全部成功后，再按分钟线 → 分钟资金流 → Tick 的顺序运行。仓库清单通过 `stock_minute_before_core` 让普通分钟线在交易日 15:50 即可排队，不等晚间核心任务；分钟资金流和 Tick 仍须等待当批核心任务和普通分钟线成功。
 
 ## 演练
 

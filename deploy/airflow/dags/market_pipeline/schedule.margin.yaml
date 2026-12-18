@@ -139,6 +139,7 @@ tushare:
 
 ricequant:
   bulk_after_core: true
+  stock_minute_before_core: true
   # dataset: [API, Airflow time, day rule, timing provenance, optional env flag]
   datasets:
     option_instruments: [all_instruments, "08:37", session, supplied]
@@ -149,7 +150,7 @@ ricequant:
     index_weights: [index_weights, "22:20", session, supplied]
     index_weights_ex: [index_weights_ex, "21:10", session, supplied]
     stock_daily: [get_price:stock:1d, "16:35", session, supplied]
-    stock_minute: [get_price:stock:1m, "16:35", session, supplied]
+    stock_minute: [get_price:stock:1m, "15:50", session, operator schedule]
     stock_capital_flow_minute: [get_capital_flow:1m, "17:50", session, supplied, RICEQUANT_INCLUDE_CAPITAL_FLOW]
     tick: [get_price:stock:tick, "17:05", session, supplied, RICEQUANT_INCLUDE_TICK]
     stock_ex_factor: [get_ex_factor, "20:15", weekday, supplied]
