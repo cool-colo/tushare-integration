@@ -1,6 +1,6 @@
 # 单机 Airflow 日常调度
 
-`market_daily` 把 Tushare 和米筐编排在同一个 DAG。两家采集各有一个槽位，可以同时运行。DWD/DWS/DQC 使用共享的 ClickHouse Pool。两个普通同步可以并行，因子宽表 V2 占用两个槽位。Tushare 公告增量的采集与同步由同一个现有 CLI 完成，占用一个 ClickHouse 槽，并通过本机进程锁与普通 Tushare 采集互斥。该节点等锁时也占用 ClickHouse 槽。分钟和 Tick 到点即可排队。米筐同时间有多个候选时，短采集优先于还未开始的分钟线、分钟资金流和 Tick。
+`market_daily` 把 Tushare 和米筐编排在同一个 DAG。两家采集各有一个槽位，可以同时运行。DWD/DWS/DQC 使用共享的 ClickHouse Pool。两个普通同步可以并行，因子宽表 V2 占用两个槽位。Tushare 公告增量的采集与同步由同一个现有 CLI 完成，占用一个 ClickHouse 槽，并通过本机进程锁与普通 Tushare 采集互斥。该节点等锁时也占用 ClickHouse 槽。米筐的 `bulk_after_core` 让当批已启用的核心 ODS 和 DWD 全部成功后，再按分钟线 → 分钟资金流 → Tick 的顺序运行已启用的批量任务。各任务仍须到达原定最早开始时间。
 
 ## 演练
 
@@ -44,7 +44,7 @@ sudo env AIRFLOW_MARKET_UI_PORT=4000 AIRFLOW_MARKET_UI_LAN_IP=172.18.193.207 \
 - `dwd_require_event_rows_over` 可按 DWD 同步任务的完整 Task ID 配置行数阈值。同步时校验目标日期的开放版本行数严格大于该整数。Tushare 和米筐两融分别配置 `3594`、`2832`，以各自 2026-12-16 行数的 80% 向下取整。部署启用这些配置前，先更新对应的 DWD 业务镜像以支持新参数。
 - 米筐更新时间取用户提供的接口表。普通交易所指数采用 16:05。扩大指数范围时，需按实际成分调整 `index_daily` 和 `index_components` 时间，并在 `verified_index_ids` 登记已核实的指数范围。中证、中信等晚更新行业指数按 23:15，米筐 VIX 按 17:25。特色指数成分使用该指数的专表时间。已有多个指数的同一 CLI 任务取所覆盖品种的最晚时点。未核实明确时点的接口保留 18:30。
 - `MARKET_CALENDAR_FILE` 可覆盖内置休市表。内置表适用 2025-12-31 至 2026-12-31。提前按交易所公告更新覆盖期，日常批次在范围外报错。次交易日任务以当前执行日定位上一开市日，共用的交易日历只用于调度，业务仍由自身日历决定。 [上交所 2026 年休市公告](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml)
-- 通过部署环境设置 `RICEQUANT_INCLUDE_TICK`（默认 1）、`RICEQUANT_INCLUDE_CAPITAL_FLOW`、`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY`、`RICEQUANT_INCLUDE_CONSENSUS`（默认 0），然后重新部署。池容量用 `MARKET_SYNC_SLOTS` 设置，最小值为 2。Pool 限并发，API 频控仍由现有采集器负责。
+- `compose.real.yaml` 默认开启 `RICEQUANT_INCLUDE_TICK`、`RICEQUANT_INCLUDE_CAPITAL_FLOW`、`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY` 和 `RICEQUANT_INCLUDE_CONSENSUS`，默认生产清单启用全部 40 个米筐 ODS 和 15 个 DWD。演练模式默认只开启 Tick 可选项；要演练完整清单，将四个变量均设为 `1`。池容量用 `MARKET_SYNC_SLOTS` 设置，最小值为 2。Pool 限并发，API 频控仍由现有采集器负责。
 
 ### 只启用指定节点
 
@@ -71,11 +71,26 @@ Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一
 
 默认部署使用 [schedule.margin.yaml](dags/market_pipeline/schedule.margin.yaml)。Tushare 股票基础资料和交易日历各调度一次。交易日 09:21 采集复权因子，16:00 采集股票日线，各自成功后发布对应 DWD。`require_target_coverage` 为这两路启用当天 ODS 和 DWD 校验，`adj_factor_evening_rescan: false` 关闭晚间的复权因子重复节点。日线 DWD 要求目标日期的开放版本行数超过 `4460` 才能发布，该阈值为 2026-12-16 的 5,576 行乘以 80% 后向下取整。日线的其他校验沿用表的质量模式，默认 `warn_only`。
 
-切换时注释宿主机 crontab 中调用 `run_pre_open_jobs.sh` 和 `run_pre_market_jobs.sh` 的两行。晚间增量脚本已移除复权因子采集和这两张 DWD 的重建，其他旧爬虫仍可根据自身依赖刷新基础资料和交易日历。
+| 采集与发布 | 交易日最早开始时间 | 目标日期和校验 |
+| --- | --- | --- |
+| `stk_limit` → `dwd_stock_limit` | 09:10 | 当天；ODS 和待发布 DWD 都须有目标日记录，不设行数门槛 |
+| `stock_st` → `dwd_stock_st` | 09:21 | 当天；不启用额外覆盖校验 |
+| `report_rc` → `dwd_stock_research_report` | 21:20 | 当天研报，保留过去 15 个自然日的滚动回扫（含目标日） |
+| `report_rc` → `dwd_stock_research_report__morning` | 09:30 | 上一交易日研报，滚动回扫截至该日；不依赖晚间成功 |
+
+两轮研报任务发布同一张 `dwd_stock_research_report`，不改历史可用日规则或启动历史回补。晨间节点不单独重建 DWS。若需手动全量，在确认不会与在线发布并发后，运行 `python main.py run job stock/special/research-backfill --update-type full`，再按需同步研报 DWD。
+
+切换时先核对交易日历覆盖期、米筐额度及已有增量游标路径，确认使用支持全部数据集的米筐镜像和支持目标日参数的 Tushare 镜像。停用旧的 `run_pre_open_jobs.sh`、`run_pre_market_jobs.sh`、`run_ricequant_incremental.sh` 及任何重复的米筐 DWD 定时入口，等待在途任务退出。旧 Tushare 晚间任务保留，但需使用新版 `jobs.yaml` 和 `run_daily_market_jobs.sh`，不再采集或发布 ST 列表、涨跌停和研报，其他旧任务保持不变。
+
+如果旧研报有待重试文件 `$LOG_DIR/disclosure-incremental/dwd_stock_research_report.json`，在首个 Airflow 研报任务前将其迁入 `$MARKET_RUNTIME_DIR/business-logs/disclosure-incremental/`。若目标文件已存在，按 `report_date` 合并去重，不要覆盖其中的待处理日期。
+
+暂停新批次，使用原生产 Compose 项目与环境文件，以 `up -d --no-build --pull never --no-deps --force-recreate api-server scheduler dag-processor` 更新环境和单文件挂载；确认 DAG 无导入错误后再放行。首批检查两轮研报截止日、早盘覆盖参数、米筐任务状态和 DWD 发布记录；留意长任务占满米筐采集槽或配额暂停。回退前先停对应 Airflow 节点并等待任务退出，再恢复旧入口，避免同时写入同一张表。
 
 米筐默认的 `daily_data_ready_time: "18:00"` 在 Airflow 中按数据集替换为各自的发布时间。业务配置自定义截止时间时，取配置和发布时间中较晚的时点。支持日期覆盖校验的数据集使用业务持久化的覆盖记录校验目标日期。
 
 米筐分红日常刷新以批次目标日为截止，同时兼容按日续传的既有游标。较早批次迟到时，会保留较新批次的未完成游标。
+
+米筐一致预期日常刷新使用 `--resume-consensus-refresh`：配额暂停后，下一批保留原请求标识、截止日期和已完成区间，补完剩余区间后再推进到新的目标日。手动历史回放不共享该周期请求。部署新版调度前，先更新支持该参数的 `RICEQUANT_IMAGE`。
 
 米筐真实任务（ODS、DWD、追加）在开始及结束时发送钉钉通知，区分失败、配额暂停和有缺口的完成。通知含节点、批次日、数据日期、运行 ID 和尝试次数。Webhook 优先取 `DINGTALK_WEBHOOK`，未设置则使用业务目录 `config.yaml` 的 `dingtalk_webhook`。演练无需配置 webhook。发送失败记录在任务日志中。
 

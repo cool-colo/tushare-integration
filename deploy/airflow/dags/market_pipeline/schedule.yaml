@@ -8,6 +8,7 @@ dwd_require_event_rows_over:
 
 tushare:
   batches:
+    airflow/stock-open: incremental
     stock/basic: incremental
     index/basic: full
     future/basic: full
@@ -28,7 +29,12 @@ tushare:
     pre_open_job.yaml: pre/stock-adj-factor
   full_only:
     fund/portfolio: full
+    stock/special/research-backfill: full
   full_prerequisites: [stock/basic/stock_basic, stock/basic/trade_cal]
+  require_target_coverage: [stock/quotes/stk_limit]
+  research_report_refresh:
+    evening: "21:20"
+    morning: "09:30"
   crawl_dependencies:
     stock/special/hk_hold: [stock/basic/trade_cal]
     stock/special/hm_detail: [stock/basic/trade_cal]
@@ -42,14 +48,18 @@ tushare:
       rule: previous_session
       source: "Tushare table supplied by operator: next session 08:00"
       tasks: [stock/special/hk_hold]
-    - time: "09:05"
+    - time: "09:10"
       rule: session
-      source: https://tushare.pro/document/2?doc_id=183
+      source: operator schedule
       tasks: [stock/quotes/stk_limit]
     - time: "09:10"
       rule: previous_session
       source: "https://tushare.pro/document/2?doc_id=58 and https://tushare.pro/document/2?doc_id=59"
       tasks: [stock/margin/margin, stock/margin/margin_detail]
+    - time: "09:21"
+      rule: session
+      source: operator schedule
+      tasks: [stock/basic/stock_st]
     - time: "09:25"
       rule: session
       source: https://tushare.pro/document/2?doc_id=28
@@ -113,6 +123,7 @@ tushare:
          dwd_stock_research_report, dwd_stock_st, dwd_ci_industry_member, trade_cal]
 
 ricequant:
+  bulk_after_core: true
   # dataset: [API, Airflow time, day rule, timing provenance, optional env flag]
   datasets:
     option_instruments: [all_instruments, "08:37", session, supplied]

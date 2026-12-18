@@ -66,6 +66,9 @@ def test_consensus_quota_exit_does_not_change_old_datasets(monkeypatch):
     monkeypatch.setattr(commands,"RiceQuantRunner",lambda *a:runner)
     assert main(["incremental","--dataset",INDICATOR])==75
     assert main(["incremental","--dataset","stock_daily"])==0
+    assert main(["incremental", "--dataset", COMP, "--end", str(DAY), "--resume-consensus-refresh"]) == 75
+    assert runner.run.call_args.kwargs["end"] == DAY
+    assert runner.run.call_args.kwargs["resume_consensus_refresh"] is True
 
 
 def test_readonly_coverage_separates_axes_ranges_and_overlaps(monkeypatch):

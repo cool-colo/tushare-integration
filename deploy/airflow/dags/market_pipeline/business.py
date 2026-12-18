@@ -32,6 +32,7 @@ RICEQUANT_DAILY_PROOF = {
     "stock_connect_holding_details",
     "stock_connect", "stock_securities_margin",
 }
+RICEQUANT_CONSENSUS = {"stock_consensus_indicator", "stock_consensus_comp_indicators"}
 TUSHARE_PREVIOUS_DWD = {"dwd_stock_margin_trading", "dwd_stock_northbound_holding"}
 COMPLETE_WITHOUT_DATE_PROOF = "complete_without_date_proof"
 TUSHARE_REGISTERED_NAMES = {
@@ -138,6 +139,8 @@ def invocation(spec, day, target, *, historical=False):
         args += ("--end", target.isoformat())
         if not historical and spec.name == "stock_dividend_info":
             args += ("--resume-dividend-refresh",)
+        if not historical and spec.name in RICEQUANT_CONSENSUS:
+            args += ("--resume-consensus-refresh",)
         if historical:
             args += ("--start", target.isoformat())
         verifies_target = historical or spec.name in RICEQUANT_DAILY_PROOF
@@ -151,7 +154,7 @@ def invocation(spec, day, target, *, historical=False):
     if spec.action == "disclosure":
         return Invocation(
             "TUSHARE_DWD_IMAGE",
-            (*common, "dwd", "sync-disclosure", table, "--as-of-date", day.isoformat()),
+            (*common, "dwd", "sync-disclosure", table, "--as-of-date", target.isoformat()),
             table,
             needs_logs=True,
         )

@@ -139,6 +139,7 @@ def build_parser() -> argparse.ArgumentParser:
         require_data_through=None,
         require_covered_date=None,
         resume_dividend_refresh=False,
+        resume_consensus_refresh=False,
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -155,6 +156,8 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "incremental":
             command.add_argument("--resume-dividend-refresh", action="store_true",
                                  help="Resume the recurring dividend refresh with a fixed --end date.")
+            command.add_argument("--resume-consensus-refresh", action="store_true",
+                                 help="Finish the pending consensus refresh before advancing to --end.")
             date_proof = command.add_mutually_exclusive_group()
             date_proof.add_argument("--require-data-through")
             date_proof.add_argument("--require-covered-date")
@@ -290,6 +293,8 @@ def main(argv: list[str] | None = None) -> int:
             {"resume_dividend_refresh": True}
             if args.resume_dividend_refresh else {}
         )
+        if args.resume_consensus_refresh:
+            refresh_options["resume_consensus_refresh"] = True
         summary = runner.run(
             mode=args.command,
             datasets=args.datasets,

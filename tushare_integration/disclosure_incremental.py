@@ -32,6 +32,7 @@ BEIJING = ZoneInfo("Asia/Shanghai")
 ISOLATED_FAILURE = 20
 FUND_TABLE = "dwd_fund_portfolio"
 DIVIDEND_TABLE = "dwd_stock_dividend"
+RESEARCH_TABLE = "dwd_stock_research_report"
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,7 @@ PULLS = {
     "dwd_stock_financial_indicator": Pull(("period",), 5, vip=True),
     "dwd_stock_main_business": Pull(("period",), 2, vip=True),
     DIVIDEND_TABLE: Pull(("ann_date", "imp_ann_date"), 7),
-    "dwd_stock_research_report": Pull(("report_date",), 15, page_size=3000),
+    RESEARCH_TABLE: Pull(("report_date",), 15, page_size=3000),
     "dwd_stock_share_float": Pull(("ann_date",), 7, page_size=6000),
     "dwd_stock_top10_holders": Pull(("period",), 2),
     "dwd_stock_top10_floatholders": Pull(("period",), 2),
@@ -270,9 +271,15 @@ def sync_incremental(
     fields = source.load_fields().split(",")
     state_dir.mkdir(parents=True, exist_ok=True)
     state = state_dir / f"{table}.json"
-    scopes = previous_scopes(state, table, fund_codes) + request_scopes(table, as_of, fund_codes)
+    pending_scopes = previous_scopes(state, table, fund_codes)
+    future_scopes = []
+    if table == RESEARCH_TABLE:
+        cutoff = as_of.strftime("%Y%m%d")
+        future_scopes = [scope for scope in pending_scopes if scope["report_date"] > cutoff]
+        pending_scopes = [scope for scope in pending_scopes if scope["report_date"] <= cutoff]
+    scopes = pending_scopes + request_scopes(table, as_of, fund_codes)
     scopes = list({tuple(scope.items()): scope for scope in scopes}.values())
-    write_pending(state, scopes)
+    write_pending(state, scopes + future_scopes)
 
     started = time.monotonic()
     requests_made = 0
@@ -324,7 +331,7 @@ def sync_incremental(
                     item_count += 1
                     count += len(frame)
             except Exception:
-                write_pending(state, [scope, *scopes[:index], *scopes[index + 1:]])
+                write_pending(state, [scope, *scopes[:index], *scopes[index + 1:], *future_scopes])
                 LOG.error("%s failed scope=%s page_requests=%d elapsed=%.1fs", table, scope, requests_made,
                           time.monotonic() - started)
                 raise
@@ -332,6 +339,9 @@ def sync_incremental(
         if item_count:
             publish_staged(manager, source, staged, item_count)
     manager.sync_table(table)
-    state.unlink()
+    if future_scopes:
+        write_pending(state, future_scopes)
+    else:
+        state.unlink()
     LOG.info("%s published as_of=%s scopes=%d page_requests=%d rows=%d newest_source_date=%s elapsed=%.1fs",
              table, as_of, len(scopes), requests_made, count, newest_date or "none", time.monotonic() - started)

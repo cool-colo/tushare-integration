@@ -47,7 +47,10 @@ def test_current_job_inventory(monkeypatch):
             for s in tasks.values()
             if s.stage == layer and s.source == "tushare" and not s.full
         }
-        airflow_only = {"dwd_stock_adj_factor__morning", "dwd_stock_margin_trading"}
+        airflow_only = {
+            "dwd_stock_adj_factor__morning", "dwd_stock_margin_trading", "dwd_stock_limit",
+            "dwd_stock_st", "dwd_stock_research_report", "dwd_stock_research_report__morning",
+        }
         assert existing == planned - airflow_only
     for name in re.findall(r"^  (\w+)$", re.search(r"datasets=\(\n(.*?)\n\)", rq_script, re.S)[1], re.M):
         assert f"ricequant.ods.{name}" in tasks
@@ -82,8 +85,7 @@ def test_timing_dates_and_direct_dependencies():
     )
     assert rq_margin.deadline(monday).strftime("%H:%M %z") == "09:35 +0800"
     assert tasks["ricequant.ods.stock_minute"].deadline(monday).hour == 16
-    assert tasks["ricequant.ods.stock_minute"].dependencies == ()
-    assert tasks["ricequant.ods.tick"].dependencies == ()
+    assert "ricequant.dwd.dwd_ricequant_stock_valuation" in tasks["ricequant.ods.stock_minute"].dependencies
     assert {
         "tushare.ods.stock__quotes__daily",
         "tushare.ods.stock__basic__trade_cal",
@@ -103,7 +105,6 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
     holiday = date(2026, 10, 5)
     basic = "tushare.ods.stock__basic__stock_basic"
     trade_cal = "tushare.ods.stock__basic__trade_cal"
-    assert len(tasks) == 10
     assert tasks[basic].time_of_day == tasks[trade_cal].time_of_day == "08:00"
     assert "tushare.ods.stock__quotes__adj_factor__late" not in tasks
     assert "tushare.dwd.dwd_stock_adj_factor__morning" not in tasks
@@ -123,6 +124,132 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
         assert invocation(dwd, day, day).args == (
             "python", "main.py", "dwd", "sync", table, "--require-event-date", str(day), *coverage_args,
         )
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_stock_open_schedule_and_target_coverage(schedule_name):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    calendar = load_calendar()
+    day = date(2026, 12, 17)
+    basic = "tushare.ods.stock__basic__stock_basic"
+    trade_cal = "tushare.ods.stock__basic__trade_cal"
+    for spider, table, clock, inputs, requires_coverage in (
+        ("stock__quotes__stk_limit", "dwd_stock_limit", "09:10", {trade_cal, basic}, True),
+        ("stock__basic__stock_st", "dwd_stock_st", "09:21", {trade_cal}, False),
+    ):
+        ods = tasks[f"tushare.ods.{spider}"]
+        dwd = tasks[f"tushare.dwd.{table}"]
+        assert set(ods.dependencies) == inputs
+        assert ods.task_id in dwd.dependencies
+        assert ods.deadline(day).strftime("%H:%M %z") == f"{clock} +0800"
+        assert ods.target(day, calendar) == day
+        assert ods.target(date(2026, 10, 5), calendar) is None
+        ods_args = invocation(ods, day, day).args
+        dwd_args = invocation(dwd, day, day).args
+        assert ods_args[ods_args.index("--through-date") + 1] == str(day)
+        assert ("--require-coverage" in ods_args) is requires_coverage
+        assert ("--require-event-date" in dwd_args) is requires_coverage
+        if requires_coverage:
+            assert dwd_args[-2:] == ("--require-event-date", str(day))
+        assert "--require-event-rows-over" not in dwd_args
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_research_report_two_independent_refreshes(schedule_name):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    calendar = load_calendar()
+    table = "dwd_stock_research_report"
+    evening = tasks[f"tushare.dwd.{table}"]
+    morning = tasks[f"tushare.dwd.{table}__morning"]
+    assert evening.dependencies == morning.dependencies == ("tushare.ods.stock__basic__trade_cal",)
+    for day, previous in (
+        (date(2026, 12, 17), date(2026, 12, 16)),
+        (date(2026, 12, 14), date(2026, 12, 11)),
+        (date(2026, 10, 8), date(2026, 9, 30)),
+    ):
+        for spec, expected, clock in ((evening, day, "21:20"), (morning, previous, "09:30")):
+            target = spec.target(day, calendar)
+            assert target == expected
+            assert spec.deadline(day).strftime("%H:%M %z") == f"{clock} +0800"
+            request = invocation(spec, day, target)
+            assert request.args == ("python", "main.py", "dwd", "sync-disclosure", table, "--as-of-date", str(expected))
+            assert request.table == table
+            assert request.needs_logs
+            assert spec.target(date(2026, 10, 5), calendar) is None
+
+
+def test_migrated_tushare_spiders_are_outside_legacy_jobs():
+    jobs = {
+        job["name"]: {spider["name"] for spider in job["spiders"]}
+        for job in yaml.safe_load((PROJECT / "jobs.yaml").read_text())["cronjob"]
+    }
+    assert jobs["airflow/stock-open"] == {"stock/basic/stock_st", "stock/quotes/stk_limit"}
+    assert jobs["stock/special/research-backfill"] == {"stock/special/report_rc"}
+    assert jobs["airflow/stock-open"].isdisjoint(jobs["stock/basic"] | jobs["stock/quotes"])
+    assert jobs["stock/special/research-backfill"].isdisjoint(jobs["stock/special"])
+    tasks = build_catalog()
+    assert "tushare_full.ods.stock__special__report_rc" in tasks["tushare_full.dwd.dwd_stock_research_report"].dependencies
+
+
+def test_real_schedule_includes_all_ricequant_batches(monkeypatch):
+    from ricequant_integration.specs import DATASET_SPECS
+
+    compose = yaml.safe_load((DAGS_DIR.parent / "compose.real.yaml").read_text())
+    for flag in ("TICK", "CAPITAL_FLOW", "STOCK_FACTOR_DAILY", "CONSENSUS"):
+        key = "RICEQUANT_INCLUDE_" + flag
+        for service in ("scheduler", "dag-processor", "api-server"):
+            assert compose["services"][service]["environment"][key] == "${" + key + ":-1}"
+        monkeypatch.setenv(key, "1")
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
+    ricequant_ods = {spec.name for spec in tasks.values() if spec.source == "ricequant" and spec.stage == "ods"}
+    ricequant_dwd = {spec.name for spec in tasks.values() if spec.source == "ricequant" and spec.stage == "dwd"}
+    assert len(ricequant_ods) == 40
+    assert ricequant_ods == DATASET_SPECS.keys() - {"instruments", "trading_calendar"}
+    assert len(ricequant_dwd) == 15
+    assert ricequant_dwd == {path.stem for path in (PROJECT / "tushare_integration/schema/dwd").glob("dwd_ricequant_*.yaml")}
+
+
+@pytest.mark.parametrize("capital_flow", ["0", "1"])
+def test_ricequant_bulk_crawls_wait_for_core_ods_and_dwd(monkeypatch, capital_flow):
+    monkeypatch.setenv("RICEQUANT_INCLUDE_CAPITAL_FLOW", capital_flow)
+    monkeypatch.setenv("RICEQUANT_INCLUDE_TICK", "1")
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
+    minute = "ricequant.ods.stock_minute"
+    flow = "ricequant.ods.stock_capital_flow_minute"
+    tick = "ricequant.ods.tick"
+    core = {
+        task_id for task_id, spec in tasks.items()
+        if spec.source == "ricequant" and task_id not in {minute, flow, tick}
+    }
+    assert set(tasks[minute].dependencies) == core
+    if capital_flow == "1":
+        assert tasks[flow].dependencies == (minute,)
+        assert tasks[tick].dependencies == (flow,)
+    else:
+        assert flow not in tasks
+        assert tasks[tick].dependencies == (minute,)
+
+
+def test_ricequant_bulk_order_only_uses_enabled_tasks(tmp_path, monkeypatch):
+    monkeypatch.setenv("RICEQUANT_INCLUDE_TICK", "1")
+    path = tmp_path / "schedule.yaml"
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    schedule["enabled_tasks"] = ["ricequant.ods.stock_valuation", "ricequant.ods.tick"]
+    path.write_text(yaml.safe_dump(schedule))
+    tasks = build_catalog(schedule_path=path)
+    assert tasks["ricequant.ods.tick"].dependencies == ("ricequant.ods.stock_valuation",)
+
+
+def test_consensus_airflow_resumes_only_scheduled_refreshes(monkeypatch):
+    monkeypatch.setenv("RICEQUANT_INCLUDE_CONSENSUS", "1")
+    tasks = build_catalog()
+    day, target = date(2026, 12, 14), date(2026, 12, 13)
+    for name in ("stock_consensus_indicator", "stock_consensus_comp_indicators"):
+        spec = tasks[f"ricequant.ods.{name}"]
+        assert invocation(spec, day, target).args[-5:] == (
+            "--end", str(target), "--resume-consensus-refresh", "--require-data-through", str(target),
+        )
+        assert "--resume-consensus-refresh" not in invocation(spec, day, target, historical=True).args
 
 
 @pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])

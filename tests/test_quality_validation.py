@@ -281,6 +281,23 @@ class QualityValidationTest(unittest.TestCase):
                 self.assertEqual((result.rule_id, result.severity, result.status), (DWD_EVENT_ROW_COUNT, "BLOCKER", status))
                 self.assertEqual(result.message, f"event_date=2026-12-16 rows={rows} required_rows_over=3")
 
+    def test_stock_limit_does_not_publish_without_the_required_event_date(self):
+        table = "dwd_stock_limit"
+        manager = DWDManager.__new__(DWDManager)
+        manager.settings = self._settings()
+        manager.db_engine = mock.Mock()
+        manager.db_engine.query_df.return_value = pd.DataFrame()
+        with (
+            mock.patch.object(manager, "ensure_source_tables"),
+            mock.patch.object(manager, "_replace_clickhouse_table_from_tmp") as publish,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "has no data for 2026-12-17; publication aborted"):
+                manager.sync_table(table, validation_mode="warn_only", require_event_date=date(2026, 12, 17))
+            publish.assert_not_called()
+        manager.db_engine.query_df.assert_called_once_with(
+            "SELECT 1 FROM default.dwd_stock_limit_tmp WHERE event_date = '2026-12-17' LIMIT 1"
+        )
+
     def test_daily_price_requires_event_rows_before_replacing_formal_table(self):
         table = "dwd_stock_eod_price"
         required_date = date(2026, 12, 17)

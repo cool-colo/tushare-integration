@@ -201,6 +201,7 @@ class RiceQuantRunner:
         consensus_report_ranges: Iterable[int] | None = None,
         *,
         resume_dividend_refresh: bool = False,
+        resume_consensus_refresh: bool = False,
     ) -> RunSummary:
         self.requested_order_book_ids = tuple(
             sorted({str(value) for value in (instruments or ())})
@@ -213,6 +214,15 @@ class RiceQuantRunner:
             raise ValueError("--resume-dividend-refresh requires only incremental stock_dividend_info with --end")
         if resume_dividend_refresh and end > self.today:
             raise ValueError(f"Dividend refresh cutoff {end} exceeds ready date {self.today}")
+        consensus_datasets = [dataset for dataset in CONSENSUS_SOURCES if dataset in selected]
+        if resume_consensus_refresh:
+            if (
+                mode != "incremental" or start is not None or end is None or self.requested_order_book_ids
+                or not consensus_datasets or set(selected) - {*consensus_datasets, "trading_calendar", "instruments"}
+            ):
+                raise ValueError("--resume-consensus-refresh requires only full-scope incremental consensus datasets with --end")
+            if end > self.consensus_today:
+                raise ValueError(f"Consensus refresh cutoff {end} exceeds ready date {self.consensus_today}")
         if mode == "repair-consensus-boundaries" and (set(selected)-{"trading_calendar"} != {INDICATOR} or consensus_date_rule not in (None,"rice_create_tm")):
             raise ValueError("boundary repair only supports stock_consensus_indicator rice_create_tm")
         if consensus_date_rule is not None and INDICATOR not in selected:
@@ -355,7 +365,10 @@ class RiceQuantRunner:
                 if mode == "repair-consensus-boundaries":
                     repair_completed_boundaries(self,start or date.fromisoformat(self.settings.consensus_start_date),min(end or self.consensus_today,self.consensus_today))
                 else:
-                    sync_consensus_bundle(self,[dataset for dataset in CONSENSUS_SOURCES if dataset in selected],mode,start,end,consensus_date_rule,consensus_report_ranges)
+                    sync_consensus_bundle(
+                        self, consensus_datasets, mode, start, end, consensus_date_rule, consensus_report_ranges,
+                        resume_auto_end=resume_consensus_refresh,
+                    )
                 for dataset in FINANCIAL_DATASETS:
                     if dataset in selected:
                         self._sync_financials(dataset, mode, start, end)

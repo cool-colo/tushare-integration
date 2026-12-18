@@ -80,7 +80,6 @@ cronjob:
         update_type: full
       - name: stock/basic/hs_const
         update_type: full
-      - name: stock/basic/stock_st
       - name: stock/basic/st
         update_type: full
       - name: stock/basic/stock_hsgt
@@ -133,6 +132,11 @@ cronjob:
     name: airflow/stock-margin-detail
     spiders:
       - name: stock/margin/margin_detail
+  - cron_expr: UnSupported
+    name: airflow/stock-open
+    spiders:
+      - name: stock/basic/stock_st
+      - name: stock/quotes/stk_limit
   - cron_expr: UnSupported
     name: stock/moneyflow
     spiders:
@@ -199,7 +203,6 @@ cronjob:
       # - name: stock/quotes/adj_factor
       - name: stock/quotes/suspend_d
       - name: stock/quotes/hsgt_top10
-      - name: stock/quotes/stk_limit
       - name: stock/quotes/daily_basic
       - name: stock/quotes/ggt_top10
       - name: stock/quotes/ggt_daily
@@ -218,8 +221,6 @@ cronjob:
   - cron_expr: UnSupported
     name: stock/special
     spiders:
-      - name: stock/special/report_rc
-        update_type: full
       - name: stock/special/cyq_perf
       # - name: stock/special/cyq_chips
       - name: stock/special/stk_factor
@@ -234,4 +235,9 @@ cronjob:
       - name: stock/special/hm_list
         update_type: full
       - name: stock/special/hm_detail
+        update_type: full
+  - cron_expr: UnSupported
+    name: stock/special/research-backfill
+    spiders:
+      - name: stock/special/report_rc
         update_type: full

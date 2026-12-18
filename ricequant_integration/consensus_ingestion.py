@@ -146,7 +146,7 @@ def sync_consensus_source(runner, dataset, mode, start, end, axis, report_range,
     LOGGER.info("dataset_complete dataset=%s axis=%s report_range=%s range=%s..%s elapsed_seconds=%.1f",dataset,axis,report_range,lower,upper,monotonic()-started)
 
 
-def sync_consensus_bundle(runner,datasets,mode,start,end,date_rule=None,report_ranges=None):
+def sync_consensus_bundle(runner,datasets,mode,start,end,date_rule=None,report_ranges=None,*,resume_auto_end=False):
     if not datasets:
         return
     axis = date_rule or "rice_create_tm"
@@ -160,12 +160,29 @@ def sync_consensus_bundle(runner,datasets,mode,start,end,date_rule=None,report_r
     if (start or date.fromisoformat(runner.settings.consensus_start_date)) > desired_end:
         raise ValueError("consensus start is after ready end")
     owner = DATASET_SPECS[datasets[0]]
-    signature = json.dumps([selections,mode,str(start),str(end),runner.requested_order_book_ids,
-        [CONSENSUS_SOURCES[d].contract_hash(a,r) for d,a,r in selections]])
-    key = "consensus_request:" + hashlib.sha256(signature.encode()).hexdigest()
+    request_prefix = "consensus_request:"
+    contracts = [CONSENSUS_SOURCES[d].contract_hash(a,r) for d,a,r in selections]
+
+    def request_key(request_end):
+        signature = json.dumps([selections, mode, str(start), str(request_end), runner.requested_order_book_ids, contracts])
+        return request_prefix + hashlib.sha256(signature.encode()).hexdigest()
+
+    key = request_key(None if resume_auto_end else end)
     latest = runner.state.latest(owner.name,key)
     cursor = latest.cursor.copy() if latest and latest.status == "partial" else {
         "request_id":uuid.uuid4().hex,"data_through":str(desired_end),"completed":[],"phase":mode}
+    if resume_auto_end and latest is None:
+        pending = []
+        for record in runner.state.coverage_records(owner.name, request_prefix):
+            if record["status"] == "partial":
+                saved = record["cursor"]
+                saved_cutoff = date.fromisoformat(saved["data_through"])
+                if saved_cutoff <= desired_end and record["slice_key"] == request_key(saved_cutoff):
+                    pending.append(saved)
+        if pending:
+            cursor = min(pending, key=lambda saved: saved["data_through"]).copy()
+    if resume_auto_end and date.fromisoformat(cursor["data_through"]) > desired_end:
+        raise ValueError(f"Pending consensus refresh cutoff {cursor['data_through']} exceeds requested cutoff {desired_end}")
     universe_cache = []
     while True:
         runner.state.coverage_event(owner,key,"partial",cursor=cursor.copy())

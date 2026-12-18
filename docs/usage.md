@@ -176,6 +176,8 @@ python main.py run job stock/quotes --update-type full
 UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 ```
 
+仓库自带的旧定时脚本不再采集或发布 `stock_st`、`stk_limit` 和 `report_rc`，三项由 [Airflow](../deploy/airflow/README.md) 调度。需要手动全量采集研报时，使用 `python main.py run job stock/special/research-backfill --update-type full`，并避免与 Airflow 研报任务并发。
+
 周六全量从 2015 年起按报告期重扫财报、财务指标、主营业务、预约披露及两张前十大股东表，新股从 2015 年起按日期区间请求。基金持仓和支持起始日期的逐股请求也以 2015 年为下限。股票更名和转融资交易汇总从 2025 年起请求。股票更名筛选使用公告日，公告日缺失的记录可能无法通过该窗口补采。已有历史记录继续保留。
 
 ### 工作日财务与公告增量

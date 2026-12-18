@@ -1,5 +1,11 @@
 name: market-airflow-real
 
+x-ricequant-batch-env: &ricequant-batch-env
+  RICEQUANT_INCLUDE_TICK: ${RICEQUANT_INCLUDE_TICK:-1}
+  RICEQUANT_INCLUDE_CAPITAL_FLOW: ${RICEQUANT_INCLUDE_CAPITAL_FLOW:-1}
+  RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY: ${RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY:-1}
+  RICEQUANT_INCLUDE_CONSENSUS: ${RICEQUANT_INCLUDE_CONSENSUS:-1}
+
 services:
   init:
     environment:
@@ -7,6 +13,7 @@ services:
 
   scheduler:
     environment:
+      <<: *ricequant-batch-env
       AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}
       MARKET_HOST_BUSINESS_DIR: ${MARKET_HOST_BUSINESS_DIR:?set an absolute path to a verified business configuration directory}
       MARKET_LOCAL_BUSINESS_DIR: /opt/airflow/business
@@ -30,6 +37,11 @@ services:
 
   api-server:
     environment:
+      <<: *ricequant-batch-env
       AIRFLOW_EXECUTE_BUSINESS: ${AIRFLOW_EXECUTE_BUSINESS:?set AIRFLOW_EXECUTE_BUSINESS=1}
     ports:
       - "${AIRFLOW_MARKET_UI_LAN_IP:-127.0.0.1}:${AIRFLOW_MARKET_UI_PORT:-8080}:8080"
+
+  dag-processor:
+    environment:
+      <<: *ricequant-batch-env

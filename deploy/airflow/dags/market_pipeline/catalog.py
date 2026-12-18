@@ -17,7 +17,8 @@ except ImportError:
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 HERE = Path(__file__).resolve().parent
 PROJECT = Path(os.environ.get("MARKET_PROJECT_DIR", HERE.parents[3]))
-LONG_RQ = {"stock_minute", "stock_capital_flow_minute", "tick"}
+RICEQUANT_BULK_ORDER = ("stock_minute", "stock_capital_flow_minute", "tick")
+RESEARCH_REPORT = "dwd_stock_research_report"
 
 
 def read_yaml(path):
@@ -95,7 +96,7 @@ class TaskSpec:
 
     @property
     def priority(self):
-        return 1 if self.source == "ricequant" and self.name in LONG_RQ else 10
+        return 1 if self.source == "ricequant" and self.name in RICEQUANT_BULK_ORDER else 10
 
     def target(self, day, calendar):
         if self.rule in {"session", "previous_session"} and not calendar.session(day):
@@ -169,12 +170,30 @@ def _select_tasks(tasks, selectors):
     return {name: spec for name, spec in tasks.items() if name in enabled}
 
 
+def _order_ricequant_bulk_tasks(tasks):
+    bulk_ids = tuple(
+        task_id for name in RICEQUANT_BULK_ORDER
+        if (task_id := f"ricequant.ods.{name}") in tasks
+    )
+    upstreams = tuple(
+        task_id for task_id, spec in tasks.items()
+        if spec.source == "ricequant" and task_id not in bulk_ids
+    )
+    for task_id in bulk_ids:
+        spec = tasks[task_id]
+        tasks[task_id] = replace(
+            spec, dependencies=tuple(dict.fromkeys((*spec.dependencies, *upstreams)))
+        )
+        upstreams = (task_id,)
+
+
 def build_catalog(project=PROJECT, schedule_path=None):
     schedule = read_yaml(
         schedule_path or os.environ.get("MARKET_SCHEDULE", HERE / "schedule.yaml")
     )
     schemas = project / "tushare_integration" / "schema"
     ts, rq = schedule["tushare"], schedule["ricequant"]
+    research_refresh = ts.get("research_report_refresh")
     crawl_dependencies = ts.get(
         "crawl_dependencies", {
             "stock/special/hk_hold": ["stock/basic/trade_cal"],
@@ -308,25 +327,34 @@ def build_catalog(project=PROJECT, schedule_path=None):
                     schema.get("source", {}).get("schema_name"), ts["default"]
                 )
                 rule = "weekday"
+                if table == RESEARCH_REPORT and research_refresh is not None:
+                    clock, rule, timing = research_refresh["evening"], "session", "Tushare 21:15 update"
             else:
                 clock, rule, timing = "", "weekday", ""
-            built[table] = add(
-                TaskSpec(
-                    "tushare",
-                    "dwd",
-                    table,
-                    "disclosure" if disclosure else "dwd",
-                    clock,
-                    rule,
-                    timing,
-                    dependencies=edges,
-                    inputs=inputs,
-                    existing_inputs=existing,
-                    append_kind="dated" if disclosure else "rebuild",
-                    full=full,
-                    requires_target_coverage=verifies_target,
-                )
+            spec = TaskSpec(
+                "tushare",
+                "dwd",
+                table,
+                "disclosure" if disclosure else "dwd",
+                clock,
+                rule,
+                timing,
+                dependencies=edges,
+                inputs=inputs,
+                existing_inputs=existing,
+                append_kind="dated" if disclosure else "rebuild",
+                full=full,
+                requires_target_coverage=verifies_target,
             )
+            built[table] = add(spec)
+            if disclosure and table == RESEARCH_REPORT and research_refresh is not None:
+                add(replace(
+                    spec,
+                    name=table + "__morning",
+                    time_of_day=research_refresh["morning"],
+                    rule="previous_session",
+                    timing="Tushare 09:15 follow-up",
+                ))
 
         for table, value in ts["dws"].items():
             inputs = _dws_inputs(value)
@@ -473,13 +501,15 @@ def build_catalog(project=PROJECT, schedule_path=None):
             raise ValueError(
                 f"unknown dependencies for {spec.task_id}: {sorted(missing)}"
             )
+    if "enabled_tasks" in schedule:
+        tasks = _select_tasks(tasks, schedule["enabled_tasks"])
+    if rq.get("bulk_after_core", False):
+        _order_ricequant_bulk_tasks(tasks)
     tuple(
         TopologicalSorter(
             {name: spec.dependencies for name, spec in tasks.items()}
         ).static_order()
     )
-    if "enabled_tasks" in schedule:
-        return _select_tasks(tasks, schedule["enabled_tasks"])
     return tasks
 
 

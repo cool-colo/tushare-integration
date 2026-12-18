@@ -275,6 +275,43 @@ def test_staged_data_reuses_raw_and_ods_writes_with_actual_batch_metadata(monkey
     manager.sync_table.assert_called_once_with(RESEARCH)
 
 
+@pytest.mark.parametrize("fetch_fails", [False, True])
+def test_research_refresh_does_not_consume_future_pending_scopes(monkeypatch, tmp_path, fetch_fails):
+    manager = Mock()
+    manager.settings = SimpleNamespace(
+        disclosure_incremental=DisclosureIncrementalConfig(),
+        tushare_point=10000,
+        get_download_delay=lambda: 0,
+    )
+    manager.load_spec.return_value = {"source": {"schema_name": "stock/special/report_rc"}}
+    state = tmp_path / f"{RESEARCH}.json"
+    older = {"report_date": "20261116"}
+    future = {"report_date": "20261202"}
+    disclosure.write_pending(state, [future, older])
+    fetched = []
+
+    def fetch(_session, _settings, _api, fields, params, _delay):
+        fetched.append(params["report_date"])
+        if fetch_fails and params["report_date"] == "20261201":
+            raise RuntimeError("request failed")
+        return payload(fields, [])
+
+    monkeypatch.setattr(disclosure, "fetch_page", fetch)
+    if fetch_fails:
+        with pytest.raises(RuntimeError, match="request failed"):
+            disclosure.sync_incremental(manager, RESEARCH, AS_OF, tmp_path)
+        manager.sync_table.assert_not_called()
+        assert older in disclosure.previous_scopes(state, RESEARCH, [])
+        assert future in disclosure.previous_scopes(state, RESEARCH, [])
+    else:
+        disclosure.sync_incremental(manager, RESEARCH, AS_OF, tmp_path)
+        manager.sync_table.assert_called_once_with(RESEARCH)
+        assert disclosure.previous_scopes(state, RESEARCH, []) == [future]
+    assert set(fetched) == {older["report_date"]} | {
+        scope["report_date"] for scope in disclosure.request_scopes(RESEARCH, AS_OF, [])
+    }
+
+
 def test_all_specs_have_a_daily_command_route_and_matching_source_columns():
     root = Path(__file__).resolve().parents[1]
     script = (root / "scripts/run_daily_market_jobs.sh").read_text()
@@ -293,8 +330,8 @@ def test_all_specs_have_a_daily_command_route_and_matching_source_columns():
         if pull.report_types:
             required.add("report_type")
         assert required <= fields
-        assert f"|$DWD_SYNC_IMAGE|{table}\"" in script
-        assert table in script[script.index('case "$table"'):script.index("esac")]
+        assert (f"|$DWD_SYNC_IMAGE|{table}\"" in script) is (table != RESEARCH)
+        assert (table in script[script.index('case "$table"'):script.index("esac")]) is (table != RESEARCH)
 
 
 def test_documented_config_has_ten_distinct_funds_and_no_table_switch():

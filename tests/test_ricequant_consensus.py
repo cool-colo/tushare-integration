@@ -288,6 +288,53 @@ def test_cross_day_resume_finishes_old_bounds_then_extends(runner):
     assert bounds[-1]==(DAY,DAY+timedelta(days=1))
 
 
+@pytest.mark.parametrize("first_run_recurring", [False, True])
+def test_scheduled_consensus_resumes_range_three_before_advancing(runner, first_run_recurring):
+    original = runner.client.consensus_data.side_effect
+
+    def pause_range_three(dataset, instruments, lower, upper, **options):
+        if options["report_range"] == 3:
+            raise QuotaPaused("quota")
+        return original(dataset, instruments, lower, upper, **options)
+
+    runner.client.consensus_data.side_effect = pause_range_three
+    with pytest.raises(QuotaPaused):
+        sync_consensus_bundle(runner, [COMP], "incremental", None, DAY, resume_auto_end=first_run_recurring)
+    partial, = runner.state.coverage_records(COMP, "consensus_request:")
+    saved_request_id = partial["cursor"]["request_id"]
+    assert partial["cursor"]["completed"] == [f"{COMP}:trading_date:0"]
+
+    runner.consensus_today = DAY + timedelta(days=1)
+    runner.client.consensus_data.reset_mock()
+    runner.client.consensus_data.side_effect = original
+    sync_consensus_bundle(runner, [COMP], "incremental", None, runner.consensus_today, resume_auto_end=True)
+
+    requests = [(call.kwargs["report_range"], call.args[3]) for call in runner.client.consensus_data.call_args_list]
+    assert requests == [(3, DAY)] * len(IDS) + [(0, runner.consensus_today)] * len(IDS) + [(3, runner.consensus_today)] * len(IDS)
+    prefix = consensus_prefix(COMP, "trading_date", 3, ())
+    history = runner.settings.consensus_start_date
+    assert runner.state.latest(COMP, f"{prefix}{history}:{DAY}").cursor["request_id"] == saved_request_id
+
+
+def test_scheduled_consensus_older_retry_preserves_newer_pending_request(runner):
+    runner.consensus_today = DAY + timedelta(days=1)
+    runner.client.consensus_data.side_effect = QuotaPaused("quota")
+    with pytest.raises(QuotaPaused):
+        sync_consensus_bundle(runner, [COMP], "incremental", None, runner.consensus_today, resume_auto_end=True)
+    before = deepcopy(runner.state.events)
+    runner.client.consensus_data.reset_mock()
+    with pytest.raises(ValueError, match="exceeds requested cutoff"):
+        sync_consensus_bundle(runner, [COMP], "incremental", None, DAY, resume_auto_end=True)
+    runner.client.consensus_data.assert_not_called()
+    assert runner.state.events == before
+
+
+def test_scheduled_consensus_rejects_unready_cutoff(runner):
+    with pytest.raises(ValueError, match="exceeds ready date"):
+        runner.run("incremental", [COMP], end=DAY + timedelta(days=1), resume_consensus_refresh=True)
+    runner.client.consensus_data.assert_not_called()
+
+
 def test_contiguous_watermark_and_yesterday(runner):
     assert runner.consensus_today==DAY
     assert continuous_end([(DAY,DAY),(DAY+timedelta(days=2),DAY+timedelta(days=3))],DAY)==DAY

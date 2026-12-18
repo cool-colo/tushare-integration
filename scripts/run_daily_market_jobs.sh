@@ -47,8 +47,6 @@ main() {
     "tushare-dwd-sync-security-master|$DWD_SYNC_IMAGE|dwd_security_master"
     "tushare-dwd-sync-stock-daily-basic|$DWD_SYNC_IMAGE|dwd_stock_daily_basic"
     "tushare-dwd-sync-stock-eod-quote-metrics|$DWD_SYNC_IMAGE|dwd_stock_eod_quote_metrics"
-    "tushare-dwd-sync-stock-limit|$DWD_SYNC_IMAGE|dwd_stock_limit"
-    "tushare-dwd-sync-stock-st|$DWD_SYNC_IMAGE|dwd_stock_st"
     "tushare-dwd-sync-stock-financial-indicator|$DWD_SYNC_IMAGE|dwd_stock_financial_indicator"
     "tushare-dwd-sync-stock-income|$DWD_SYNC_IMAGE|dwd_stock_income"
     "tushare-dwd-sync-stock-balance-sheet|$DWD_SYNC_IMAGE|dwd_stock_balance_sheet"
@@ -58,7 +56,6 @@ main() {
     # "tushare-dwd-sync-stock-margin-trading|$DWD_SYNC_IMAGE|dwd_stock_margin_trading"
     "tushare-dwd-sync-stock-chip-distribution|$DWD_SYNC_IMAGE|dwd_stock_chip_distribution"
     "tushare-dwd-sync-stock-share-float|$DWD_SYNC_IMAGE|dwd_stock_share_float"
-    "tushare-dwd-sync-stock-research-report|$DWD_SYNC_IMAGE|dwd_stock_research_report"
     "tushare-dwd-sync-stock-holder-number|$DWD_SYNC_IMAGE|dwd_stock_holder_number"
     "tushare-dwd-sync-stock-top-list|$DWD_SYNC_IMAGE|dwd_stock_top_list"
     "tushare-dwd-sync-stock-top10-holders|$DWD_SYNC_IMAGE|dwd_stock_top10_holders"
@@ -112,7 +109,7 @@ main() {
     if [[ -n "$disclosure_as_of" ]]; then
       case "$table" in
         dwd_stock_financial_indicator|dwd_stock_income|dwd_stock_balance_sheet|dwd_stock_cashflow|dwd_stock_dividend|\
-        dwd_stock_share_float|dwd_stock_research_report|dwd_stock_top10_holders|dwd_stock_top10_floatholders|\
+        dwd_stock_share_float|dwd_stock_top10_holders|dwd_stock_top10_floatholders|\
         dwd_stock_main_business|dwd_fund_portfolio)
           run_dwd_sync "$container" "$image" "$table" "$disclosure_as_of"
           continue
