@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from contextlib import contextmanager, suppress
+from contextlib import closing, contextmanager, suppress
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Iterable
@@ -12,7 +12,7 @@ import pandas as pd
 
 from ricequant_integration.schema import ESTIMATE_DDL, RUN_DDL, STATE_DDL, TABLE_SCHEMAS
 from ricequant_integration.settings import DatabaseSettings
-from ricequant_integration.specs import DatasetSpec
+from ricequant_integration.specs import DatasetSpec, TimeSemantics
 
 
 def quote_string(value: str) -> str:
@@ -42,15 +42,20 @@ class RiceQuantStorage:
     """ClickHouse storage which never relies on background deduplication."""
 
     def __init__(self, settings: DatabaseSettings, client=None):
+        self.settings = settings
         self.database = settings.database
-        self.client = client or clickhouse_connect.get_client(
-            host=settings.host,
-            port=settings.port,
-            username=settings.user,
-            password=settings.password,
-            database=settings.database,
-            secure=settings.secure,
+        self.client = client or self._connect()
+
+    def _connect(self, **options):
+        return clickhouse_connect.get_client(
+            host=self.settings.host,
+            port=self.settings.port,
+            username=self.settings.user,
+            password=self.settings.password,
+            database=self.database,
+            secure=self.settings.secure,
             apply_server_timezone=True,
+            **options,
         )
 
     @property
@@ -604,6 +609,23 @@ class RiceQuantStorage:
 
     def table_frame(self, table: str, where: str = "1") -> pd.DataFrame:
         return self.client.query_df(f"SELECT * FROM {self.db}.`{table}` WHERE {where}")
+
+    def count_target_rows(self, spec: DatasetSpec, target: date) -> int | None:
+        if spec.time_semantics != TimeSemantics.TRADING_DATE:
+            return None
+        date_columns = {"trading_date", "trade_date"}.intersection(spec.primary_key)
+        if len(date_columns) != 1:
+            return None
+        column = next(iter(date_columns))
+        with closing(self._connect(
+            connect_timeout=2, send_receive_timeout=12, query_retries=0, autogenerate_session_id=False,
+        )) as client:
+            result = client.query(
+                f"SELECT count() FROM {self.db}.`{spec.table}` "
+                f"WHERE `{column}` = {quote_string(target.isoformat())} "
+                "SETTINGS max_execution_time = 10, timeout_before_checking_execution_speed = 0, timeout_overflow_mode = 'throw'"
+            )
+            return int(result.first_row[0])
 
     def estimate_bytes(self, dataset: str, default: int) -> int:
         result = self.client.query(

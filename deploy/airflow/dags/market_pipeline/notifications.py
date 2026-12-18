@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 from market_pipeline.catalog import read_yaml
 
 
-def notify_ricequant(log, context, task_id, batch_day, target, outcome, detail=None):
+def notify_ricequant(log, context, task_id, batch_day, target, outcome, detail=None, *, target_rows=None):
     try:
         webhook = os.environ.get("DINGTALK_WEBHOOK")
         if not webhook:
@@ -27,6 +27,9 @@ def notify_ricequant(log, context, task_id, batch_day, target, outcome, detail=N
         )
         if detail:
             text += f"\n- 详情：{detail}"
+        if target_rows is not None:
+            display = {"not_applicable": "不适用", "unavailable": "未取得"}.get(target_rows, target_rows)
+            text += f"\n- 目标日行数：{display}"
         body = {"msgtype": "markdown", "markdown": {"title": "牛 " + subject, "text": text}}
         request = Request(
             webhook, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}

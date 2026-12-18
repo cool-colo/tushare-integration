@@ -1,4 +1,5 @@
 from __future__ import annotations
+from contextlib import closing
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
@@ -6,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from tushare_integration.db_engine import DatabaseEngineFactory
+from tushare_integration.db_engine import ClickhouseEngine, DatabaseEngineFactory
 from tushare_integration.quality import QualityManager, ValidationMode, ValidationRun
 from tushare_integration.settings import TushareIntegrationSettings
 from tushare_integration.storage import build_raw_schema
@@ -90,6 +91,26 @@ class DWDManager:
         if self.db_engine is None:
             self.db_engine = DatabaseEngineFactory.create(self.settings)
         return self.db_engine
+
+    def count_target_rows(self, table_name: str, target: date) -> int | None:
+        spec = self.load_spec(table_name)
+        if self.settings.database.db_type != "clickhouse" or spec.get("event_date_expr") not in {
+            "src.trading_date", "src.trade_date",
+        }:
+            return None
+        db_name = self.settings.database.db_name
+        qualified = f"{_quote_column(db_name)}.{_quote_column(spec['name'])}"
+        engine = ClickhouseEngine(
+            self.settings, connect_timeout=2, send_receive_timeout=12, query_retries=0,
+            autogenerate_session_id=False,
+        )
+        with closing(engine.client) as client:
+            result = client.query(
+                f"SELECT count() FROM {qualified} WHERE event_date = '{target.isoformat()}' "
+                f"AND sys_to = {FAR_FUTURE_TS_SQL} "
+                "SETTINGS max_execution_time = 10, timeout_before_checking_execution_speed = 0, timeout_overflow_mode = 'throw'"
+            )
+            return int(result.first_row[0])
 
     def list_tables(self) -> list[str]:
         table_names = []

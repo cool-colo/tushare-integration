@@ -402,26 +402,47 @@ def sync_dwd_table(
         None, "--require-event-rows-over", min=0,
         help="Require more open rows than this threshold on --require-event-date",
     ),
+    report_target_date: str | None = typer.Option(None, "--report-target-date"),
 ):
     try:
         required_date = dt.date.fromisoformat(require_event_date) if require_event_date else None
     except ValueError as error:
         raise typer.BadParameter("Expected YYYY-MM-DD", param_hint="--require-event-date") from error
+    try:
+        report_target = dt.date.fromisoformat(report_target_date) if report_target_date else None
+    except ValueError as error:
+        raise typer.BadParameter("Expected YYYY-MM-DD", param_hint="--report-target-date") from error
     if require_event_rows_over is not None and required_date is None:
         raise typer.BadParameter("Requires --require-event-date", param_hint="--require-event-rows-over")
     resolved_mode = _resolve_validation_mode(skip_validation, validation_mode)
     if table_name == 'all':
         if required_date:
             raise typer.BadParameter("Requires a single DWD table", param_hint="--require-event-date")
+        if report_target:
+            raise typer.BadParameter("Requires a single DWD table", param_hint="--report-target-date")
         DWDManager().sync_all(validation_mode=resolved_mode, skip_validation=skip_validation)
         return
-    run = DWDManager().sync_table(
+    manager = DWDManager()
+    run = manager.sync_table(
         table_name, validation_mode=resolved_mode, skip_validation=skip_validation,
         require_event_date=required_date, require_event_rows_over=require_event_rows_over,
     )
+    receipt = {}
     if require_event_rows_over is not None and required_date is not None:
         verified = any(result.rule_id == DWD_EVENT_ROW_COUNT and result.status == "PASS" for result in run.results)
-        typer.echo(json.dumps({"verified_target_date": required_date.isoformat() if verified else None}))
+        receipt["verified_target_date"] = required_date.isoformat() if verified else None
+    if report_target:
+        row_count = {"date": report_target.isoformat()}
+        try:
+            rows = manager.count_target_rows(table_name, report_target)
+        except Exception as error:
+            logging.warning("DWD target row count unavailable for %s on %s (%s)", table_name, report_target, type(error).__name__)
+            row_count["status"] = "unavailable"
+        else:
+            row_count.update({"status": "not_applicable"} if rows is None else {"status": "counted", "rows": rows})
+        receipt["target_row_count"] = row_count
+    if receipt:
+        typer.echo(json.dumps(receipt))
 
 
 @dwd_app.command('sync-disclosure', help="Collect a weekday disclosure window, then sync its DWD")

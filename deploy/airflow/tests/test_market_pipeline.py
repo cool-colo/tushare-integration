@@ -20,8 +20,10 @@ from market_pipeline.business import (
     COMPLETE_WITHOUT_DATE_PROOF,
     BusinessError,
     BusinessPaused,
+    BusinessResult,
     DockerBusiness,
     evaluate_status,
+    evaluate_result,
     invocation,
     named_lock,
 )
@@ -347,8 +349,11 @@ def test_enabled_tasks_filters_by_id_or_group_without_removing_dependencies(monk
     assert build_catalog(schedule_path=modified) == {}
 
 
-@pytest.mark.parametrize("override", [False, True])
-def test_dingtalk_message_contains_run_context(monkeypatch, tmp_path, override):
+@pytest.mark.parametrize(
+    ("override", "rows", "display"),
+    [(True, 125, "125"), (False, 0, "0"), (False, "not_applicable", "不适用"), (False, "unavailable", "未取得")],
+)
+def test_dingtalk_message_contains_run_context(monkeypatch, tmp_path, override, rows, display):
     config = tmp_path / "config.yaml"
     config.write_text('dingtalk_webhook: "https://example.invalid/config"\n')
     monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
@@ -360,19 +365,48 @@ def test_dingtalk_message_contains_run_context(monkeypatch, tmp_path, override):
     day, target = date(2026, 12, 14), date(2026, 12, 11)
     context = {"run_id": "run-test", "ti": SimpleNamespace(try_number=2)}
     log = Mock()
-    notifications.notify_ricequant(log, context, "ricequant.ods.stock_securities_margin", day, target, "完成")
+    notifications.notify_ricequant(
+        log, context, "ricequant.ods.stock_securities_margin", day, target, "完成", target_rows=rows
+    )
     request = delivery.call_args.args[0]
     assert request.full_url == f"https://example.invalid/{'override' if override else 'config'}"
     assert delivery.call_args.kwargs == {"timeout": 10}
     message = json.loads(request.data)["markdown"]
     assert message["title"] == "牛 米筐任务完成 [ricequant.ods.stock_securities_margin]"
     assert all(value in message["text"] for value in (str(day), str(target), "run-test", "尝试次数：2"))
+    assert f"目标日行数：{display}" in message["text"]
     log.warning.assert_not_called()
 
     delivery.side_effect = OSError("https://example.invalid/secret")
     notifications.notify_ricequant(log, context, "ricequant.ods.stock_securities_margin", day, target, "失败")
     log.warning.assert_called_once()
     assert "secret" not in str(log.warning.call_args)
+
+
+@pytest.mark.parametrize(
+    ("row_count", "expected"),
+    [
+        ({"date": "2026-12-11", "status": "counted", "rows": 3540}, 3540),
+        ({"date": "2026-12-11", "status": "counted", "rows": 0}, 0),
+        ({"date": "2026-12-11", "status": "counted", "rows": True}, "unavailable"),
+        ({"date": "2026-12-14", "status": "counted", "rows": 999}, "unavailable"),
+        ({"date": "2026-12-11", "status": "not_applicable"}, "not_applicable"),
+        ({"date": "2026-12-11", "status": "unavailable"}, "unavailable"),
+        (None, "unavailable"),
+    ],
+)
+def test_target_rows_cannot_change_ods_status_or_dwd_date_proof(row_count, expected):
+    day, target = date(2026, 12, 14), date(2026, 12, 11)
+    tasks = build_catalog()
+    ods = tasks["ricequant.ods.stock_securities_margin"]
+    dwd = tasks["ricequant.dwd.dwd_ricequant_stock_securities_margin"]
+    ods_tail = json.dumps({"run_id": "test", "status": "complete_with_gaps", "target_row_count": row_count})
+    assert evaluate_result(ods, 0, ods_tail, invocation(ods, day, target)) == BusinessResult("complete_with_gaps", expected)
+    request = invocation(dwd, day, target)
+    assert request.report_target_date == target
+    for proof, status in ((target.isoformat(), "complete"), (None, COMPLETE_WITHOUT_DATE_PROOF)):
+        tail = json.dumps({"verified_target_date": proof, "target_row_count": row_count})
+        assert evaluate_result(dwd, 0, tail, request) == BusinessResult(status, expected)
 
 
 def test_business_invocation_date_and_legacy_resume():
@@ -388,6 +422,8 @@ def test_business_invocation_date_and_legacy_resume():
     request = invocation(tasks["ricequant.ods.stock_securities_margin"], monday, friday)
     assert request.ready_time is None
     assert request.args[-1] == "2026-12-11"
+    assert request.args[request.args.index("--report-target-date") + 1] == str(friday)
+    assert request.report_target_date == friday
     request = invocation(tasks["ricequant.ods.stock_dividend_info"], monday, monday)
     assert request.args[-5:] == (
         "--end", "2026-12-14", "--resume-dividend-refresh", "--require-data-through", "2026-12-14",
@@ -748,7 +784,7 @@ def test_live_ricequant_task_sends_start_and_outcome(monkeypatch, tmp_path, resu
     monkeypatch.setenv("MARKET_LOCAL_BUSINESS_DIR", str(tmp_path))
     monkeypatch.setenv("MARKET_LOCK_DIR", str(tmp_path))
     (tmp_path / "ricequant.yaml").write_text('{}')
-    business = Mock(return_value=result, side_effect=error)
+    business = Mock(return_value=BusinessResult(result, 0) if result else None, side_effect=error)
     monkeypatch.setattr(operators.DockerBusiness, "run", business)
     notify = Mock()
     monkeypatch.setattr(operators, "notify_ricequant", notify)
@@ -764,6 +800,8 @@ def test_live_ricequant_task_sends_start_and_outcome(monkeypatch, tmp_path, resu
     else:
         assert task._dispatch(context)["status"] == result
     assert [call.args[5] for call in notify.call_args_list] == ["开始", outcome]
+    assert "target_rows" not in notify.call_args_list[0].kwargs
+    assert notify.call_args_list[1].kwargs == ({} if error else {"target_rows": 0})
     business.assert_called_once()
 
 
@@ -817,7 +855,7 @@ def test_tushare_next_session_dwd_requires_proven_ods_date(monkeypatch, tmp_path
     task = dag.get_task("tushare.dwd.dwd_stock_northbound_holding")
     monkeypatch.setenv("AIRFLOW_EXECUTE_BUSINESS", "1")
     monkeypatch.setenv("MARKET_LOCK_DIR", str(tmp_path))
-    business = Mock(return_value="complete")
+    business = Mock(return_value=BusinessResult("complete"))
     monkeypatch.setattr(DockerBusiness, "run", business)
     receipt = {"status": "complete", "target_date": "2026-12-11"}
     context = {

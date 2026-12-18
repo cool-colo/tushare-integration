@@ -13,6 +13,7 @@ from market_pipeline.business import (
     COMPLETE_WITHOUT_DATE_PROOF,
     BusinessError,
     BusinessPaused,
+    BusinessResult,
     DockerBusiness,
     TUSHARE_PREVIOUS_DWD,
     invocation,
@@ -126,7 +127,7 @@ class MarketTask(BaseOperator):
             deadline, target = self._prepare(context, spec, day, target, calendar, real, receipt_for)
             if notify:
                 notify_ricequant(self.log, context, spec.task_id, day, target, "开始")
-            status, request = self._run_task(context, spec, day, target, real, deadline)
+            result, request = self._run_task(context, spec, day, target, real, deadline)
         except BusinessPaused as error:
             if notify:
                 notify_ricequant(
@@ -143,9 +144,10 @@ class MarketTask(BaseOperator):
                 )
                 notify_ricequant(self.log, context, spec.task_id, day, target, "失败", detail)
             raise
+        status = result.status
         if notify:
             outcome = "完成（存在数据缺口）" if status == "complete_with_gaps" else "完成"
-            notify_ricequant(self.log, context, spec.task_id, day, target, outcome)
+            notify_ricequant(self.log, context, spec.task_id, day, target, outcome, target_rows=result.target_rows)
         return {
             "task_id": spec.task_id,
             "target_date": target.isoformat(),
@@ -247,7 +249,7 @@ class MarketTask(BaseOperator):
             self.log.info(
                 "Pre-existing inputs: %s", ", ".join(spec.existing_inputs)
             )
-        status = "preview"
+        result = BusinessResult("preview")
         # Disclosure combines a source fetch with a ClickHouse sync. The
         # shared lock lets it use the ClickHouse pool and still serialize
         # with the rest of the Tushare crawler.
@@ -260,9 +262,9 @@ class MarketTask(BaseOperator):
         with named_lock(lock_dir, source_lock):
             if real:
                 self.business = DockerBusiness(self.log)
-                status = self.business.run(spec, request, context["run_id"])
+                result = self.business.run(spec, request, context["run_id"])
                 self.business = None
-        return status, request
+        return result, request
 
     def on_kill(self):
         if self.business:

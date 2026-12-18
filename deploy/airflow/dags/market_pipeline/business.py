@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from typing import Literal
 
 import yaml
 
@@ -59,6 +60,13 @@ class Invocation:
     needs_logs: bool = False
     verifies_target: bool = False
     expected_target_date: date | None = None
+    report_target_date: date | None = None
+
+
+@dataclass(frozen=True)
+class BusinessResult:
+    status: str
+    target_rows: int | Literal["not_applicable", "unavailable"] | None = None
 
 
 def ricequant_ready_time(config, publication):
@@ -135,6 +143,8 @@ def invocation(spec, day, target, *, historical=False):
             "incremental",
             "--dataset",
             spec.name,
+            "--report-target-date",
+            target.isoformat(),
         )
         args += ("--end", target.isoformat())
         if not historical and spec.name == "stock_dividend_info":
@@ -150,7 +160,10 @@ def invocation(spec, day, target, *, historical=False):
             args += ("--require-data-through", target.isoformat())
         # The per-dataset publication time also governs the scoped CLI config.
         ready = spec.time_of_day[:5] if target == day and spec.time_of_day else None
-        return Invocation("RICEQUANT_IMAGE", args, ready_time=ready, verifies_target=verifies_target)
+        return Invocation(
+            "RICEQUANT_IMAGE", args, ready_time=ready, verifies_target=verifies_target,
+            report_target_date=target,
+        )
     if spec.action == "disclosure":
         return Invocation(
             "TUSHARE_DWD_IMAGE",
@@ -169,6 +182,9 @@ def invocation(spec, day, target, *, historical=False):
             and (table in TUSHARE_PREVIOUS_DWD or spec.requires_target_coverage)
         )
         args = (*common, spec.stage, "sync", table)
+        report_target = target if spec.source == "ricequant" and spec.action == "dwd" else None
+        if report_target is not None:
+            args += ("--report-target-date", report_target.isoformat())
         if verifies_target:
             args += ("--require-event-date", target.isoformat())
         if spec.require_event_rows_over is not None:
@@ -180,6 +196,7 @@ def invocation(spec, day, target, *, historical=False):
             needs_logs=table == "dws_stock_factor_wide_v2",
             verifies_target=verifies_target,
             expected_target_date=target if verifies_target else None,
+            report_target_date=report_target,
         )
     if spec.action == "dqc":
         return Invocation(
@@ -236,6 +253,21 @@ def evaluate_status(spec, exit_code, tail, *, expected_target_date: date | None 
     return "complete"
 
 
+def evaluate_result(spec, exit_code, tail, request):
+    status = evaluate_status(spec, exit_code, tail, expected_target_date=request.expected_target_date)
+    if request.report_target_date is None:
+        return BusinessResult(status)
+    record = _last_json_record(tail, "target_row_count")
+    count = record["target_row_count"] if record else None
+    if isinstance(count, dict) and count.get("date") == request.report_target_date.isoformat():
+        if count.get("status") == "not_applicable":
+            return BusinessResult(status, "not_applicable")
+        rows = count.get("rows")
+        if count.get("status") == "counted" and type(rows) is int and rows >= 0:
+            return BusinessResult(status, rows)
+    return BusinessResult(status, "unavailable")
+
+
 def _mount(host, container, read_only=True):
     return {
         "source": str(host),
@@ -288,7 +320,7 @@ class DockerBusiness:
                 status, tail = self._execute(
                     client, spec, request, image, mounts, env, container_name, runtime
                 )
-        return evaluate_status(spec, status, tail, expected_target_date=request.expected_target_date)
+        return evaluate_result(spec, status, tail, request)
 
     @staticmethod
     def _inputs(spec, request, host_business, local_business, generated, runtime):

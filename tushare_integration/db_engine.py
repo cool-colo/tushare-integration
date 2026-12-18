@@ -126,6 +126,8 @@ class ClickhouseEngine(DBEngine):
         query_settings: dict[str, object] | None = None,
         *,
         autogenerate_session_id: bool | None = None,
+        connect_timeout: int | None = None,
+        query_retries: int | None = None,
     ):
         super().__init__(settings)
 
@@ -143,6 +145,10 @@ class ClickhouseEngine(DBEngine):
             client_kwargs["settings"] = query_settings
         if autogenerate_session_id is not None:
             client_kwargs["autogenerate_session_id"] = autogenerate_session_id
+        if connect_timeout is not None:
+            client_kwargs["connect_timeout"] = connect_timeout
+        if query_retries is not None:
+            client_kwargs["query_retries"] = query_retries
 
         self.client = clickhouse_connect.get_client(**client_kwargs)
 

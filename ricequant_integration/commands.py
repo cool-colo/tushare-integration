@@ -25,6 +25,7 @@ from ricequant_integration.consensus_coverage import consensus_coverage
 from ricequant_integration.data_gaps import CAPITAL_FLOW_DATASET, gap_records
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.state import StateStore
+from ricequant_integration.specs import DATASET_SPECS
 
 
 SHUTDOWN_SIGNALS = (
@@ -68,6 +69,18 @@ def runner_lock(path: str) -> Iterator[None]:
 
 def _date(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
+
+
+def _target_row_count(storage: RiceQuantStorage, dataset: str, target: date) -> dict[str, Any]:
+    receipt: dict[str, Any] = {"date": target.isoformat()}
+    try:
+        rows = storage.count_target_rows(DATASET_SPECS[dataset], target)
+    except Exception as error:
+        logging.warning("RiceQuant target row count unavailable for %s on %s (%s)", dataset, target, type(error).__name__)
+        return receipt | {"status": "unavailable"}
+    if rows is None:
+        return receipt | {"status": "not_applicable"}
+    return receipt | {"status": "counted", "rows": rows}
 
 
 def _coverage_keys(dataset, target, settings):
@@ -140,6 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
         require_covered_date=None,
         resume_dividend_refresh=False,
         resume_consensus_refresh=False,
+        report_target_date=None,
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -154,6 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--start")
         command.add_argument("--end")
         if name == "incremental":
+            command.add_argument("--report-target-date", help="Report stored trading-date rows for the matching --end date.")
             command.add_argument("--resume-dividend-refresh", action="store_true",
                                  help="Resume the recurring dividend refresh with a fixed --end date.")
             command.add_argument("--resume-consensus-refresh", action="store_true",
@@ -277,6 +292,12 @@ def main(argv: list[str] | None = None) -> int:
         if not args.end:
             raise SystemExit("repair-consensus-boundaries requires --end")
         args.datasets = args.datasets or [INDICATOR]
+    end = _date(args.end)
+    report_target = _date(args.report_target_date)
+    if report_target is not None and (
+        report_target != end or len(args.datasets or ()) != 1 or args.instruments or args.factors
+    ):
+        raise ValueError("--report-target-date requires one full-scope dataset and the matching --end date")
     with runner_lock(settings.lock_file):
         runner = RiceQuantRunner(settings)
         required_coverage = _date(args.require_covered_date)
@@ -285,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"Required {required_date} but RiceQuant data cutoff is {runner.today}")
         keys = ()
         if required_coverage:
-            if len(args.datasets or ()) != 1 or args.instruments or args.factors or _date(args.end) != required_coverage:
+            if len(args.datasets or ()) != 1 or args.instruments or args.factors or end != required_coverage:
                 raise ValueError("Date coverage requires one full-scope dataset and the matching --end date")
             dataset = args.datasets[0]
             keys = _coverage_keys(dataset, required_coverage, settings)
@@ -299,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.command,
             datasets=args.datasets,
             start=_date(args.start),
-            end=_date(args.end),
+            end=end,
             instruments=args.instruments,
             factors=args.factors,
             consensus_date_rule=args.consensus_date_rule,
@@ -313,7 +334,10 @@ def main(argv: list[str] | None = None) -> int:
             )]
             if missing:
                 raise RuntimeError(f"{dataset} has no complete coverage for {required_coverage}: {', '.join(missing)}")
-    print(json.dumps(summary.__dict__, ensure_ascii=False))
+        result = vars(summary).copy()
+        if report_target is not None and summary.status in {"complete", "complete_with_gaps"}:
+            result["target_row_count"] = _target_row_count(runner.storage, args.datasets[0], report_target)
+    print(json.dumps(result, ensure_ascii=False))
     if summary.status == "quota_paused" and set(args.datasets or ()).intersection({"stock_consensus_indicator", "stock_consensus_comp_indicators"}):
         # New consensus wrappers must never build DWD from a paused bundle.
         # Preserve the historical exit contract of all existing datasets.

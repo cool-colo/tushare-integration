@@ -4,8 +4,10 @@ from datetime import date
 from unittest import mock
 
 import pandas as pd
+from typer.testing import CliRunner
 
-from tushare_integration.dwd import DWDManager
+from tushare_integration import commands
+from tushare_integration.dwd import DWDManager, FAR_FUTURE_TS_SQL
 from tushare_integration.quality import (
     DWD_EVENT_ROW_COUNT,
     DqcManager,
@@ -280,6 +282,61 @@ class QualityValidationTest(unittest.TestCase):
                 result, = run.results
                 self.assertEqual((result.rule_id, result.severity, result.status), (DWD_EVENT_ROW_COUNT, "BLOCKER", status))
                 self.assertEqual(result.message, f"event_date=2026-12-16 rows={rows} required_rows_over=3")
+
+    def test_ricequant_dwd_counts_only_open_rows_in_the_formal_target_date(self):
+        manager = DWDManager.__new__(DWDManager)
+        manager.settings = self._settings()
+        manager.db_engine = mock.Mock()
+        target = date(2026, 12, 11)
+        with mock.patch("tushare_integration.db_engine.clickhouse_connect.get_client") as connect:
+            self.assertIsNone(manager.count_target_rows("dwd_ricequant_fund_holding", target))
+            self.assertIsNone(manager.count_target_rows("dwd_ricequant_stock_consensus_indicator", target))
+            connect.assert_not_called()
+            client = connect.return_value
+            client.query.return_value.first_row = (3540,)
+            self.assertEqual(manager.count_target_rows("dwd_ricequant_stock_securities_margin", target), 3540)
+        config = manager.settings.database
+        connect.assert_called_once_with(
+            host=config.host, port=config.port, username=config.user, password=config.password, database=config.db_name,
+            apply_server_timezone=True, connect_timeout=2, send_receive_timeout=12, query_retries=0,
+            autogenerate_session_id=False,
+        )
+        client.query.assert_called_once_with(
+            "SELECT count() FROM `default`.`dwd_ricequant_stock_securities_margin` WHERE event_date = '2026-12-11' "
+            f"AND sys_to = {FAR_FUTURE_TS_SQL} "
+            "SETTINGS max_execution_time = 10, timeout_before_checking_execution_speed = 0, timeout_overflow_mode = 'throw'"
+        )
+        client.close.assert_called_once_with()
+        self.assertEqual(manager.db_engine.mock_calls, [])
+
+    def test_dwd_count_timeout_keeps_success_and_existing_date_proof(self):
+        table = "dwd_ricequant_stock_securities_margin"
+        target = date(2026, 12, 11)
+        manager = mock.Mock()
+        manager.sync_table.return_value.results = [
+            ValidationResult(
+                rule_id=DWD_EVENT_ROW_COUNT, severity="BLOCKER", status="PASS",
+                issue_count=0, description="target date coverage",
+            ),
+        ]
+        manager.count_target_rows.side_effect = TimeoutError("timeout")
+        with mock.patch.object(commands, "DWDManager", return_value=manager):
+            result = CliRunner().invoke(commands.dwd_app, [
+                "sync", table, "--require-event-date", str(target), "--require-event-rows-over", "2832",
+                "--report-target-date", str(target),
+            ])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(json.loads(result.output), {
+            "verified_target_date": str(target),
+            "target_row_count": {"date": str(target), "status": "unavailable"},
+        })
+        self.assertEqual(manager.method_calls, [
+            mock.call.sync_table(
+                table, validation_mode=None, skip_validation=False,
+                require_event_date=target, require_event_rows_over=2832,
+            ),
+            mock.call.count_target_rows(table, target),
+        ])
 
     def test_stock_limit_does_not_publish_without_the_required_event_date(self):
         table = "dwd_stock_limit"

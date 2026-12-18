@@ -3,13 +3,17 @@ from __future__ import annotations
 import os
 import warnings
 import logging
+import json
+from contextlib import nullcontext
 from datetime import date, datetime
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pandas as pd
 import pytest
 
 from ricequant_integration.client import RqDataClient
+from ricequant_integration import commands
 from ricequant_integration.commands import build_parser, quota_payload
 from ricequant_integration.financial_fields import (
     BALANCE_SHEET_FIELDS,
@@ -43,7 +47,7 @@ from ricequant_integration.state import (
     content_changed,
     should_refresh,
 )
-from ricequant_integration.storage import dataframe_hash
+from ricequant_integration.storage import RiceQuantStorage, dataframe_hash
 from ricequant_integration.transform import (
     concept_catalog_frame,
     concept_member_frame,
@@ -60,6 +64,65 @@ from ricequant_integration.transform import (
     stock_minute_frame,
     tick_frame,
 )
+
+
+@pytest.mark.parametrize(
+    ("dataset", "run_status", "count", "expected_state", "date_column"),
+    [
+        ("stock_securities_margin", "complete", 3540, "counted", "trading_date"),
+        ("stock_connect_holding_details", "complete_with_gaps", 0, "counted", "trade_date"),
+        ("fund_holdings", "complete", None, "not_applicable", None),
+        ("stock_consensus_indicator", "complete", None, "not_applicable", None),
+        ("stock_daily", "complete", TimeoutError("timeout"), "unavailable", "trading_date"),
+        ("stock_daily", "quota_paused", None, None, None),
+    ],
+)
+def test_incremental_ods_reports_only_target_date_rows(
+    monkeypatch, capsys, dataset, run_status, count, expected_state, date_column,
+):
+    settings = RiceQuantSettings(DatabaseSettings("localhost"), "token")
+    ingestion_client = Mock()
+    client = Mock()
+    storage = RiceQuantStorage(settings.database, ingestion_client)
+    connect = Mock(return_value=client)
+    monkeypatch.setattr("ricequant_integration.storage.clickhouse_connect.get_client", connect)
+    if isinstance(count, Exception):
+        client.query.side_effect = count
+    else:
+        client.query.return_value.first_row = (count,)
+    runner = Mock(storage=storage)
+    runner.run.return_value = SimpleNamespace(run_id="test", status=run_status, message="")
+    monkeypatch.setattr(commands.RiceQuantSettings, "load", lambda *args, **kwargs: settings)
+    monkeypatch.setattr(commands, "runner_lock", lambda _: nullcontext())
+    monkeypatch.setattr(commands, "RiceQuantRunner", lambda _: runner)
+
+    target = "2026-12-11"
+    assert commands.main(["incremental", "--dataset", dataset, "--end", target, "--report-target-date", target]) == 0
+    response = json.loads(capsys.readouterr().out)
+    assert response["status"] == run_status
+    if expected_state is None:
+        assert "target_row_count" not in response
+    else:
+        expected = {"date": target, "status": expected_state}
+        if expected_state == "counted":
+            expected["rows"] = count
+        assert response["target_row_count"] == expected
+    if date_column:
+        connect.assert_called_once_with(
+            host=settings.database.host, port=settings.database.port, username=settings.database.user,
+            password=settings.database.password, database=settings.database.database, secure=settings.database.secure,
+            apply_server_timezone=True, connect_timeout=2, send_receive_timeout=12, query_retries=0,
+            autogenerate_session_id=False,
+        )
+        client.query.assert_called_once_with(
+            f"SELECT count() FROM {storage.db}.`{DATASET_SPECS[dataset].table}` "
+            f"WHERE `{date_column}` = '{target}' "
+            "SETTINGS max_execution_time = 10, timeout_before_checking_execution_speed = 0, timeout_overflow_mode = 'throw'"
+        )
+        client.close.assert_called_once_with()
+    else:
+        connect.assert_not_called()
+    assert ingestion_client.mock_calls == []
 
 
 def test_all_final_tables_are_plain_mergetree_and_have_explicit_keys():
