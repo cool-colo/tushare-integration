@@ -68,10 +68,10 @@ load_dingtalk_webhook() {
 
 # 发送钉钉通知，subject 为标题，content 为 Markdown 正文。
 notify_dingtalk() {
-  local subject="$1" content="$2"
+  local subject="$1" content="$2" failure_status="${3:-0}"
   if [[ -z "${DINGTALK_WEBHOOK:-}" ]]; then
     echo "[$(date '+%F %T')] No dingtalk webhook, skip notify: $subject"
-    return 0
+    return "$failure_status"
   fi
 
   local text body
@@ -79,7 +79,7 @@ notify_dingtalk() {
   # 用python构造JSON,避免正文里的引号/换行/反斜杠破坏payload
   if ! body="$(SUBJECT="$subject" TEXT="$text" python3 -c 'import json,os; print(json.dumps({"msgtype":"markdown","markdown":{"title":"牛 "+os.environ["SUBJECT"],"text":os.environ["TEXT"]}}))' 2>/dev/null)"; then
     echo "[$(date '+%F %T')] Failed to build dingtalk payload, skip notify: $subject"
-    return 0
+    return "$failure_status"
   fi
 
   local resp
@@ -88,6 +88,7 @@ notify_dingtalk() {
     echo "[$(date '+%F %T')] Sent dingtalk notify: $subject"
   else
     echo "[$(date '+%F %T')] DingTalk notification failed: $subject"
+    return "$failure_status"
   fi
 }
 

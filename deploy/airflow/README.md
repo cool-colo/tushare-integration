@@ -147,3 +147,25 @@ docker compose -f compose.yaml -f compose.real.yaml up -d --build
 需要分开镜像时可配置 `TUSHARE_BASIC_IMAGE`、`TUSHARE_DWD_IMAGE`、`TUSHARE_DWS_IMAGE`、`TUSHARE_DQC_IMAGE` 和 `RICEQUANT_DWD_IMAGE`。真实环境应配置独有的 `AIRFLOW_MARKET_DB_PASSWORD`、`AIRFLOW_MARKET_JWT_SECRET`、`AIRFLOW_MARKET_API_SECRET`。已有 crontab 和 Airflow 同时写同一个库会绕过 Airflow 的 Pool。生产切换时先停对应的旧调度入口，确认旧任务退出，再启用真实调度。
 
 如果需要从宿主机外访问真实环境，在 `.env.airflow-real` 中将 `AIRFLOW_MARKET_UI_LAN_IP` 设为宿主机网卡的内网 IP，然后重新应用 Compose 配置。Airflow 同时监听该地址和 `127.0.0.1`，端口由 `AIRFLOW_MARKET_UI_PORT` 指定。
+
+### Airflow 健康巡检与钉钉告警
+
+在宿主机用 cron 独立于 Airflow 运行巡检。脚本检查容器内的 `/api/v2/monitor/health`，即使 HTTP 返回 200，也要求元数据库、调度器、触发器和 DAG 解析器均为 `healthy`。连续 3 次异常后发钉钉，同一故障只告警一次；发送失败会在下一次异常时重试，恢复后清空状态并写日志，不发恢复通知。
+
+使用能访问 Docker、读取业务 `config.yaml` 并写入 `logs` 的账号。脚本优先使用环境变量 `DINGTALK_WEBHOOK`，否则读取 `config.yaml` 的 `dingtalk_webhook`（配置在别处时设置 `CONFIG_FILE`）。不要把 webhook 写进 crontab。需要 sudo 时使用 `USE_SUDO=1`，且该账号须已能非交互运行 Docker（`sudo -n`）；若已直接有 Docker 权限，去掉 `USE_SUDO=1`。
+
+用同一账号手动验证（生产路径按实际部署调整）：
+
+```sh
+cd /data/flc/code/prod_quant/tushare-integration
+USE_SUDO=1 /bin/bash scripts/check_airflow_health.sh
+echo "$?"
+```
+
+`0` 表示健康（或已有巡检运行），`1` 表示探测异常，其他非零值表示脚本运行错误。确认日志目录存在后，通过 `crontab -e` 添加：
+
+```cron
+* * * * * USE_SUDO=1 /bin/bash /data/flc/code/prod_quant/tushare-integration/scripts/check_airflow_health.sh >> /data/flc/code/prod_quant/tushare-integration/logs/airflow-health-cron.log 2>&1
+```
+
+默认探测 `market-airflow-real-api-server-1`，状态保存在 `logs/airflow-health`。可通过 `AIRFLOW_API_CONTAINER`、`AIRFLOW_HEALTH_STATE_DIR`、`AIRFLOW_HEALTH_FAILURE_THRESHOLD` 覆盖容器、状态目录和连续失败阈值；不同实例应使用不同状态目录。此巡检不检查具体 DAG 任务或数据是否准时完成，也不能在宿主机或 cron 自身宕机时发送告警。
