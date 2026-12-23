@@ -70,6 +70,8 @@ from ricequant_integration.transform import (
     ("dataset", "run_status", "count", "expected_state", "date_column"),
     [
         ("stock_securities_margin", "complete", 3540, "counted", "trading_date"),
+        ("stock_performance_forecast", "complete", 0, "counted", "info_date"),
+        ("stock_current_performance", "complete", 2, "counted", "info_date"),
         ("stock_connect_holding_details", "complete_with_gaps", 0, "counted", "trade_date"),
         ("fund_holdings", "complete", None, "not_applicable", None),
         ("stock_consensus_indicator", "complete", None, "not_applicable", None),

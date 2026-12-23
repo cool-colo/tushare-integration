@@ -309,6 +309,17 @@ class QualityValidationTest(unittest.TestCase):
         client.close.assert_called_once_with()
         self.assertEqual(manager.db_engine.mock_calls, [])
 
+    def test_ricequant_earnings_count_by_disclosure_not_period_end(self):
+        manager = DWDManager.__new__(DWDManager)
+        manager.settings = self._settings()
+        with mock.patch("tushare_integration.db_engine.clickhouse_connect.get_client") as connect:
+            client = connect.return_value
+            client.query.return_value.first_row = (0,)
+            for api in ("performance_forecast", "current_performance"):
+                table = f"dwd_ricequant_stock_{api}"
+                self.assertEqual(manager.count_target_rows(table, date(2026, 12, 11)), 0)
+                self.assertIn(f"WHERE info_date = '2026-12-11' AND sys_to = {FAR_FUTURE_TS_SQL}", client.query.call_args.args[0])
+
     def test_dwd_count_timeout_keeps_success_and_existing_date_proof(self):
         table = "dwd_ricequant_stock_securities_margin"
         target = date(2026, 12, 11)
@@ -337,6 +348,47 @@ class QualityValidationTest(unittest.TestCase):
             ),
             mock.call.count_target_rows(table, target),
         ])
+
+    def test_calendar_requires_continuous_open_versions_before_publication(self):
+        manager = DWDManager.__new__(DWDManager)
+        manager.settings = self._settings()
+        manager.db_engine = mock.Mock()
+        manager.db_engine.query_df.return_value = pd.DataFrame()
+        with (
+            mock.patch.object(manager, "ensure_source_tables"),
+            mock.patch.object(manager, "_replace_clickhouse_table_from_tmp") as publish,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Invalid SSE calendar coverage"):
+                manager.sync_table("dwd_trade_calendar", require_event_date=date(2026, 12, 17))
+            publish.assert_not_called()
+        sql = manager.db_engine.query_df.call_args.args[0]
+        self.assertIn("exchange = 'SSE' AND sys_to =", sql)
+        self.assertIn("countIf(event_date = '2026-12-17') = 1", sql)
+        self.assertIn("uniqExact(event_date)", sql)
+
+    def test_calendar_basic_checks_cannot_be_skipped_without_a_target(self):
+        manager = DWDManager.__new__(DWDManager)
+        manager.settings = self._settings()
+        manager.db_engine = mock.Mock()
+        manager.db_engine.query_df.return_value = pd.DataFrame()
+        with (
+            mock.patch.object(manager, "ensure_source_tables"),
+            mock.patch.object(manager, "_replace_clickhouse_table_from_tmp") as publish,
+            self.assertRaisesRegex(RuntimeError, "Invalid SSE calendar coverage"),
+        ):
+            manager.sync_table("dwd_trade_calendar", skip_validation=True)
+        publish.assert_not_called()
+
+    def test_sync_all_checks_calendar_before_dependents(self):
+        manager = DWDManager.__new__(DWDManager)
+        tables = ["dwd_ci_industry_member", "dwd_trade_calendar"]
+        with (
+            mock.patch.object(manager, "list_tables", return_value=tables),
+            mock.patch.object(manager, "sync_table", side_effect=RuntimeError("invalid calendar")) as sync,
+            self.assertRaisesRegex(RuntimeError, "invalid calendar"),
+        ):
+            manager.sync_all()
+        sync.assert_called_once_with("dwd_trade_calendar", validation_mode=None, skip_validation=False)
 
     def test_stock_limit_does_not_publish_without_the_required_event_date(self):
         table = "dwd_stock_limit"

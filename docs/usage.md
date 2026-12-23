@@ -31,7 +31,7 @@ spider_name基于正则全文匹配，例如stock/basic/*将运行所有stock/ba
 `fund/portfolio/fund_portfolio` 采集公募基金季度股票持仓，并保留ODS最新数据和原始版本。
 使用 `python main.py run job fund/portfolio --update-type full` 采集后，运行
 `python main.py dwd sync dwd_fund_portfolio --validation-mode strict` 发布DWD。
-公告可用日依赖已采集的SSE交易日历，完整口径和运行说明见[基金持仓](fund_portfolio.md)。
+公告可用日依赖已发布的 `dwd_trade_calendar`，完整口径和运行说明见[基金持仓](fund_portfolio.md)。
 
 ## 使用K8S
 
@@ -194,6 +194,10 @@ UPDATE_TYPE=full scripts/run_daily_market_jobs.sh
 | `dwd_stock_share_float` | 7 个自然日，按公告日分页 |
 | `dwd_fund_portfolio` | 重要基金名单，按公告日 `ann_date` 回扫 60 个自然日 |
 
+Airflow 另在工作日 21:00 启动 `dwd_stock_forecast`（业绩预告）和 `dwd_stock_express`（业绩快报），不改旧 Cron。`forecast_vip`、`express_vip` 按 `ann_date` 回扫含当天的 15 个自然日，每页 1000 条。手工重跑示例：`python main.py dwd sync-disclosure dwd_stock_forecast --as-of-date 2026-12-21`。
+
+报告期 `end_date` 不代表可见时间；使用 `ann_date` 后首个 SSE 开市日及实际入库版本窗口。同一股票、公告日、报告期和观察时刻存在不同内容时，RAW 保留候选，DWD 按 `_record_hash`、`_batch_id` 升序保留第一条完整记录。`conflict_count` 统计不同哈希数，`conflict_status` 为 `normal` 或 `hash_selected`。选中内容或候选数变化均开启新版本。哈希排序不代表来源真值，冲突可能涉及净利润等数值；严格策略可排除 `hash_selected`。不与米筐数据互补。
+
 自然日窗口包含批次开始的北京时间当天。20:00 后更新的当日分红可由下一次工作日回扫收录。基金持仓只要公告日在窗口内，即可采集较早报告期的数据。公告日超出窗口的历史修订由全量任务采集。
 
 以下示例配置 5 只宽基 ETF 和 5 只场外基金。
@@ -271,6 +275,8 @@ python main.py dwd sync dwd_stock_adj_factor --validation-mode strict
 ```shell
 scripts/run_pre_market_jobs.sh
 ```
+
+`dwd_stock_eod_price` 使用已发布的 `dwd_trade_calendar` 计算最早可用交易日。提前批只采集日历源数据，不构建 DWD 日历；首次运行前，或日历有修订时，需先同步 `dwd_trade_calendar`，并确保它覆盖最新行情日之后的首个上交所交易日。
 
 请由外部调度器先运行提前批，再运行 `scripts/run_daily_market_jobs.sh`。两个脚本默认共享锁文件，避免并发执行；可用 `PRE_JOBS_FILE`（或 `JOBS_FILE`）、`CONFIG_FILE`、镜像和日志相关环境变量覆盖默认配置。
 

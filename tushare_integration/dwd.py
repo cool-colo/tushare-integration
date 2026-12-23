@@ -16,10 +16,10 @@ from tushare_integration.storage import build_raw_schema
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DWD_SCHEMA_DIR = ROOT_DIR / "tushare_integration" / "schema" / "dwd"
 ODS_SCHEMA_DIR = ROOT_DIR / "tushare_integration" / "schema"
-FAR_FUTURE_TS_SQL = "toDateTime64('9999-12-31 00:00:00', 3)"
+FAR_FUTURE_TS_SQL = ClickhouseEngine.current_version_sql
 # Date32上限约2299-12-31,9999会被静默截断,故区间右端哨兵用Date32可表达的远期日
 FAR_FUTURE_DATE_SQL = "toDate32('2299-12-31')"
-CALENDAR_SOURCE_TABLE = "trade_cal"
+DWD_CALENDAR_TABLE = "dwd_trade_calendar"
 MIN_LAYER_TRADE_DATE = "2010-01-01"
 MIN_LAYER_TRADE_DATE_SQL = f"toDate32('{MIN_LAYER_TRADE_DATE}')"
 
@@ -94,9 +94,13 @@ class DWDManager:
 
     def count_target_rows(self, table_name: str, target: date) -> int | None:
         spec = self.load_spec(table_name)
-        if self.settings.database.db_type != "clickhouse" or spec.get("event_date_expr") not in {
-            "src.trading_date", "src.trade_date",
-        }:
+        if self.settings.database.db_type != "clickhouse":
+            return None
+        if spec.get("target_date_column") == "info_date":
+            column = "info_date"
+        elif spec.get("event_date_expr") in {"src.trading_date", "src.trade_date"}:
+            column = "event_date"
+        else:
             return None
         db_name = self.settings.database.db_name
         qualified = f"{_quote_column(db_name)}.{_quote_column(spec['name'])}"
@@ -106,7 +110,7 @@ class DWDManager:
         )
         with closing(engine.client) as client:
             result = client.query(
-                f"SELECT count() FROM {qualified} WHERE event_date = '{target.isoformat()}' "
+                f"SELECT count() FROM {qualified} WHERE {column} = '{target.isoformat()}' "
                 f"AND sys_to = {FAR_FUTURE_TS_SQL} "
                 "SETTINGS max_execution_time = 10, timeout_before_checking_execution_speed = 0, timeout_overflow_mode = 'throw'"
             )
@@ -232,7 +236,7 @@ class DWDManager:
         )
         return result
 
-    def _calendar_map_sql(self, source_table: str = CALENDAR_SOURCE_TABLE) -> str:
+    def _calendar_map_sql(self, source_table: str = DWD_CALENDAR_TABLE) -> str:
         db_name = self.settings.database.db_name
         if source_table == "ricequant_trading_calendar":
             calendar_source = f"""
@@ -241,14 +245,16 @@ class DWDManager:
             max(is_trading_day) AS is_open
         FROM {db_name}.ricequant_trading_calendar
         GROUP BY calendar_date"""
-        else:
+        elif source_table == DWD_CALENDAR_TABLE:
             calendar_source = f"""
         SELECT
-            cal_date AS calendar_date,
+            event_date AS calendar_date,
             max(is_open) AS is_open
         FROM {db_name}.{source_table}
-        WHERE exchange = 'SSE'
-        GROUP BY cal_date"""
+        WHERE exchange = 'SSE' AND sys_to = {FAR_FUTURE_TS_SQL}
+        GROUP BY event_date"""
+        else:
+            raise ValueError(f"Unsupported calendar source: {source_table}")
         return f"""
 calendar_map AS (
     SELECT
@@ -296,6 +302,9 @@ calendar_map AS (
             for column in business_key
             if column not in nullable_business_key
         ]
+        if spec.get("strict_version_keys"):
+            valid_key = " AND ".join(source_filters)
+            source_filters = [f"throwIf(NOT ({valid_key}), 'Missing business key in raw history') = 0"]
         if _schema_has_column(source_schema, "trade_date"):
             source_filters.append(f"{source_alias}.`trade_date` >= {MIN_LAYER_TRADE_DATE_SQL}")
         for extra_filter in spec.get("source_filters", []):
@@ -343,7 +352,7 @@ calendar_map AS (
         if spec.get("calendar_date_expr"):
             with_items.append(
                 self._calendar_map_sql(
-                    spec.get("calendar_source_table", CALENDAR_SOURCE_TABLE)
+                    spec.get("calendar_source_table", DWD_CALENDAR_TABLE)
                 )
             )
 
@@ -380,6 +389,21 @@ FROM (
         conflict_select = ""
         previous_time_select = ""
         conflict_filter = ""
+        window_source = f"{db_name}.{spec['source']['table_name']} {source_alias} WHERE {source_filter_sql}"
+        version_value = "_record_hash"
+        if spec.get("select_same_time_by_hash"):
+            observation = f"PARTITION BY {business_key_partition}, _ingest_time"
+            window_source = f"""(
+                SELECT {source_alias}.*, uniqExact(_record_hash) OVER ({observation}) AS _conflict_count
+                FROM {window_source}
+                QUALIFY row_number() OVER ({observation} ORDER BY _record_hash, _batch_id) = 1
+            ) {source_alias}"""
+            version_value = "tuple(_record_hash, _conflict_count)"
+        if spec.get("strict_version_keys"):
+            conflict_filter = (
+                f"WHERE throwIf({source_alias}._next_sys_from <= {source_alias}._ingest_time, "
+                "'Invalid observation interval') = 0"
+            )
         if detect_conflicts:
             window = f"""PARTITION BY {business_key_partition}
                 ORDER BY _ingest_time, _batch_id, _record_hash
@@ -412,16 +436,15 @@ FROM (
     FROM (
         SELECT
             {source_alias}.*,
-            lagInFrame(_record_hash) OVER (
+            lagInFrame({version_value}) OVER (
                 PARTITION BY {business_key_partition}
                 ORDER BY _ingest_time, _batch_id, _record_hash
                 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
             ) AS _prev_record_hash
             {previous_time_select}
-        FROM {db_name}.{spec['source']['table_name']} {source_alias}
-        WHERE {source_filter_sql}
+        FROM {window_source}
     ) {source_alias}
-    WHERE {source_alias}._prev_record_hash IS NULL OR {source_alias}._prev_record_hash != {source_alias}._record_hash
+    WHERE {source_alias}._prev_record_hash IS NULL OR {source_alias}._prev_record_hash != {version_value}
 ) {source_alias}
 {calendar_join}
 {conflict_filter}
@@ -648,9 +671,9 @@ on_or_after_map AS (
         WHERE in_date IS NOT NULL
     ) d
     ASOF LEFT JOIN (
-        SELECT 1 AS _jk, cal_date
-        FROM {db_name}.{CALENDAR_SOURCE_TABLE}
-        WHERE exchange = 'SSE' AND is_open = 1
+        SELECT 1 AS _jk, event_date AS cal_date
+        FROM {db_name}.{DWD_CALENDAR_TABLE}
+        WHERE exchange = 'SSE' AND sys_to = {FAR_FUTURE_TS_SQL} AND is_open = 1
     ) o
         ON o._jk = d._jk AND o.cal_date >= d.effective_date
 )"""
@@ -735,14 +758,14 @@ FROM dedup d
     def get_required_source_tables(self, spec: dict[str, Any]) -> list[str]:
         builder = spec.get("builder", "raw_versioned")
         if builder == "security_master":
-            return ["stock_basic_raw", "index_basic_raw", "fut_basic_raw", "etf_basic_raw", CALENDAR_SOURCE_TABLE]
+            return ["stock_basic_raw", "index_basic_raw", "fut_basic_raw", "etf_basic_raw", DWD_CALENDAR_TABLE]
         if builder == "business_interval":
-            return sorted({spec["source"]["table_name"], CALENDAR_SOURCE_TABLE})
+            return sorted({spec["source"]["table_name"], DWD_CALENDAR_TABLE})
 
         required_tables = [spec["source"]["table_name"]]
         if spec.get("calendar_date_expr"):
             required_tables.append(
-                spec.get("calendar_source_table", CALENDAR_SOURCE_TABLE)
+                spec.get("calendar_source_table", DWD_CALENDAR_TABLE)
             )
         return sorted(set(required_tables))
 
@@ -761,9 +784,13 @@ FROM dedup d
 
         missing_tables = sorted(set(required_tables) - set(existing_tables))
         if missing_tables:
+            calendar_hint = (
+                f" Build {DWD_CALENDAR_TABLE} before syncing {spec['name']}."
+                if DWD_CALENDAR_TABLE in missing_tables else ""
+            )
             raise ValueError(
                 f"Missing source tables for {spec['name']}: {', '.join(missing_tables)}. "
-                "Run the corresponding ODS ingestion first."
+                f"Run the corresponding ODS ingestion first.{calendar_hint}"
             )
 
     def create_table(self, table_name: str) -> None:
@@ -799,6 +826,24 @@ FROM dedup d
             db_engine.query(f"RENAME TABLE {qualified_tmp} TO {qualified_target}")
         else:
             db_engine.query(f"DROP TABLE IF EXISTS {qualified_tmp}")
+
+    @staticmethod
+    def _calendar_coverage_sql(table: str, target: date | None) -> str:
+        target_checks = ""
+        if target is not None:
+            target_checks = f"""
+               AND countIf(event_date = '{target}') = 1
+               AND countIf(event_date > '{target}' AND is_open = 1) > 0"""
+        return f"""
+            SELECT count() AS days
+            FROM {table}
+            WHERE exchange = 'SSE' AND sys_to = {FAR_FUTURE_TS_SQL}
+            HAVING countIf(is_open = 1) > 0
+               AND count() = uniqExact(event_date)
+               AND count() = dateDiff('day', min(event_date), max(event_date)) + 1
+               AND countIf(isNull(is_open)) = 0
+               AND countIf(is_open NOT IN (0, 1)) = 0{target_checks}
+        """
 
     def sync_table(
         self,
@@ -859,7 +904,12 @@ FROM dedup d
             for build_spec in build_specs:
                 db_engine.query(self._render_generic_sync_sql(build_spec, quarantine_tmp, quarantine=True))
 
-        if require_event_date is not None and event_row_requirement is None and db_engine.query_df(
+        if target_table == DWD_CALENDAR_TABLE:
+            coverage = db_engine.query_df(self._calendar_coverage_sql(f"{db_name}.{tmp_table}", require_event_date))
+            if coverage.empty:
+                period = f" for {require_event_date}" if require_event_date is not None else ""
+                raise RuntimeError(f"Invalid SSE calendar coverage{period}; publication aborted")
+        elif require_event_date is not None and event_row_requirement is None and db_engine.query_df(
             f"SELECT 1 FROM {db_name}.{tmp_table} WHERE event_date = '{require_event_date}' LIMIT 1"
         ).empty:
             raise RuntimeError(f"{target_table} has no data for {require_event_date}; publication aborted")
@@ -904,5 +954,5 @@ FROM dedup d
         validation_mode: ValidationMode | None = None,
         skip_validation: bool = False,
     ) -> None:
-        for table_name in self.list_tables():
+        for table_name in sorted(self.list_tables(), key=lambda name: name != DWD_CALENDAR_TABLE):
             self.sync_table(table_name, validation_mode=validation_mode, skip_validation=skip_validation)

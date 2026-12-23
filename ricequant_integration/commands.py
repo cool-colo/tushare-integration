@@ -26,6 +26,7 @@ from ricequant_integration.data_gaps import CAPITAL_FLOW_DATASET, gap_records
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.state import StateStore
 from ricequant_integration.specs import DATASET_SPECS
+from ricequant_integration.earnings_sources import EARNINGS_FIELDS
 
 
 SHUTDOWN_SIGNALS = (
@@ -84,7 +85,7 @@ def _target_row_count(storage: RiceQuantStorage, dataset: str, target: date) -> 
 
 
 def _coverage_keys(dataset, target, settings):
-    if dataset in {"stock_daily", "stock_minute", CAPITAL_FLOW_DATASET, "tick", "stock_connect_holding_details"}:
+    if dataset in {*EARNINGS_FIELDS, "stock_daily", "stock_open_auction", "stock_minute", CAPITAL_FLOW_DATASET, "tick", "stock_connect_holding_details"}:
         return (target.isoformat(),)
     if dataset in {"option_daily", "option_contract_property"}:
         return (target.strftime("%Y-%m"),)

@@ -257,6 +257,8 @@ class TushareIntegrationDataPipeline(BasePipeline):
         self.db_engine.insert(self.raw_table_name, schema=self.raw_schema, data=raw_data)
 
         if (primary_key := self.schema.get("primary_key", None)) is not None and len(primary_key) > 0:
+            if self.table_name in {"forecast", "express"}:
+                latest_data = latest_data.sort_values("_record_hash", ascending=False)
             latest_data = latest_data.drop_duplicates(subset=primary_key, keep="last")
             self.db_engine.upsert(self.table_name, schema=self.latest_schema, data=latest_data)
         else:

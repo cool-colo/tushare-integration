@@ -32,7 +32,11 @@ FAR_FUTURE_TS = "toDateTime64('9999-12-31 00:00:00', 3)"
 FAR_FUTURE_DATE = "toDate32('2299-12-31')"
 VALIDATION_SYSTEM_ERROR = "VALIDATION_SYSTEM_ERROR"
 DWD_EVENT_ROW_COUNT = "dwd_event_row_count"
-STRICT_DWD_TABLES = {"dwd_stock_margin_trading", "dwd_ricequant_stock_securities_margin"}
+STRICT_DWD_TABLES = {
+    "dwd_stock_margin_trading", "dwd_ricequant_stock_securities_margin",
+    "dwd_stock_forecast", "dwd_stock_express",
+    "dwd_ricequant_stock_performance_forecast", "dwd_ricequant_stock_current_performance",
+}
 TRADE_VALIDATION_MIN_DATE_SQL = "toDate32('2010-01-01')"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DWD_SCHEMA_DIR = ROOT_DIR / "tushare_integration" / "schema" / "dwd"
@@ -1001,7 +1005,7 @@ class QualityManager:
                 table_name, db_name, target_table_name, qualified, validation_filter
             )
         rules = [
-            self._row_count_rule(qualified, validation_filter),
+            *([] if spec.get("allow_empty") else [self._row_count_rule(qualified, validation_filter)]),
             self._required_columns_rule(
                 db_name,
                 target_table_name,
@@ -1430,6 +1434,41 @@ class QualityManager:
         validation_filter: str | None = None,
     ) -> list[ValidationRule]:
         rules: list[ValidationRule] = []
+        if table_name in {"dwd_stock_forecast", "dwd_stock_express"}:
+            rules.append(ValidationRule(
+                rule_id="earnings_disclosure_identity_and_dates",
+                description="Earnings retain the report period and become visible after this announcement",
+                severity="BLOCKER",
+                issue_count_sql=f"SELECT count() AS issue_count FROM {qualified} "
+                "WHERE empty(trimBoth(ts_code)) OR instrument_id != concat('stock:', ts_code) "
+                "OR source_code != ts_code OR ann_date <= toDate32('1970-01-01') "
+                "OR end_date <= toDate32('1970-01-01') OR event_date != end_date "
+                "OR available_trade_date <= ann_date OR conflict_count IS NULL OR conflict_count < 1 "
+                "OR conflict_status IS NULL OR conflict_status != if(conflict_count > 1, 'hash_selected', 'normal')",
+            ))
+            for metric, expression in (
+                ("rows", "count()"), ("stocks", "uniqExact(ts_code)"),
+                ("current_rows", f"countIf(sys_to = {FAR_FUTURE_TS})"),
+            ):
+                rules.append(ValidationRule(
+                    rule_id=f"earnings_hash_selected_{metric}", severity="WARN",
+                    description=f"Same-time earnings candidates selected by hash: {metric}",
+                    issue_count_sql=f"SELECT {expression} AS issue_count FROM {qualified} WHERE conflict_count > 1",
+                ))
+        if table_name in {"dwd_ricequant_stock_performance_forecast", "dwd_ricequant_stock_current_performance"}:
+            rules.extend([
+                ValidationRule(
+                    rule_id="earnings_disclosure_dates", severity="BLOCKER",
+                    description="Preserve RiceQuant report period and strict post-announcement availability",
+                    issue_count_sql=f"SELECT count() AS issue_count FROM {qualified} WHERE event_date != end_date "
+                    "OR info_date <= toDate32('1970-01-01') OR end_date <= toDate32('1970-01-01') "
+                    "OR available_trade_date <= info_date OR instrument_id != concat('stock:', order_book_id)",
+                ),
+                ValidationRule(
+                    rule_id="earnings_missing_calendar", severity="WARN", description="Missing next RiceQuant session",
+                    issue_count_sql=f"SELECT count() AS issue_count FROM {qualified} WHERE availability_basis = 'missing_calendar_date'",
+                ),
+            ])
         if table_name == "dwd_stock_suspend":
             rules.append(ValidationRule(
                 rule_id="suspend_event_identity", description="停复牌类型分别保留且事件日期与来源一致",

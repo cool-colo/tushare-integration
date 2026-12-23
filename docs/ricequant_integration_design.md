@@ -81,6 +81,9 @@ DWD/DWS 血缘。
 | `ricequant_index_weight` | `index_id, snapshot_date, component_id` | 指数、月 |
 | `ricequant_index_weight_ex` | `index_id, trading_date, component_id` | 指数、月 |
 | `ricequant_stock_daily` | `trading_date, order_book_id` | 交易日 |
+| `ricequant_stock_open_auction` | `trading_date, order_book_id` | 交易日 |
+| `ricequant_stock_performance_forecast` | `order_book_id, info_date, end_date, forecast_description` | 公告日 |
+| `ricequant_stock_current_performance` | `order_book_id, info_date, end_date` | 公告日 |
 | `ricequant_stock_minute` | `trading_date, order_book_id, datetime` | 交易日 |
 | `ricequant_stock_ex_factor` | `order_book_id, ex_date` | 股票 |
 | `ricequant_stock_split` | `order_book_id, ex_dividend_date, book_closure_date` | 股票 |
@@ -333,6 +336,29 @@ Tick 默认开启且可能消耗较多额度，可通过 `RICEQUANT_INCLUDE_TICK
 普通股票分钟线（`stock_minute`）的日常增量从最后完成日期的下一交易日开始，不自动重拉已完成日期；源数据修订可用显式起止日期补采。分钟资金流的回扫和历史缺口重试不受此规则影响。
 
 股票日线（`stock_daily`）日常增量保留原 7 个自然日的覆盖检查窗口：跳过已记录为完整发布的交易日，补采缺日或续跑未完成的交易日。已发布日期仍可通过显式指定日期的补采刷新。
+
+**业绩预告与快报**：`stock_performance_forecast`、`stock_current_performance` 分别调用 `performance_forecast` 和 `current_performance`。按自然日查询当日沪深北 A 股池（单独启用北交所，排除 B 股），只保留 `info_date` 等于请求日的记录。接口返回截至查询日的最近报告，不能还原完整修订历史。预告的 `forecast_description` 区分累计收入、利润等口径。源指标保留原单位与 NULL，不与 Tushare 换算或互补。
+
+首次日常任务只查询目标日，以后回扫最近 7 个自然日并补停跑缺口。全市场按 `financial_batch_size`（默认 20）分批，配额暂停后按当日证券池校验断点。零公告可完成，但不清空已有非空分区。历史下限为 `financial_start_date`（默认 2015-01-01）；`bootstrap` 跳过已完成日，`backfill` 或显式 `--start` 可刷新，不推进日常进度。例：`python -m ricequant_integration --config ricequant.yaml backfill --dataset stock_current_performance --start 2025-02-28 --end 2025-02-28`。
+
+两张同名 `dwd_` 前缀表以 `end_date` 为报告期，按米筐日历取公告日后首个交易日，可早于报告期末。缺下一交易日则可用日为 NULL 并告警。`rice_create_tm` 为米筐创建时间，不是可用时间；`sys_from` 为本地实际观察时间，仅表示当前值。
+
+**股票开盘集合竞价（`stock_open_auction`，仅 ODS）** 使用 `get_open_auction_info` 读取撮合后的 Level 1 快照。
+按米筐交易日和当日 `all_instruments(type="CS")` 快照选择沪深股票，排除 200、900 开头的 B 股。
+按 `stock_daily_batch_size` 分批，起止日期均为当日。每股每天最多一行，保留源 `datetime`（上海时区、毫秒精度），
+不固定为 09:25，也不把快照时间当成入库或策略可用时间。价格、成交量额、五档量价等 31 个字段按源单位写入
+`Nullable(Float64)`，不复权、不换算、不用其他行情填补 NULL 或零值。部分证券无返回时记录缺失数量，
+不合成停牌行；空池、空批、字段不符、日期错位、非请求证券或重复键均阻止替换正式日分区。
+
+首次无 `--start` 的 `incremental` 只从目标日开始，后续检查最近 7 个自然日和停跑期间的缺口，跳过已完成日。
+`daily_progress` 独立记录日常扫描边界；未完成日按股票池哈希和最后一只已处理证券续传，股票池变化时重建暂存分区。
+`bootstrap` 跳过已完成日，`backfill` 或显式起止日期的 `incremental` 可刷新已完成日，均不推进日常边界。
+`stock_open_auction_start_date` 默认 `2015-01-01`，是配置下限，不代表所有证券或账号都能取得该日起的历史。
+
+```bash
+python -m ricequant_integration --config ricequant.yaml bootstrap --dataset stock_open_auction --start 2015-01-05 --end 2015-01-06
+python -m ricequant_integration --config ricequant.yaml backfill --dataset stock_open_auction --start 2026-12-21 --end 2026-12-21
+```
 
 wrapper 的标准输出、错误堆栈和最终退出码写入
 `logs/ricequant-incremental-cron-YYYYMMDD.log`；底层任务仍保留自己的

@@ -39,6 +39,8 @@ def test_ricequant_incremental_script_schedules_every_default_dataset():
         "trading_calendar",
         "instruments",
         "stock_securities_margin",
+        "stock_open_auction",
+        "stock_performance_forecast", "stock_current_performance",
         "stock_capital_flow_minute",  # Opt-in through RICEQUANT_INCLUDE_CAPITAL_FLOW.
         "stock_factor_daily",  # Opt-in through RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY.
         "stock_consensus_indicator",  # Opt-in through RICEQUANT_INCLUDE_CONSENSUS.

@@ -13,7 +13,7 @@ from tushare_integration import v2_scalar_extensions as v2_ext
 from tushare_integration import v2_direct_scalars as v2_direct
 from tushare_integration import v2_share_action
 from tushare_integration.db_engine import ClickhouseEngine, DatabaseEngineFactory
-from tushare_integration.dwd import DWDManager, FAR_FUTURE_TS_SQL, MIN_LAYER_TRADE_DATE_SQL
+from tushare_integration.dwd import DWD_CALENDAR_TABLE, DWDManager, FAR_FUTURE_TS_SQL, MIN_LAYER_TRADE_DATE_SQL
 from tushare_integration.factor_mapping import (
     DEFAULT_FACTOR_MAPPING_CSV,
     FACTOR_MAPPING_CSV_CANDIDATES as DEFAULT_FACTOR_MAPPING_CSV_CANDIDATES,
@@ -2157,7 +2157,7 @@ SETTINGS max_insert_threads = 1, max_compress_block_size = 65536,
             instruments_sql = ", ".join(ClickhouseEngine.quote_string(value) for value in instruments)
         referenced_columns = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", sql))
         for table in dict.fromkeys(STOCK_FACTOR_WIDE_V2_SOURCES):
-            if table in {"dwd_index_eod_price", "dwd_index_weight", "trade_cal"}:
+            if table in {"dwd_index_eod_price", "dwd_index_weight", DWD_CALENDAR_TABLE}:
                 continue
             manager = dwd if table.startswith("dwd_") else self
             columns = manager.build_schema(manager.load_spec(table))["columns"]
@@ -2599,7 +2599,7 @@ FROM quarter_candidates
         if spec.get("builder") == "stock_cashflow_quarter":
             return [STOCK_CASHFLOW_QUARTER_SOURCE]
         if spec.get("builder") == "stock_main_business":
-            return ["dwd_stock_main_business", "dwd_stock_income", "trade_cal"]
+            return ["dwd_stock_main_business", "dwd_stock_income", DWD_CALENDAR_TABLE]
         return []
 
     def ensure_source_tables(self, spec: dict[str, Any]) -> None:

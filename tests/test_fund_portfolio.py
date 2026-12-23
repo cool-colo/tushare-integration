@@ -327,7 +327,7 @@ class FundPortfolioTest(unittest.TestCase):
         spec = manager.load_spec("dwd_fund_portfolio")
         columns = {column["name"]: column for column in manager.build_schema(spec)["columns"]}
         sql = manager.render_sync_sql("dwd_fund_portfolio")
-        self.assertEqual(manager.get_required_source_tables(spec), ["fund_portfolio_raw", "trade_cal"])
+        self.assertEqual(manager.get_required_source_tables(spec), ["dwd_trade_calendar", "fund_portfolio_raw"])
         for key in ("ts_code", "ann_date", "end_date", "symbol"):
             self.assertFalse(columns[key].get("nullable", False))
         for measure in ("mkv", "amount", "stk_mkv_ratio", "stk_float_ratio"):

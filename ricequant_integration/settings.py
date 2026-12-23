@@ -30,6 +30,7 @@ class RiceQuantSettings:
     history_start_date: str = "1990-01-01"
     index_weights_ex_start_date: str = "2015-01-01"
     stock_daily_start_date: str = "2015-01-01"
+    stock_open_auction_start_date: str = "2015-01-01"
     stock_minute_start_date: str = "2020-01-01"
     stock_capital_flow_minute_start_date: str = "2015-01-01"
     stock_factor_daily_start_date: str = FACTOR_HISTORY_START
@@ -99,6 +100,7 @@ class RiceQuantSettings:
             "history_start_date",
             "index_weights_ex_start_date",
             "stock_daily_start_date",
+            "stock_open_auction_start_date",
             "stock_minute_start_date",
             "stock_capital_flow_minute_start_date",
             "stock_factor_daily_start_date", "stock_factor_daily_batch_size", "stock_factor_daily_enabled_factors",
@@ -142,6 +144,9 @@ class RiceQuantSettings:
             ),
             stock_daily_start_date=str(
                 raw.get("stock_daily_start_date", "2015-01-01")
+            ),
+            stock_open_auction_start_date=str(
+                raw.get("stock_open_auction_start_date", "2015-01-01")
             ),
             stock_minute_start_date=str(
                 raw.get("stock_minute_start_date", "2020-01-01")

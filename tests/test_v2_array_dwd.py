@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tushare_integration.dwd import DWDManager
+from tushare_integration.dwd import DWDManager, FAR_FUTURE_TS_SQL
 from tushare_integration.quality import QualityManager
 from tushare_integration.storage import build_raw_schema
 
@@ -77,13 +77,18 @@ class ArrayDWDTest(unittest.TestCase):
         self.manager.settings.database.db_name = "default"
 
     def execute(self, tables, statements, *, calendar=True, fails=False):
-        sql = ["CREATE TABLE trade_cal (exchange String,cal_date Date32,is_open Int64) ENGINE=Memory;"]
+        calendar_spec = self.manager.load_spec("dwd_trade_calendar")
+        sql = [ddl("dwd_trade_calendar", self.manager.build_schema(calendar_spec))]
         if calendar:
-            sql.append(
-                "INSERT INTO trade_cal VALUES ('SSE','2026-11-20',1),('SSE','2026-11-20',1),"
-                "('SSE','2026-11-21',0),('SSE','2026-11-22',0),('SSE','2026-11-23',1),"
-                "('SSE','2026-11-24',1),('SSE','2026-11-25',1);"
-            )
+            sql.extend([
+                "INSERT INTO dwd_trade_calendar (exchange,event_date,is_open,sys_to) "
+                "SELECT 'SSE',toDate32('2026-11-20') + number,number NOT IN (1, 2),"
+                f"{FAR_FUTURE_TS_SQL} FROM numbers(6);",
+                insert("dwd_trade_calendar", exchange="SSE", event_date="2026-11-21",
+                       is_open=1, sys_to="2026-11-22 00:00:00"),
+                "INSERT INTO dwd_trade_calendar (exchange,event_date,is_open,sys_to) "
+                f"SELECT 'SZSE',toDate32('2026-11-22'),1,{FAR_FUTURE_TS_SQL};",
+            ])
         for table in tables:
             spec = self.manager.load_spec(table)
             sql.extend(
@@ -121,7 +126,7 @@ class ArrayDWDTest(unittest.TestCase):
             )
         if fails:
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Missing SSE next trading day", result.stderr)
+            self.assertIn(fails if isinstance(fails, str) else "Missing SSE next trading day", result.stderr)
             return []
         self.assertEqual(result.returncode, 0, result.stderr[:4000])
         return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
@@ -143,6 +148,59 @@ class ArrayDWDTest(unittest.TestCase):
         )
         values.update(changes)
         return insert(raw, **values)
+
+    def test_earnings_same_instant_selection_and_count_changes(self):
+        for api in ("forecast", "express"):
+            table = f"dwd_stock_{api}"
+            def observation(day, digest, batch):
+                return insert(f"{api}_raw", ts_code="600588.SH", ann_date="2026-11-21", end_date="2026-12-31",
+                              _record_hash=digest, _batch_id=batch, _source="tushare", _ingest_time=f"2026-11-{day} 18:00:00")
+
+            warnings = QualityManager()._dwd_business_rules(table, table)
+            rows = self.execute([table], [
+                observation(21, "b", "0"), observation(21, "a", "2"), observation(21, "a", "1"),
+                observation(22, "a", "3"), observation(23, "a", "4"), observation(24, "c", "5"),
+                self.manager.render_sync_sql(table) + ";",
+                f"SELECT source_batch_id, conflict_count, conflict_status, available_trade_date, toDayOfMonth(sys_to) AS closed "
+                f"FROM {table} ORDER BY sys_from FORMAT JSONEachRow;",
+                *(rule.issue_count_sql + " FORMAT JSONEachRow;" for rule in warnings),
+            ])
+            self.assertEqual([row["source_batch_id"] for row in rows[:3]], ["1", "3", "5"])
+            self.assertEqual([int(row["conflict_count"]) for row in rows[:3]], [2, 1, 1])
+            self.assertEqual(rows[0]["conflict_status"], "hash_selected")
+            self.assertEqual(rows[0]["available_trade_date"], "2026-11-23")
+            self.assertEqual([row["closed"] for row in rows[:2]], [22, 24])
+            self.assertEqual([int(row["issue_count"]) for row in rows[3:]], [0, 1, 1, 0])
+            self.execute([table], [observation(21, "a", "1"), self.manager.render_sync_sql(table) + ";"], calendar=False, fails=True)
+            for value, message in ((None, "Missing business key"), ("1970-01-01", "Invalid earnings date")):
+                self.execute([table], [
+                    insert(f"{api}_raw", ts_code="600588.SH", ann_date="2026-11-21", end_date=value,
+                           _record_hash="a", _batch_id="b", _ingest_time="2026-11-21 18:00:00"),
+                    self.manager.render_sync_sql(table) + ";",
+                ], fails=message)
+
+    def test_ricequant_earnings_only_use_their_own_calendar(self):
+        from ricequant_integration.schema import TABLE_SCHEMAS
+
+        for api in ("performance_forecast", "current_performance"):
+            source = f"ricequant_stock_{api}"
+            table = "dwd_" + source
+            extra = {"forecast_description": "累计利润"} if api == "performance_forecast" else {}
+            rows = self.execute([], [
+                TABLE_SCHEMAS[source].create_sql("default") + ";",
+                ddl(table, self.manager.build_schema(self.manager.load_spec(table))),
+                "CREATE TABLE ricequant_trading_calendar(calendar_date Date32,is_trading_day UInt8) ENGINE=Memory;",
+                "INSERT INTO ricequant_trading_calendar VALUES ('2026-11-21',1),('2026-11-22',1);",
+                *(insert(source, order_book_id="920006.BJSE", info_date=day, end_date="2026-12-31", **extra,
+                         _source="ricequant", _ingest_time="2026-11-24 08:10:00", _batch_id="1", _record_hash="a")
+                  for day in ("2026-11-21", "2026-11-22")),
+                self.manager.render_sync_sql(table) + ";",
+                f"SELECT available_trade_date,availability_basis,event_date FROM {table} ORDER BY info_date FORMAT JSONEachRow;",
+            ])
+            self.assertEqual(rows[0]["available_trade_date"], "2026-11-22")
+            self.assertEqual(rows[0]["event_date"], "2026-12-31")
+            self.assertIsNone(rows[1]["available_trade_date"])
+            self.assertEqual(rows[1]["availability_basis"], "missing_calendar_date")
 
     def test_holders_preserve_entities_revisions_nulls_and_weekend_visibility(self):
         table = "dwd_stock_top10_holders"

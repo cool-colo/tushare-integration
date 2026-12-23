@@ -1,0 +1,52 @@
+id: 3114
+api_name: current_performance
+name: ricequant_stock_current_performance
+comment: 米筐A股业绩快报；按公告日采集的源当前值
+dependencies: []
+primary_key: [order_book_id, info_date, end_date]
+indexes: []
+columns:
+  - {name: order_book_id, data_type: str, length: 32, comment: 米筐证券代码}
+  - {name: info_date, data_type: date, comment: 公告日}
+  - {name: end_date, data_type: date, comment: 报告期末}
+  - {name: rice_create_tm, data_type: datetime, nullable: true, comment: 米筐创建时间；非可用时间}
+  - {name: operating_revenue, data_type: float, nullable: true, comment: 米筐原值 operating_revenue}
+  - {name: gross_profit, data_type: float, nullable: true, comment: 米筐原值 gross_profit}
+  - {name: operating_profit, data_type: float, nullable: true, comment: 米筐原值 operating_profit}
+  - {name: total_profit, data_type: float, nullable: true, comment: 米筐原值 total_profit}
+  - {name: np_parent_owners, data_type: float, nullable: true, comment: 米筐原值 np_parent_owners}
+  - {name: net_profit_cut, data_type: float, nullable: true, comment: 米筐原值 net_profit_cut}
+  - {name: net_operate_cashflow, data_type: float, nullable: true, comment: 米筐原值 net_operate_cashflow}
+  - {name: total_assets, data_type: float, nullable: true, comment: 米筐原值 total_assets}
+  - {name: se_parent_owners, data_type: float, nullable: true, comment: 米筐原值 se_parent_owners}
+  - {name: se_without_minority, data_type: float, nullable: true, comment: 米筐原值 se_without_minority}
+  - {name: total_shares, data_type: float, nullable: true, comment: 米筐原值 total_shares}
+  - {name: basic_eps, data_type: float, nullable: true, comment: 米筐原值 basic_eps}
+  - {name: eps_weighted, data_type: float, nullable: true, comment: 米筐原值 eps_weighted}
+  - {name: eps_cut_epscut, data_type: float, nullable: true, comment: 米筐原值 eps_cut_epscut}
+  - {name: eps_cut_weighted, data_type: float, nullable: true, comment: 米筐原值 eps_cut_weighted}
+  - {name: roe, data_type: float, nullable: true, comment: 米筐原值 roe}
+  - {name: roe_weighted, data_type: float, nullable: true, comment: 米筐原值 roe_weighted}
+  - {name: roe_cut, data_type: float, nullable: true, comment: 米筐原值 roe_cut}
+  - {name: roe_cut_weighted, data_type: float, nullable: true, comment: 米筐原值 roe_cut_weighted}
+  - {name: net_operate_cashflow_per_share, data_type: float, nullable: true, comment: 米筐原值 net_operate_cashflow_per_share}
+  - {name: equity_per_share, data_type: float, nullable: true, comment: 米筐原值 equity_per_share}
+  - {name: operating_revenue_yoy, data_type: float, nullable: true, comment: 米筐原值 operating_revenue_yoy}
+  - {name: gross_profit_yoy, data_type: float, nullable: true, comment: 米筐原值 gross_profit_yoy}
+  - {name: operating_profit_yoy, data_type: float, nullable: true, comment: 米筐原值 operating_profit_yoy}
+  - {name: total_profit_yoy, data_type: float, nullable: true, comment: 米筐原值 total_profit_yoy}
+  - {name: np_parent_minority_pany_yoy, data_type: float, nullable: true, comment: 米筐原值 np_parent_minority_pany_yoy}
+  - {name: ne_t_minority_ty_yoy, data_type: float, nullable: true, comment: 米筐原值 ne_t_minority_ty_yoy}
+  - {name: net_operate_cash_flow_yoy, data_type: float, nullable: true, comment: 米筐原值 net_operate_cash_flow_yoy}
+  - {name: total_assets_to_opening, data_type: float, nullable: true, comment: 米筐原值 total_assets_to_opening}
+  - {name: se_without_minority_to_opening, data_type: float, nullable: true, comment: 米筐原值 se_without_minority_to_opening}
+  - {name: basic_eps_yoy, data_type: float, nullable: true, comment: 米筐原值 basic_eps_yoy}
+  - {name: eps_weighted_yoy, data_type: float, nullable: true, comment: 米筐原值 eps_weighted_yoy}
+  - {name: eps_cut_yoy, data_type: float, nullable: true, comment: 米筐原值 eps_cut_yoy}
+  - {name: eps_cut_weighted_yoy, data_type: float, nullable: true, comment: 米筐原值 eps_cut_weighted_yoy}
+  - {name: roe_yoy, data_type: float, nullable: true, comment: 米筐原值 roe_yoy}
+  - {name: roe_weighted_yoy, data_type: float, nullable: true, comment: 米筐原值 roe_weighted_yoy}
+  - {name: roe_cut_yoy, data_type: float, nullable: true, comment: 米筐原值 roe_cut_yoy}
+  - {name: roe_cut_weighted_yoy, data_type: float, nullable: true, comment: 米筐原值 roe_cut_weighted_yoy}
+  - {name: net_operate_cash_flow_per_share_yoy, data_type: float, nullable: true, comment: 米筐原值 net_operate_cash_flow_per_share_yoy}
+  - {name: net_asset_psto_opening, data_type: float, nullable: true, comment: 米筐原值 net_asset_psto_opening}

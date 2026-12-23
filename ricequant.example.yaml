@@ -19,6 +19,7 @@ consensus_report_ranges: [0, 3]
 # source-supported index set and starts from this date.
 index_weights_ex_start_date: "2015-01-01"
 stock_daily_start_date: "2015-01-01"
+stock_open_auction_start_date: "2015-01-01"
 stock_minute_start_date: "2020-01-01"
 stock_capital_flow_minute_start_date: "2015-01-01"
 stock_factor_daily_start_date: "2015-01-05"

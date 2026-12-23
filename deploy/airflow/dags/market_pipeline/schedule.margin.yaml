@@ -1,18 +1,5 @@
 enabled_tasks:
-  - tushare.ods.stock__basic__stock_basic
-  - tushare.ods.stock__basic__trade_cal
-  - tushare.ods.stock__basic__stock_st
-  - tushare.ods.stock__margin__margin_detail
-  - tushare.ods.stock__quotes__adj_factor
-  - tushare.ods.stock__quotes__daily
-  - tushare.ods.stock__quotes__stk_limit
-  - tushare.dwd.dwd_stock_margin_trading
-  - tushare.dwd.dwd_stock_adj_factor
-  - tushare.dwd.dwd_stock_eod_price
-  - tushare.dwd.dwd_stock_limit
-  - tushare.dwd.dwd_stock_st
-  - tushare.dwd.dwd_stock_research_report
-  - tushare.dwd.dwd_stock_research_report__morning
+  - tushare
   - ricequant
 
 dwd_require_event_rows_over:
@@ -50,47 +37,73 @@ tushare:
   research_report_refresh:
     evening: "21:20"
     morning: "09:30"
+  paused_daily: [stock/margin/slb_len_mm, stock/margin/slb_sec_detail, stock/margin/slb_sec]
+  suspend_refresh:
+    published: ["08:03", "08:58", "09:23", "09:38", "10:33", "11:47", "13:13", "16:03", "21:03", "21:28"]
+    delay_minutes: 5
   crawl_dependencies:
+    index/quotes/index_weight: [index/basic/index_basic]
+    index/sw/index_member: [index/sw/index_classify]
     stock/special/hk_hold: [stock/basic/trade_cal]
     stock/special/hm_detail: [stock/basic/trade_cal]
-  default: ["20:00", weekday, project evening schedule]
+  default: ["20:30", weekday, "pending verification: legacy incremental cron"]
   slots:
     - time: "08:00"
       rule: weekday
-      source: deploy/tushare-integration/values.yaml
-      tasks: [stock/basic/stock_basic, stock/basic/trade_cal, index/basic/index_basic, future/basic/fut_basic]
+      source: "pending verification: morning prerequisites"
+      tasks: [stock/basic/stock_basic, stock/basic/trade_cal, future/basic/fut_basic, fund/basic/etf_basic, fund/basic/etf_index]
     - time: "08:05"
       rule: previous_session
       source: "Tushare table supplied by operator: next session 08:00"
       tasks: [stock/special/hk_hold]
-    - time: "09:10"
+    - time: "08:45"
       rule: session
-      source: operator schedule
-      tasks: [stock/quotes/stk_limit]
+      source: "Tushare 491: 08:40"
+      tasks: [fund/quotes/etf_limit]
     - time: "09:06"
       rule: previous_session
       source: operator schedule
       tasks: [stock/margin/margin_detail]
+    - time: "09:10"
+      rule: session
+      source: "Tushare 183: around 09:00"
+      tasks: [stock/quotes/stk_limit]
     - time: "09:10"
       rule: previous_session
       source: https://tushare.pro/document/2?doc_id=58
       tasks: [stock/margin/margin]
     - time: "09:21"
       rule: session
-      source: operator schedule
+      source: "Tushare 28 and 397: 09:20; operator schedule"
       tasks: [stock/quotes/adj_factor, stock/basic/stock_st]
+    - time: "09:25"
+      rule: session
+      source: "Tushare 398: 09:20"
+      tasks: [stock/basic/stock_hsgt]
     - time: "16:00"
       rule: session
-      source: existing daily cron
+      source: "Tushare 27: by 16:00; 108: by 17:00; operator schedule"
       tasks: [stock/quotes/daily]
     - time: "17:05"
       rule: session
       source: "https://tushare.pro/document/2?doc_id=32; supplied fund_adj time"
       tasks: [stock/quotes/daily_basic, fund/quotes/fund_adj]
     - time: "17:05"
-      rule: friday
-      source: "Tushare table supplied by operator: Friday 15:00–17:00"
+      rule: last_week_session
+      source: "Tushare 144: last session; 108: 15:00–17:00"
       tasks: [stock/quotes/weekly]
+    - time: "17:05"
+      rule: session
+      source: "Tushare 399: 17:00"
+      tasks: [stock/quotes/stk_ah_comparison]
+    - time: "18:05"
+      rule: weekday
+      source: "Tushare 94: 18:00"
+      tasks: [index/basic/index_basic]
+    - time: "18:35"
+      rule: session
+      source: "Tushare 327: 18:30"
+      tasks: [index/sw/sw_daily]
     - time: "18:15"
       rule: session
       source: https://tushare.pro/document/2?doc_id=95
@@ -103,6 +116,22 @@ tushare:
       rule: session
       source: "Tushare table supplied by operator: 20:00"
       tasks: [stock/market/top_list, stock/market/top_inst]
+    - time: "20:05"
+      rule: session
+      source: "Tushare 48: 18:00–20:00"
+      tasks: [stock/quotes/hsgt_top10]
+    - time: "21:00"
+      rule: weekday
+      source: "operator schedule: earnings disclosures"
+      tasks: [stock/financial/forecast, stock/financial/express]
+    - time: "21:05"
+      rule: weekday
+      source: "Tushare 103: 20:00–21:00"
+      tasks: [stock/financial/dividend]
+    - time: "22:05"
+      rule: session
+      source: "Tushare 365: 17:00 and 22:00"
+      tasks: [stock/quotes/stk_week_month_adj]
   dwd: [
     dwd_trade_calendar, dwd_stock_eod_price, dwd_stock_adj_factor,
     dwd_index_eod_price, dwd_future_eod_price, dwd_etf_eod_price, dwd_etf_adj_factor,
@@ -110,6 +139,7 @@ tushare:
     dwd_ci_industry_member, dwd_index_weight, dwd_security_master, dwd_stock_daily_basic,
     dwd_stock_eod_quote_metrics, dwd_stock_limit, dwd_stock_st, dwd_stock_financial_indicator,
     dwd_stock_income, dwd_stock_balance_sheet, dwd_stock_cashflow, dwd_stock_dividend,
+    dwd_stock_forecast, dwd_stock_express,
     dwd_stock_northbound_holding, dwd_stock_margin_trading, dwd_stock_chip_distribution,
     dwd_stock_share_float, dwd_stock_research_report, dwd_stock_holder_number,
     dwd_stock_top_list, dwd_stock_top10_holders, dwd_stock_top10_floatholders,
@@ -117,6 +147,7 @@ tushare:
     dwd_dc_concept, dwd_dc_concept_cons, dwd_dc_index, dwd_dc_member
   ]
   disclosure: [
+    dwd_stock_forecast, dwd_stock_express,
     dwd_stock_financial_indicator, dwd_stock_income, dwd_stock_balance_sheet,
     dwd_stock_cashflow, dwd_stock_dividend, dwd_stock_share_float, dwd_stock_research_report,
     dwd_stock_top10_holders, dwd_stock_top10_floatholders, dwd_stock_main_business, dwd_fund_portfolio
@@ -135,7 +166,7 @@ tushare:
       - *wide
       - [dwd_index_eod_price, dwd_stock_limit, dwd_security_master, dwd_sw_industry_member,
          dwd_stock_holder_number, dwd_stock_top_list, dwd_index_weight, dwd_stock_dividend,
-         dwd_stock_research_report, dwd_stock_st, dwd_ci_industry_member, trade_cal]
+         dwd_stock_research_report, dwd_stock_st, dwd_ci_industry_member, dwd_trade_calendar]
 
 ricequant:
   bulk_after_core: true
@@ -150,6 +181,9 @@ ricequant:
     index_weights: [index_weights, "22:20", session, supplied]
     index_weights_ex: [index_weights_ex, "21:10", session, supplied]
     stock_daily: [get_price:stock:1d, "16:35", session, supplied]
+    stock_open_auction: [get_open_auction_info, "16:00", session, operator schedule]
+    stock_performance_forecast: [performance_forecast, "08:10", weekday, operator schedule]
+    stock_current_performance: [current_performance, "08:10", weekday, operator schedule]
     stock_minute: [get_price:stock:1m, "15:50", session, operator schedule]
     stock_capital_flow_minute: [get_capital_flow:1m, "17:50", session, supplied, RICEQUANT_INCLUDE_CAPITAL_FLOW]
     tick: [get_price:stock:tick, "17:05", session, supplied, RICEQUANT_INCLUDE_TICK]
@@ -186,6 +220,8 @@ ricequant:
     dwd_ricequant_stock_connect_holding_detail: stock_connect_holding_details
     dwd_ricequant_fund_holding: fund_holdings
     dwd_ricequant_stock_dividend_info: stock_dividend_info
+    dwd_ricequant_stock_performance_forecast: stock_performance_forecast
+    dwd_ricequant_stock_current_performance: stock_current_performance
     dwd_ricequant_stock_turnover_rate: stock_turnover_rate
     dwd_ricequant_stock_shares: stock_shares
     dwd_ricequant_stock_valuation: stock_valuation

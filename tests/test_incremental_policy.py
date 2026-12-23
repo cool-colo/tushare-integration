@@ -6,12 +6,13 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from tushare_integration.db_engine import ApacheDorisEngine, ClickhouseEngine, MySQLEngine
 from tushare_integration.spiders.index.quotes import IndexDailySpider, IndexWeightSpider, get_incremental_priority_codes
 from tushare_integration.spiders.stock.market import DCIndexSpider
 from tushare_integration.spiders.stock.quotes import StockDailySpider
 
 
-class DummyDB:
+class DummyDB(ClickhouseEngine):
     def __init__(self, responses):
         self.responses = list(responses)
         self.queries = []
@@ -64,6 +65,26 @@ class IncrementalPolicyTest(unittest.TestCase):
         self.assertEqual([self._request_params(request) for request in requests], [{"trade_date": "20261211"}])
         self.assertIn("`trade_date` <= '2026-12-11'", spider.db_engine.queries[0])
         self.assertIn("cal_date <= '2026-12-11'", spider.db_engine.queries[1])
+        self.assertIn(".dwd_trade_calendar", spider.db_engine.queries[1])
+        self.assertIn("event_date AS cal_date", spider.db_engine.queries[1])
+        self.assertIn("sys_to = toDateTime64('9999-12-31 00:00:00', 3)", spider.db_engine.queries[1])
+
+    def test_calendar_dialect_and_explicit_cutoff(self):
+        for engine, current_date, version in (
+            (ClickhouseEngine, "today()", "toDateTime64('9999-12-31 00:00:00', 3)"),
+            (MySQLEngine, "CURRENT_DATE()", "'9999-12-31 00:00:00.000'"),
+            (ApacheDorisEngine, "CURRENT_DATE()", "'9999-12-31 00:00:00.000'"),
+        ):
+            with self.subTest(engine=engine):
+                spider = StockDailySpider()
+                spider.spider_settings = self._settings()
+                spider.db_engine = engine.__new__(engine)
+                sql = spider.calendar_sql()
+                self.assertIn(f"WHERE sys_to = {version}", sql)
+                self.assertTrue(sql.endswith(") AS current_calendar"))
+                self.assertEqual(spider.request_date_limit_sql(), current_date)
+                spider.job_through_date = date(2026, 12, 11)
+                self.assertEqual(spider.request_date_limit_sql(), "'2026-12-11'")
 
     def test_empty_daily_table_uses_configured_default_when_min_cal_date_missing(self):
         spider = StockDailySpider()

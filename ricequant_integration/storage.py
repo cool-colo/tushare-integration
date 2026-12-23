@@ -468,6 +468,7 @@ class RiceQuantStorage:
         trading_date: date,
         *,
         allow_empty: bool = False,
+        expected_rows: int | None = None,
     ) -> PublishResult:
         """Validate and atomically publish a complete all-market daily partition."""
 
@@ -497,6 +498,8 @@ class RiceQuantStorage:
         count = int(
             self.client.query(f"SELECT count() FROM {self.db}.`{stage}`").first_row[0]
         )
+        if expected_rows is not None and count != expected_rows:
+            raise ValueError(f"daily staging {stage} contains {count} rows, expected {expected_rows}")
         if not count and not allow_empty:
             raise ValueError(
                 f"refusing to publish empty all-market {spec.name} day: {trading_date}"
@@ -514,9 +517,11 @@ class RiceQuantStorage:
             )
         else:
             content = dataframe_hash(pd.DataFrame(), spec.primary_key)
-            self.client.command(
-                f"ALTER TABLE {self.db}.`{spec.table}` DROP PARTITION {day}"
-            )
+            if date_column == "info_date":
+                if self.client.query(f"SELECT count() FROM {self.db}.`{spec.table}` WHERE info_date = {day}").first_row[0]:
+                    raise ValueError(f"refusing to erase existing disclosures for {trading_date}")
+            else:
+                self.client.command(f"ALTER TABLE {self.db}.`{spec.table}` DROP PARTITION {day}")
         self.client.command(f"DROP TABLE {self.db}.`{stage}`")
         return PublishResult(row_count=count, content_hash=content)
 
@@ -611,9 +616,9 @@ class RiceQuantStorage:
         return self.client.query_df(f"SELECT * FROM {self.db}.`{table}` WHERE {where}")
 
     def count_target_rows(self, spec: DatasetSpec, target: date) -> int | None:
-        if spec.time_semantics != TimeSemantics.TRADING_DATE:
+        if spec.time_semantics not in {TimeSemantics.TRADING_DATE, TimeSemantics.ANNOUNCEMENT_DATE}:
             return None
-        date_columns = {"trading_date", "trade_date"}.intersection(spec.primary_key)
+        date_columns = {"trading_date", "trade_date", "info_date"}.intersection(spec.primary_key)
         if len(date_columns) != 1:
             return None
         column = next(iter(date_columns))

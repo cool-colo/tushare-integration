@@ -19,6 +19,15 @@ HERE = Path(__file__).resolve().parent
 PROJECT = Path(os.environ.get("MARKET_PROJECT_DIR", HERE.parents[3]))
 RICEQUANT_BULK_ORDER = ("stock_minute", "stock_capital_flow_minute", "tick")
 RESEARCH_REPORT = "dwd_stock_research_report"
+CALENDAR_SPIDER = "stock/basic/trade_cal"
+SUSPEND_SPIDER = "stock/quotes/suspend_d"
+CALENDAR_READERS = {
+    "stock/market/margin_secs", "stock/market/stk_holdernumber", "stock/market/stk_holdertrade",
+    "stock/quotes/daily_basic", "stock/quotes/ggt_daily", "index/sw/sw_daily",
+    "index/quotes/index_daily", "index/quotes/daily_info", "index/quotes/index_dailybasic",
+    "index/quotes/index_global", "index/quotes/index_monthly", "index/quotes/index_weekly",
+    "index/quotes/sz_daily_info",
+}
 
 
 def read_yaml(path):
@@ -78,6 +87,7 @@ class TaskSpec:
     indexes: tuple[str, ...] = ()
     requires_target_coverage: bool = False
     require_event_rows_over: int | None = None
+    business_name: str = ""
 
     @property
     def task_id(self):
@@ -96,9 +106,16 @@ class TaskSpec:
 
     @property
     def priority(self):
+        if self.business_name or self.name in {CALENDAR_SPIDER, "dwd_trade_calendar", "stock/basic/stock_basic"}:
+            return 20
         return 1 if self.source == "ricequant" and self.name in RICEQUANT_BULK_ORDER else 10
 
     def target(self, day, calendar):
+        if self.rule == "last_week_session":
+            if not calendar.session(day) or any(
+                calendar.session(day + timedelta(days=offset)) for offset in range(1, 5 - day.weekday())
+            ):
+                return None
         if self.rule in {"session", "previous_session"} and not calendar.session(day):
             return None
         if self.rule == "friday" and day.weekday() != 4:
@@ -141,6 +158,28 @@ def _dwd_inputs(schema):
     if schema.get("calendar_date_expr") or schema.get("builder") == "business_interval":
         return tuple(dict.fromkeys((source, "stock/basic/trade_cal")))
     return (source,)
+
+
+def _suspend_tasks(spec, refresh):
+    delay = refresh["delay_minutes"]
+    if type(delay) is not int or delay < 0 or len(refresh["published"]) != 10:
+        raise ValueError("suspend_refresh requires ten publication times and a nonnegative delay_minutes")
+    for published in refresh["published"]:
+        release = time.fromisoformat(published)
+        start = datetime.combine(date.min, release) + timedelta(minutes=delay)
+        if start.date() != date.min:
+            raise ValueError(f"Invalid suspend_d delay for {published}")
+        suffix = release.strftime("__%H%M")
+        crawl = replace(
+            spec, name=spec.name + suffix, business_name=spec.name, rule="session",
+            time_of_day=start.strftime("%H:%M"), timing=f"Tushare 214: {published}",
+        )
+        yield crawl
+        yield TaskSpec(
+            "tushare", "dwd", "dwd_stock_suspend" + suffix, "dwd", rule="session",
+            business_name="dwd_stock_suspend", dependencies=(crawl.task_id,),
+            inputs=(spec.name,), append_kind="rebuild",
+        )
 
 
 def _dws_inputs(value):
@@ -237,9 +276,13 @@ def build_catalog(project=PROJECT, schedule_path=None):
         if full:
             for spider in ts.get("full_prerequisites", ("stock/basic/stock_basic", "stock/basic/trade_cal")):
                 ods.setdefault(spider, "incremental")
-        elif missing := required_coverage - ods.keys():
-            raise ValueError(f"Unknown Tushare spiders in require_target_coverage: {sorted(missing)}")
+        else:
+            for spider in ts.get("paused_daily", ()):
+                ods.pop(spider)
+            if missing := required_coverage - ods.keys():
+                raise ValueError(f"Unknown Tushare spiders in require_target_coverage: {sorted(missing)}")
 
+        calendar_id = "tushare_full.dwd.dwd_trade_calendar" if full else "tushare.dwd.dwd_trade_calendar"
         ods_ids = {}
         for spider, kind in ods.items():
             clock, rule, timing = (
@@ -265,17 +308,24 @@ def build_catalog(project=PROJECT, schedule_path=None):
                 *read_yaml(schemas / f"{spider}.yaml").get("dependencies", []),
                 *crawl_dependencies.get(spider, ()),
             ])
+            if spider in CALENDAR_READERS:
+                dependencies[CALENDAR_SPIDER] = None
+            if spider == SUSPEND_SPIDER and not full:
+                dependencies.pop("stock/quotes/daily", None)
+                dependencies[CALENDAR_SPIDER] = None
             if missing := dependencies.keys() - ods_ids.keys():
                 raise ValueError(f"Missing Tushare crawl dependencies for {spec.task_id}: {sorted(missing)}")
-            add(
-                replace(
-                    spec,
-                    dependencies=tuple(
-                        ods_ids[name].task_id
-                        for name in dependencies
-                    ),
-                )
+            spec = replace(
+                spec, dependencies=tuple(
+                    calendar_id if name == CALENDAR_SPIDER else ods_ids[name].task_id
+                    for name in dependencies
+                ),
             )
+            if spider == SUSPEND_SPIDER and not full and "suspend_refresh" in ts:
+                for refresh_task in _suspend_tasks(spec, ts["suspend_refresh"]):
+                    add(refresh_task)
+            else:
+                add(spec)
 
         adj = "stock/quotes/adj_factor"
         late = None
@@ -293,11 +343,14 @@ def build_catalog(project=PROJECT, schedule_path=None):
             schema = read_yaml(schemas / "dwd" / f"{table}.yaml")
             inputs = _dwd_inputs(schema)
             disclosure = not full and table in ts["disclosure"]
-            verifies_target = (
+            verifies_target = table == "dwd_trade_calendar" or (
                 not full and not disclosure
                 and schema.get("source", {}).get("schema_name") in required_coverage
             )
-            edges = tuple(ods_ids[name].task_id for name in inputs if name in ods_ids)
+            edges = tuple(
+                calendar_id if name == CALENDAR_SPIDER and table != "dwd_trade_calendar" else ods_ids[name].task_id
+                for name in inputs if name in ods_ids
+            )
             existing = tuple(
                 name
                 for name in inputs

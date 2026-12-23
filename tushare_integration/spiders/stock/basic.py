@@ -115,7 +115,7 @@ class StockHSGTSpider(DailySpider):
         cal_dates = conn.query_df(
             f"""
                 SELECT DISTINCT cal_date
-                FROM {db_name}.trade_cal
+                FROM {self.calendar_sql()}
                 WHERE is_open = 1
                   AND cal_date >= '{min_start_date}'
                   AND cal_date <= {self.request_date_limit_sql()}

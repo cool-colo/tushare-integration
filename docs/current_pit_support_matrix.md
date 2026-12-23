@@ -312,8 +312,7 @@ ETF 补充：场内基金（含 ETF）五张源表已端到端接入——`fund_
 - `balancesheet`
 - `cashflow`
 - `income`
-- `forecast`
-- `express`
+- `forecast`、`express` 已有 `dwd_stock_forecast`、`dwd_stock_express`，按公告日后首个交易日与 RAW 实际观察版本查询。同刻冲突以 `hash_selected` 标记，不代表已核实的修订顺序。
 - `dividend`（已补充 `dwd_stock_dividend` 标准层，按公告可用日和版本窗口固化）
 - `fina_audit`
 - `fina_indicator`
@@ -325,7 +324,7 @@ ETF 补充：场内基金（含 ETF）五张源表已端到端接入——`fund_
 - 这些表通常有 `ann_date`、`f_ann_date`、`end_date`
 - 理论上可以推导 `available_trade_date = next_trade_date(ann_date)`
 - 但财报类、预告类、快报类、分红类存在补发、修订、更新的问题
-- 当前只保留最新状态，不保留历史版本
+- 未固化版本的最新表不能还原历史。米筐 `dwd_ricequant_stock_performance_forecast`、`dwd_ricequant_stock_current_performance` 仅保存公告日对应的源当前值，不能替代 Tushare 观察历史。
 
 所以：
 

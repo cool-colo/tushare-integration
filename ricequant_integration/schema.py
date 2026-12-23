@@ -6,6 +6,8 @@ from ricequant_integration.financial_fields import FINANCIAL_FIELDS_BY_DATASET
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.factor_catalog import FACTOR_TABLE, FACTOR_KEYS, FACTOR_PARTITION
 from ricequant_integration.consensus_sources import CONSENSUS_SOURCES
+from ricequant_integration.specs import DATASET_SPECS, OPEN_AUCTION_FIELDS
+from ricequant_integration.earnings_sources import EARNINGS_FIELDS
 
 
 @dataclass(frozen=True)
@@ -220,6 +222,27 @@ TABLE_SCHEMAS: dict[str, TableSchema] = {
         """,
         partition_by="tuple(index_id, toYYYYMM(trading_date))",
         order_by=("index_id", "trading_date", "component_id"),
+    ),
+    **{f"ricequant_{name}": TableSchema(
+        name=f"ricequant_{name}",
+        columns_sql="`order_book_id` String, `info_date` Date32, `end_date` Date32, "
+                    "`rice_create_tm` Nullable(DateTime64(3, 'Asia/Shanghai')), " + ", ".join(
+                        f"`{field}` " + {"forecast_type": "Nullable(String)", "forecast_description": "String"}
+                        .get(field, "Nullable(Float64)") for field in fields
+                    ) + ", " + METADATA_COLUMNS,
+        partition_by="info_date", order_by=DATASET_SPECS[name].primary_key,
+    ) for name, fields in EARNINGS_FIELDS.items()},
+    "ricequant_stock_open_auction": TableSchema(
+        name="ricequant_stock_open_auction",
+        columns_sql=f"""
+            `trading_date` Date32,
+            `order_book_id` String,
+            `datetime` DateTime64(3, 'Asia/Shanghai'),
+            {', '.join(f'`{field}` Nullable(Float64)' for field in OPEN_AUCTION_FIELDS)},
+            {METADATA_COLUMNS}
+        """,
+        partition_by="trading_date",
+        order_by=("trading_date", "order_book_id"),
     ),
     "ricequant_stock_daily": TableSchema(
         name="ricequant_stock_daily",

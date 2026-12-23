@@ -7,6 +7,14 @@ from typing import Literal
 from ricequant_integration.factor_catalog import FACTOR_DATASET, FACTOR_TABLE, FACTOR_KEYS, FACTOR_PARTITION
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
 from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
+from ricequant_integration.earnings_sources import EARNINGS_FIELDS
+
+
+OPEN_AUCTION_FIELDS = (
+    "open", "last", "high", "low", "limit_up", "limit_down", "prev_close",
+    "volume", "total_turnover", "prev_settlement", "open_interest",
+    *(f"{side}{level}{suffix}" for suffix in ("", "_v") for side in ("a", "b") for level in range(1, 6)),
+)
 
 
 class TimeSemantics(StrEnum):
@@ -32,6 +40,13 @@ class DatasetSpec:
 
 
 DATASET_SPECS: dict[str, DatasetSpec] = {
+    **{name: DatasetSpec(
+        name=name, table=f"ricequant_{name}", time_semantics=TimeSemantics.ANNOUNCEMENT_DATE,
+        primary_key=("order_book_id", "info_date", "end_date") + (
+            ("forecast_description",) if "forecast_description" in fields else ()
+        ),
+        partition_expression="info_date", cadence="daily", mutable_days=7, dependencies=("trading_calendar",),
+    ) for name, fields in EARNINGS_FIELDS.items()},
     **{name: DatasetSpec(
         name=name, table=source.table,
         time_semantics=TimeSemantics.SOURCE_UPDATE_TIME if name == INDICATOR else TimeSemantics.TRADING_DATE,
@@ -128,6 +143,16 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
         cadence="daily",
         mutable_days=7,
         dependencies=("trading_calendar",),
+    ),
+    "stock_open_auction": DatasetSpec(
+        name="stock_open_auction",
+        table="ricequant_stock_open_auction",
+        time_semantics=TimeSemantics.TRADING_DATE,
+        primary_key=("trading_date", "order_book_id"),
+        partition_expression="trading_date",
+        cadence="daily",
+        mutable_days=7,
+        dependencies=("trading_calendar", "instruments"),
     ),
     "stock_daily": DatasetSpec(
         name="stock_daily",

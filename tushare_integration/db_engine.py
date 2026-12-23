@@ -6,7 +6,13 @@ from sqlalchemy import create_engine, text
 from tushare_integration.settings import TushareIntegrationSettings
 
 
+FAR_FUTURE_TS = "9999-12-31 00:00:00"
+
+
 class DBEngine(object):
+    current_date_sql = "CURRENT_DATE()"
+    current_version_sql = f"'{FAR_FUTURE_TS}.000'"
+
     def __init__(self, settings: TushareIntegrationSettings):
         self.settings = settings
         self.templates = {
@@ -119,6 +125,9 @@ class ApacheDorisEngine(SQLAlchemyEngine):
 
 
 class ClickhouseEngine(DBEngine):
+    current_date_sql = "today()"
+    current_version_sql = f"toDateTime64('{FAR_FUTURE_TS}', 3)"
+
     def __init__(
         self,
         settings: TushareIntegrationSettings,

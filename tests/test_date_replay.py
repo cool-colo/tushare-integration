@@ -99,6 +99,27 @@ def test_explicit_historical_dates_bypass_existing_data_and_calendar_queries():
     assert all(r.meta['api_name'] == 'adj_factor' for r in requests)
 
 
+def test_suspend_refresh_keeps_both_events_and_accepts_only_confirmed_empty_dates():
+    plan, spider = replay_spider(spider_name='stock/quotes/suspend_d')
+    assert plan.request_params() == [{'trade_date': '20261026'}]
+    fields = ['ts_code', 'trade_date', 'suspend_timing', 'suspend_type']
+    rows = [['688585.SH', '20261026', '', kind] for kind in ['S', 'R']]
+    assert spider.parse(response(rows, fields=fields))['data']['suspend_type'].tolist() == ['S', 'R']
+    with pytest.raises(RuntimeError, match='duplicate'):
+        spider.parse(response(rows * 2, fields=fields))
+    with pytest.raises(RuntimeError, match='truncated'):
+        spider.parse(response([], fields=fields, has_more=True))
+    with pytest.raises(RuntimeError, match='no data'):
+        spider.parse(response(None, fields=fields))
+    with pytest.raises(RuntimeError, match='request failed'):
+        spider.parse(response([], fields=fields).replace(body=json.dumps({'code': -1, 'msg': '指定数据不存在'}).encode()))
+    assert spider.parse(response([], fields=fields)) is None
+    spider.crawler.stats.inc_value.assert_called_with('replay/empty_dates')
+    manager = replay_manager(0)
+    manager.process.create_crawler.return_value.stats.get_stats.return_value = {'replay/empty_dates': 1}
+    assert manager.run_date_replay(plan)['completed_dates'] == 1
+
+
 def test_replay_requests_can_limit_to_one_security():
     _, spider = replay_spider('688585.SH')
     request = next(spider.start_requests())
@@ -151,6 +172,7 @@ def schema_response(spider, count, *, start=0, params=None):
     ('stock/quotes/daily_basic', 'daily_basic'),
     ('fund/quotes/fund_daily', 'fund_daily'),
     ('stock/quotes/stk_limit', 'stk_limit'),
+    ('stock/quotes/suspend_d', 'suspend_d'),
 ])
 def test_full_market_response_at_documented_limit_is_rejected_without_has_more(spider_name, api_name):
     _, spider = replay_spider(spider_name=spider_name)

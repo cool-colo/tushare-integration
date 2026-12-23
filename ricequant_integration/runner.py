@@ -34,6 +34,8 @@ from ricequant_integration.planner import (
 )
 from ricequant_integration.progress import ProgressReporter
 from ricequant_integration.quota import QuotaGuard, QuotaPaused
+from ricequant_integration.earnings_ingestion import earnings_start, sync_earnings
+from ricequant_integration.earnings_sources import EARNINGS_FIELDS
 from ricequant_integration.settings import RiceQuantSettings
 from ricequant_integration.specs import DATASET_SPECS, INDEX_WEIGHTS_EX_INDEXES
 from ricequant_integration.state import StateStore
@@ -62,7 +64,7 @@ from ricequant_integration.transform import (
     sector_snapshot_frame,
     shenwan_industry_snapshot_frame,
     split_frame,
-    stock_capital_flow_minute_frame,
+    stock_open_auction_frame,
     stock_connect_holding_frame,
     stock_daily_frame,
     stock_minute_frame,
@@ -75,6 +77,7 @@ T = TypeVar("T")
 
 
 DEFAULT_ESTIMATES = {
+    **{name: 4 * 1024 * 1024 for name in EARNINGS_FIELDS},
     FACTOR_DATASET: 16 * 1024 * 1024,
     "trading_calendar": 2 * 1024 * 1024,
     "instruments": 4 * 1024 * 1024,
@@ -86,6 +89,7 @@ DEFAULT_ESTIMATES = {
     "index_weights": 4 * 1024 * 1024,
     "index_weights_ex": 8 * 1024 * 1024,
     "stock_daily": 4 * 1024 * 1024,
+    "stock_open_auction": 4 * 1024 * 1024,
     "stock_minute": 32 * 1024 * 1024,
     "stock_capital_flow_minute": 32 * 1024 * 1024,
     "stock_ex_factor": 8 * 1024 * 1024,
@@ -248,7 +252,9 @@ class RiceQuantRunner:
             if start and start > min(end or self.today, self.today):
                 raise ValueError("stock_factor_daily start is after the ready end date")
         if self.requested_order_book_ids and {
+            *EARNINGS_FIELDS,
             "stock_daily",
+            "stock_open_auction",
             "stock_minute",
             "stock_capital_flow_minute",
             "tick",
@@ -257,6 +263,10 @@ class RiceQuantRunner:
                 "--instrument supports stock factors, splits, dividends and matrix sources; "
                 "partial-universe bar partitions are not publishable as all-market data"
             )
+        if "stock_open_auction" in selected:
+            earliest = self._dataset_history_start("stock_open_auction")
+            if (start or earliest) < earliest or (start or earliest) > min(end or self.today, self.today):
+                raise ValueError(f"invalid open auction range: history starts {earliest}, ready through {self.today}")
         run_started = monotonic()
         self._pending_data_gaps = 0
         LOGGER.info(
@@ -286,24 +296,39 @@ class RiceQuantRunner:
                 factor_only = FACTOR_DATASET in selected and set(selected) <= {"trading_calendar", "instruments", FACTOR_DATASET}
                 consensus_only = bool(set(selected).intersection(CONSENSUS_SOURCES)) and set(selected) <= {"trading_calendar", *CONSENSUS_SOURCES}
                 if "trading_calendar" in selected and not factor_only and not consensus_only:
-                    calendar_start = self._calendar_start(mode, selected, start)
                     calendar_end = min(end or self.today, self.today)
-                    if dividend_refresh is not None:
-                        # Public announcements may be later than effective_date.
-                        # Extend the stored calendar without widening other consumers' bounds.
-                        trading_dates = [
-                            day for day in self._sync_calendar(
-                                min(calendar_start, dividend_refresh.calendar_start),
-                                self.today + timedelta(days=14),
-                            )
-                            if calendar_start <= day <= calendar_end
-                        ]
-                    else:
-                        trading_dates = self._sync_calendar(calendar_start, calendar_end)
+                    earnings = {name: earnings_start(self, name, mode, start, calendar_end)
+                                for name in selected if name in EARNINGS_FIELDS}
+                    regular = [name for name in selected if name != "stock_open_auction" and name not in earnings]
+                    auction_start = None
+                    if "stock_open_auction" in selected:
+                        auction_start = self._auction_start(mode, start, calendar_end)
+                    calendar_start = (
+                        min(earnings.values()) if earnings and regular == ["trading_calendar"]
+                        else auction_start if auction_start and set(regular) <= {"trading_calendar", "instruments"}
+                        else self._calendar_start(mode, regular, start)
+                    )
+                    fetch_start = min(calendar_start, auction_start or calendar_start, *earnings.values())
+                    calendar = self._sync_calendar(
+                        min(fetch_start, dividend_refresh.calendar_start) if dividend_refresh else fetch_start,
+                        self.today + timedelta(days=14) if dividend_refresh else
+                        calendar_end + timedelta(days=14) if earnings else calendar_end,
+                    )
+                    trading_dates = [day for day in calendar if calendar_start <= day <= calendar_end]
+                    if earnings:
+                        with self.client.earnings_market():
+                            for name, lower in earnings.items():
+                                sync_earnings(self, name, mode, lower, calendar_end, mode == "incremental" and start is None)
+                    if auction_start is not None:
+                        auction_dates = sorted(day for day in calendar if auction_start <= day <= calendar_end)
+                        self._sync_stock_bars("stock_open_auction", mode, auction_dates, start, end)
+                        if mode == "incremental" and start is None and auction_dates:
+                            self._save_auction_progress(auction_start, auction_dates[-1])
                 instrument_consumers = {
                     FACTOR_DATASET,
                     "tick",
                     "stock_daily",
+                    "stock_open_auction",
                     "stock_minute",
                     "stock_capital_flow_minute",
                     "stock_ex_factor",
@@ -488,6 +513,8 @@ class RiceQuantRunner:
             return date.fromisoformat(self.settings.index_weights_ex_start_date)
         if dataset == "stock_daily":
             return date.fromisoformat(self.settings.stock_daily_start_date)
+        if dataset == "stock_open_auction":
+            return date.fromisoformat(self.settings.stock_open_auction_start_date)
         if dataset == "stock_minute":
             return date.fromisoformat(self.settings.stock_minute_start_date)
         if dataset == "stock_capital_flow_minute":
@@ -508,7 +535,7 @@ class RiceQuantRunner:
             return date.fromisoformat(self.settings.fund_holding_start_date)
         if dataset == "stock_dividend_info":
             return date.fromisoformat(self.settings.stock_dividend_start_date)
-        if dataset in FINANCIAL_DATASETS:
+        if dataset in FINANCIAL_DATASETS or dataset in EARNINGS_FIELDS:
             return date.fromisoformat(self.settings.financial_start_date)
         if dataset in {
             "concept_snapshot",
@@ -580,6 +607,7 @@ class RiceQuantRunner:
             "index_weights",
             "index_weights_ex",
             "stock_daily",
+            "stock_open_auction",
             "stock_minute",
             "stock_capital_flow_minute",
             "stock_ex_factor",
@@ -601,6 +629,7 @@ class RiceQuantRunner:
         ]
         order.extend(MATRIX_SOURCES)
         order.extend(CONSENSUS_SOURCES)
+        order.extend(EARNINGS_FIELDS)
         return [name for name in order if name in requested]
 
     def _fetch(
@@ -1630,6 +1659,27 @@ class RiceQuantRunner:
             quota_bytes_used=total_quota,
         )
 
+    def _auction_start(self, mode: str, start: date | None, target: date) -> date:
+        earliest = self._dataset_history_start("stock_open_auction")
+        if start or mode != "incremental":
+            return start or earliest
+        progress = self.state.latest("stock_open_auction", "daily_progress")
+        if progress is None:
+            self._save_auction_progress(target, None)
+            return target
+        lower = max(earliest, date.fromisoformat(progress.cursor["scan_from"]))
+        if target < lower:
+            raise ValueError("open auction target precedes daily window; use explicit --start for replay")
+        return lower
+
+    def _save_auction_progress(self, lower: date, last: date | None) -> None:
+        spec = DATASET_SPECS["stock_open_auction"]
+        scan_from = incremental_start(last, lower, rescan_days=spec.mutable_days)
+        self.state.coverage_event(
+            spec, "daily_progress", "checkpoint",
+            cursor={"scan_from": str(scan_from), "last_day": str(last) if last else None},
+        )
+
     def _sync_stock_bars(
         self,
         dataset: str,
@@ -1642,7 +1692,13 @@ class RiceQuantRunner:
             self._pending_data_gaps = sync_capital_flow(self, mode, trading_dates, start, end)
             return
         spec = DATASET_SPECS[dataset]
-        bounds = self._date_bounds(mode, trading_dates, start, end, dataset, "")
+        auction = dataset == "stock_open_auction"
+        if auction:
+            if not trading_dates:
+                return
+            bounds = trading_dates[0], trading_dates[-1]
+        else:
+            bounds = self._date_bounds(mode, trading_dates, start, end, dataset, "")
         if not bounds:
             return
         slices = list(
@@ -1650,11 +1706,10 @@ class RiceQuantRunner:
                 value for value in trading_dates if bounds[0] <= value <= bounds[1]
             )
         )
-        capital_flow = dataset == "stock_capital_flow_minute"
-        if capital_flow:
-            batch_size = self.settings.stock_capital_flow_minute_batch_size
-            fetch_bars = self.client.stock_capital_flow_minute
-            transform_bars = stock_capital_flow_minute_frame
+        if auction:
+            batch_size = self.settings.stock_daily_batch_size
+            fetch_bars = self.client.stock_open_auction
+            transform_bars = stock_open_auction_frame
         elif dataset == "stock_daily":
             batch_size = self.settings.stock_daily_batch_size
             fetch_bars = self.client.stock_daily
@@ -1665,7 +1720,7 @@ class RiceQuantRunner:
             transform_bars = stock_minute_frame
         dataset_started = monotonic()
         skip_completed = mode == "bootstrap" or (
-            dataset == "stock_daily" and mode == "incremental" and start is None
+            (dataset == "stock_daily" or auction) and mode == "incremental" and start is None
         )
         LOGGER.info(
             "dataset_started dataset=%s mode=%s range=%s..%s trading_days=%d batch_size=%d",
@@ -1689,24 +1744,42 @@ class RiceQuantRunner:
                 continue
             day_started = monotonic()
             instruments = self._sync_instruments(slice_.start)
+            if auction and "type" in instruments:
+                instruments = instruments[instruments["type"] == "CS"]
             universe = self._active_order_book_ids(instruments, slice_.start)
+            if auction:
+                universe = [
+                    code for code in universe
+                    if code.endswith((".XSHG", ".XSHE")) and not code.startswith(("200", "900"))
+                ]
+                if not universe:
+                    raise ValueError(f"empty open auction stock universe for {slice_.start}")
             stage, stage_existed = self.storage.prepare_daily_stage(
                 spec, slice_.start
             )
             universe_cursor: dict[str, str | int] = {"universe_size": len(universe)}
             resume = stage_existed and latest is not None and latest.status != "complete"
-            if capital_flow:
+            if auction:
                 # A position cursor is valid only for the same dated stock universe.
                 universe_hash = hashlib.sha256("\n".join(universe).encode()).hexdigest()
                 universe_cursor["universe_hash"] = universe_hash
                 resume = (
                     resume
                     and latest is not None
+                    and latest.status in {"partial", "quota_paused"}
                     and latest.cursor.get("universe_hash") == universe_hash
+                    and latest.cursor.get("universe_size") == len(universe)
+                    and (latest.cursor.get("last_order_book_id") == "" or latest.cursor.get("last_order_book_id") in universe)
                 )
                 if stage_existed and not resume:
                     self.storage.discard_daily_stage(spec, slice_.start)
                     stage, _ = self.storage.prepare_daily_stage(spec, slice_.start)
+                if not resume:
+                    self.state.coverage_event(
+                        spec, slice_.slice_key, "partial", range_start=str(slice_.start),
+                        range_end=str(slice_.end), partition_value=str(slice_.start),
+                        cursor={**universe_cursor, "last_order_book_id": ""},
+                    )
             last_id = (
                 str(latest.cursor.get("last_order_book_id", ""))
                 if resume and latest is not None
@@ -1716,7 +1789,7 @@ class RiceQuantRunner:
             batches = list(self._batches(pending, batch_size))
             processed_total = len(universe) - len(pending)
             downloaded_rows = (
-                latest.row_count if capital_flow and resume and latest is not None else 0
+                latest.row_count if auction and resume and latest is not None else 0
             )
             quota_bytes = 0
             LOGGER.info(
@@ -1764,6 +1837,11 @@ class RiceQuantRunner:
                 self.storage.replace_daily_stage_batch(
                     spec, stage, order_book_ids, frame
                 )
+                if auction and len(frame) < len(order_book_ids):
+                    LOGGER.warning(
+                        "open_auction_missing date=%s requested=%d returned=%d missing=%d",
+                        slice_.start, len(order_book_ids), len(frame), len(order_book_ids) - len(frame),
+                    )
                 last_id = order_book_ids[-1]
                 processed_total += len(order_book_ids)
                 downloaded_rows += len(frame)
@@ -1797,11 +1875,9 @@ class RiceQuantRunner:
                         quota_bytes,
                         monotonic() - day_started,
                     )
-            if capital_flow and not downloaded_rows:
-                # The SDK may signal missing historical permission as an empty day.
-                self.storage.discard_daily_stage(spec, slice_.start)
-                raise ValueError(f"RQData returned no minute capital flow for {slice_.start}")
-            result = self.storage.publish_daily_stage(spec, stage, slice_.start)
+            result = self.storage.publish_daily_stage(
+                spec, stage, slice_.start, **({"expected_rows": downloaded_rows} if auction else {})
+            )
             self.state.coverage_event(
                 spec,
                 slice_.slice_key,

@@ -39,9 +39,10 @@ direct_industry AS (
     GROUP BY e.instrument_id, e.state_date
 ),
 direct_market_sessions AS (
-    SELECT DISTINCT cal_date AS trade_date
-    FROM {db}.trade_cal
+    SELECT DISTINCT event_date AS trade_date
+    FROM {db}.dwd_trade_calendar
     WHERE exchange = 'SSE' AND is_open = 1
+      AND sys_to = toDateTime64('9999-12-31 00:00:00', 3)
 ),
 direct_st_sessions AS (
     SELECT trade_date,

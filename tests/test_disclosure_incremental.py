@@ -86,6 +86,20 @@ def test_repeated_pagination_and_truncated_unpaged_responses_fail():
         list(disclosure.collect_scope(fetch, fields, scope, disclosure.PULLS[disclosure.DIVIDEND_TABLE], 1))
 
 
+@pytest.mark.parametrize("table", disclosure.EARNINGS_TABLES)
+def test_earnings_pages_keep_candidates_in_one_observation(table):
+    fields = ["ts_code", "ann_date", "end_date", "value"]
+    scope = {"ann_date": "20261201"}
+    first = ["600001.SH", "20261201", "20261231", 1]
+    second = [*first[:-1], 2]
+    fetch = Mock(side_effect=[payload(fields, [first, first]), payload(fields, [first, second]), payload(fields, [])])
+    pages = disclosure.collect_scope(fetch, fields, scope, disclosure.PULLS[table], None, allow_partial_overlap=True)
+    frame, = disclosure.earnings_pages(pages)
+    assert frame.value.tolist() == [1, 2]
+    assert [call.args[0]["offset"] for call in fetch.call_args_list] == [0, 2, 4]
+    assert len(disclosure.request_scopes(table, AS_OF, [])) == 15
+
+
 def test_period_requests_follow_has_more_and_reject_ignored_offsets():
     fields = ["ts_code", "end_date", "report_type"]
     scope = {"period": "20260930", "report_type": "1"}
@@ -241,6 +255,40 @@ def test_cli_always_collects_scheduled_tables_and_skips_funds_with_empty_list(mo
     assert sync.call_args.args[1] == disclosure.FUND_TABLE
 
 
+@pytest.mark.parametrize("api,metric", [("forecast", "net_profit_min"), ("express", "revenue")])
+def test_earnings_vip_pages_share_observation_and_keep_raw(monkeypatch, tmp_path, api, metric):
+    manager = Mock()
+    manager.settings = SimpleNamespace(disclosure_incremental=DisclosureIncrementalConfig(),
+                                       tushare_point=10000, get_download_delay=lambda: 0)
+    manager.load_spec.return_value = {"source": {"schema_name": f"stock/financial/{api}"}}
+    database = Mock()
+    monkeypatch.setattr(DatabaseEngineFactory, "create", lambda _: database)
+    table = f"dwd_stock_{api}"
+    future = {"ann_date": "20261202"}
+    state = tmp_path / f"{table}.json"
+    disclosure.write_pending(state, [future])
+
+    def fetch(_session, _settings, endpoint, fields, params, _delay):
+        assert endpoint == f"{api}_vip" and params["limit"] == 1000
+        assert params["ann_date"] < future["ann_date"]
+        if params["ann_date"] != "20261201" or params["offset"] >= 2:
+            return payload(fields, [])
+        row = dict.fromkeys(fields)
+        row.update(ts_code="600001.SH", ann_date="20261201", end_date="20261231")
+        row[metric] = 10 + params["offset"]
+        return payload(fields, [[row[field] for field in fields]])
+
+    monkeypatch.setattr(disclosure, "fetch_page", fetch)
+    disclosure.sync_incremental(manager, table, AS_OF, tmp_path)
+    database.insert.assert_called_once()
+    raw = database.insert.call_args.kwargs["data"]
+    latest = database.upsert.call_args.kwargs["data"]
+    assert len(raw) == 2 and raw._ingest_time.nunique() == 1 and raw._record_hash.nunique() == 2
+    assert latest._record_hash.tolist() == [raw._record_hash.min()]
+    assert disclosure.previous_scopes(state, table, []) == [future]
+    manager.sync_table.assert_called_once_with(table)
+
+
 def test_staged_data_reuses_raw_and_ods_writes_with_actual_batch_metadata(monkeypatch, tmp_path):
     manager = Mock()
     manager.settings = SimpleNamespace(
@@ -330,8 +378,9 @@ def test_all_specs_have_a_daily_command_route_and_matching_source_columns():
         if pull.report_types:
             required.add("report_type")
         assert required <= fields
-        assert (f"|$DWD_SYNC_IMAGE|{table}\"" in script) is (table != RESEARCH)
-        assert (table in script[script.index('case "$table"'):script.index("esac")]) is (table != RESEARCH)
+        legacy = table not in {RESEARCH, *disclosure.EARNINGS_TABLES}
+        assert (f"|$DWD_SYNC_IMAGE|{table}\"" in script) is legacy
+        assert (table in script[script.index('case "$table"'):script.index("esac")]) is legacy
 
 
 def test_documented_config_has_ten_distinct_funds_and_no_table_switch():

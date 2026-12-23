@@ -5,10 +5,12 @@ from datetime import date
 import json
 from pathlib import Path
 
+from tushare_integration.dwd import DWD_CALENDAR_TABLE
+
 _ROOT = Path(__file__).parent
 MANIFEST = json.loads((_ROOT / "schema/dws/v2_direct_scalar_20261202.json").read_text())
 FIELDS = [item for item in MANIFEST if item["status"] == "ready"]
-SOURCES = ["dwd_stock_st", "dwd_ci_industry_member", "trade_cal"]
+SOURCES = ["dwd_stock_st", "dwd_ci_industry_member", DWD_CALENDAR_TABLE]
 
 # Only joins that consume an instrument state carry a lineage payload.
 JOINS = {

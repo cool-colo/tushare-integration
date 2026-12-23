@@ -33,6 +33,7 @@ ISOLATED_FAILURE = 20
 FUND_TABLE = "dwd_fund_portfolio"
 DIVIDEND_TABLE = "dwd_stock_dividend"
 RESEARCH_TABLE = "dwd_stock_research_report"
+EARNINGS_TABLES = ("dwd_stock_forecast", "dwd_stock_express")
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class Pull:
 
 
 PULLS = {
+    **{table: Pull(("ann_date",), 15, vip=True, page_size=1000) for table in EARNINGS_TABLES},
     "dwd_stock_balance_sheet": Pull(("period",), 5, vip=True, report_types=True),
     "dwd_stock_cashflow": Pull(("period",), 5, vip=True, report_types=True),
     "dwd_stock_income": Pull(("period",), 5, vip=True, report_types=True),
@@ -198,12 +200,13 @@ def page_frame(payload: dict, fields: list[str], scope: dict[str, str], offset: 
 
 def collect_scope(
     fetch, fields: list[str], scope: dict[str, str], pull: Pull, row_limit: int | None,
-    *, allow_repeated_pages: bool = False,
+    *, allow_repeated_pages: bool = False, allow_partial_overlap: bool = False,
 ):
     period_request = pull.date_fields == ("period",)
     page_size = pull.page_size
     offset = 0
     seen_rows: set[int] = set()
+    promised_page = False
     for _ in range(10000 if allow_repeated_pages else 1000):
         if page_size:
             params = scope | {"offset": offset, "limit": page_size}
@@ -217,15 +220,16 @@ def collect_scope(
             if not frame.empty:
                 yield frame
             return
-        if (page_size and len(frame) > page_size) or (frame.empty and more):
+        if (page_size and len(frame) > page_size) or (frame.empty and (more or promised_page)):
             raise RuntimeError(f"Invalid pagination for {scope} at offset {offset}")
+        promised_page = more is True
         if frame.empty:
             return
         if period_request and more is None and (row_limit is None or len(frame) >= row_limit):
             raise RuntimeError(f"Missing pagination evidence for {scope} at offset {offset}, rows={len(frame)}")
         if not allow_repeated_pages:
             hashes = set(pd.util.hash_pandas_object(frame, index=False))
-            if seen_rows & hashes:
+            if seen_rows & hashes and (not allow_partial_overlap or hashes <= seen_rows):
                 raise RuntimeError(f"Overlapping pages for {scope} at offset {offset}")
             seen_rows.update(hashes)
         yield frame
@@ -236,6 +240,19 @@ def collect_scope(
             page_size = len(frame)
         offset += len(frame)
     raise RuntimeError(f"Pagination limit exceeded for {scope}")
+
+
+def earnings_pages(pages):
+    frames = list(pages)
+    if not frames:
+        return
+    frame = pd.concat(frames, ignore_index=True).drop_duplicates().copy()
+    for field in ("ann_date", "end_date"):
+        dates = pd.to_datetime(frame[field].astype("string"), format="%Y%m%d", errors="coerce")
+        if dates.isna().any() or dates.le("1970-01-01").any():
+            raise RuntimeError(f"Invalid earnings {field}")
+        frame[field] = dates.dt.strftime("%Y%m%d")
+    yield frame
 
 
 def publish_staged(manager: DWDManager, source: TushareSpider, staged, item_count: int) -> None:
@@ -273,10 +290,11 @@ def sync_incremental(
     state = state_dir / f"{table}.json"
     pending_scopes = previous_scopes(state, table, fund_codes)
     future_scopes = []
-    if table == RESEARCH_TABLE:
+    if table == RESEARCH_TABLE or table in EARNINGS_TABLES:
+        date_field = pull.date_fields[0]
         cutoff = as_of.strftime("%Y%m%d")
-        future_scopes = [scope for scope in pending_scopes if scope["report_date"] > cutoff]
-        pending_scopes = [scope for scope in pending_scopes if scope["report_date"] <= cutoff]
+        future_scopes = [scope for scope in pending_scopes if scope[date_field] > cutoff]
+        pending_scopes = [scope for scope in pending_scopes if scope[date_field] <= cutoff]
     scopes = pending_scopes + request_scopes(table, as_of, fund_codes)
     scopes = list({tuple(scope.items()): scope for scope in scopes}.values())
     write_pending(state, scopes + future_scopes)
@@ -308,7 +326,10 @@ def sync_incremental(
 
         for index, scope in enumerate(scopes):
             try:
-                frames = collect_scope(fetch, fields, scope, pull, row_limit, allow_repeated_pages=table == FUND_TABLE)
+                frames = collect_scope(fetch, fields, scope, pull, row_limit,
+                                       allow_repeated_pages=table == FUND_TABLE, allow_partial_overlap=table in EARNINGS_TABLES)
+                if table in EARNINGS_TABLES:
+                    frames = earnings_pages(frames)
                 for frame in frames:
                     if table == DIVIDEND_TABLE:
                         new_rows = []

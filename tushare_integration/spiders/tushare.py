@@ -10,6 +10,7 @@ import scrapy
 import yaml
 
 from tushare_integration.db_engine import DatabaseEngineFactory, DBEngine
+from tushare_integration.dwd import DWD_CALENDAR_TABLE
 from tushare_integration.items import TushareIntegrationItem
 from tushare_integration.settings import TushareIntegrationSettings
 from tushare_integration.storage import (
@@ -96,7 +97,15 @@ class TushareSpider(scrapy.Spider):
 
     def request_date_limit_sql(self) -> str:
         cutoff = self.job_through_date
-        return f"'{cutoff.isoformat()}'" if cutoff is not None else "today()"
+        return f"'{cutoff.isoformat()}'" if cutoff is not None else self.get_db_engine().current_date_sql
+
+    def calendar_sql(self) -> str:
+        database = self.spider_settings.database.db_name
+        return f"""(
+            SELECT event_date AS cal_date, exchange, is_open
+            FROM {database}.{DWD_CALENDAR_TABLE}
+            WHERE sys_to = {self.get_db_engine().current_version_sql}
+        ) AS current_calendar"""
 
     def parse(self, response, **kwargs):
         item = self.parse_response(response, **kwargs)
@@ -350,7 +359,7 @@ class DailySpider(TushareSpider):
         cal_dates = conn.query_df(
             f"""
                 SELECT DISTINCT cal_date
-                FROM {db_name}.trade_cal
+                FROM {self.calendar_sql()}
                 WHERE cal_date NOT IN (
                     SELECT `{trade_date_field}` FROM {db_name}.{self.get_table_name()}
                     WHERE `{trade_date_field}` >= '{start_date}'

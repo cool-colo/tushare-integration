@@ -207,6 +207,9 @@ class StockFactorWideV2Test(unittest.TestCase):
         self.assertIn("FROM default.dwd_index_weight WHERE index_code = '000906.SH'", sql)
         self.assertNotIn("v2_scope_dwd_index_weight", sql)
         self.assertNotIn("v2_scope_dwd_index_eod_price", sql)
+        self.assertIn("FROM default.dwd_trade_calendar", sql)
+        self.assertNotIn("FROM default.trade_cal", sql)
+        self.assertNotIn("v2_scope_dwd_trade_calendar", sql)
         self.assertNotIn("SELECT *", sql)
         # Source lineage must still name the original physical inputs.
         self.assertIn("default.dwd_stock_research_report", sql)

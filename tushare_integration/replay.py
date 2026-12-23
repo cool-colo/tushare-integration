@@ -20,8 +20,9 @@ from tushare_integration.spiders.tushare import DailySpider, TushareSpider
 # (doc_id=296). adj_factor's offset/limit behavior was checked against the API;
 # its documentation (doc_id=28) does not publish a default response limit.
 PAGINATED_REPLAY_PAGE_SIZES = {'adj_factor': 1000, 'fund_adj': 2000, 'stk_factor': 10000}
-# Documented single-response limits: doc_id=27, 32, 127, and 183 respectively.
-REPLAY_RESPONSE_ROW_LIMITS = {'daily': 6000, 'daily_basic': 6000, 'fund_daily': 5000, 'stk_limit': 5800}
+REPLAY_RESPONSE_ROW_LIMITS = {
+    'daily': 6000, 'daily_basic': 6000, 'fund_daily': 5000, 'stk_limit': 5800, 'suspend_d': 5000,
+}
 MAX_REPLAY_PAGES_PER_DATE = 100
 
 
@@ -122,6 +123,8 @@ def make_date_replay_spider(plan: DateReplayPlan) -> type[DailySpider]:
         def parse_response(self, response, **kwargs):
             payload = json.loads(response.text)
             source_data = payload.get('data') or {}
+            if api_name == 'suspend_d' and payload.get('code') != 0:
+                raise RuntimeError('suspend_d request failed; date remains unwritten')
             if source_data.get('has_more') or payload.get('has_more'):
                 # A flagged full page is expected when this endpoint is paged.
                 # A flagged short page does not establish exhaustion and must
@@ -138,6 +141,8 @@ def make_date_replay_spider(plan: DateReplayPlan) -> type[DailySpider]:
             data = item['data']
             params = response.meta['params']
             if data.empty:
+                if api_name == 'suspend_d' and source_data.get('items') == []:
+                    return item
                 if page_size is not None and params.get('offset', 0) > 0:
                     return item  # An empty continuation proves the last full page ended the date.
                 raise RuntimeError('Replay returned no data; existing records were retained')
@@ -170,6 +175,10 @@ def make_date_replay_spider(plan: DateReplayPlan) -> type[DailySpider]:
                 if plan.ts_code is not None and not codes.eq(plan.ts_code).all():
                     raise RuntimeError('Replay response contains an unexpected ts_code')
             keys = self.schema.get('primary_key', [])
+            if api_name == 'suspend_d':
+                if not data['suspend_type'].isin(['S', 'R']).all():
+                    raise RuntimeError('Replay response contains invalid suspend_type')
+                keys = ['ts_code', 'trade_date', 'suspend_type']
             if keys:
                 business_keys = data[keys].copy()
                 if date_field in keys:
@@ -185,6 +194,9 @@ def make_date_replay_spider(plan: DateReplayPlan) -> type[DailySpider]:
         def parse(self, response, **kwargs):
             item = self.parse_response(response, **kwargs)
             data = item['data']
+            if api_name == 'suspend_d' and data.empty:
+                self.crawler.stats.inc_value('replay/empty_dates')
+                return None
             if page_size is None:
                 self.crawler.stats.inc_value('replay/rows_received', len(data))
                 return item

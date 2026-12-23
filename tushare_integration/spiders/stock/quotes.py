@@ -32,7 +32,7 @@ class StockWeeklySpider(TushareSpider):
         trade_dates = conn.query_df(
             f"""
                 SELECT DISTINCT cal_date
-                FROM {db_name}.trade_cal
+                FROM {self.calendar_sql()}
                 WHERE is_open = 1
                     AND cal_date <= {self.request_date_limit_sql()}
                     AND exchange = 'SSE'
@@ -90,7 +90,7 @@ class StockWeeklyMonthlySpider(StockWeeklySpider):
         trade_dates = conn.query_df(
             f"""
                 SELECT max(cal_date) AS `trade_date`
-                FROM {db_name}.trade_cal
+                FROM {self.calendar_sql()}
                 WHERE is_open = 1
                     AND cal_date <= '{date}'
                     AND exchange = 'SSE'

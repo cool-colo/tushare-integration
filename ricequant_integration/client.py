@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 import os
+from contextlib import contextmanager
 from datetime import date, timedelta
 from types import ModuleType
 from typing import Any
@@ -54,6 +55,24 @@ class RqDataClient:
             limit = getattr(raw, "bytes_limit", 0)
             used = getattr(raw, "bytes_used", 0)
         return QuotaSnapshot(bytes_limit=int(limit), bytes_used=int(used))
+
+    @contextmanager
+    def earnings_market(self):
+        client = self.rq.client
+        enabled = client.bjse_enabled()
+        if not enabled:
+            client.reset(enable_bjse=True, flush_cache=True)
+        try:
+            yield
+        finally:
+            if not enabled:
+                client.reset(enable_bjse=False, flush_cache=True)
+
+    def earnings_instruments(self, day: date):
+        return self.rq.all_instruments(type="CS", date=day, market="cn")
+
+    def earnings(self, dataset: str, identifiers: list[str], day: date):
+        return getattr(self.rq, dataset.removeprefix("stock_"))(identifiers, info_date=day, market="cn")
 
     def consensus_data(self, dataset, order_book_ids, start, end, *, date_rule="rice_create_tm", report_range=0):
         from ricequant_integration.consensus_sources import CONSENSUS_SOURCES, INDICATOR
@@ -112,6 +131,16 @@ class RqDataClient:
     def index_weights_ex(self, index_id: str, start: date, end: date) -> Any:
         return self.rq.index_weights_ex(
             index_id, start_date=start, end_date=end, market="cn"
+        )
+
+    def stock_open_auction(
+        self, order_book_ids: list[str], trading_date: date
+    ) -> pd.DataFrame:
+        return self._as_frame(
+            self.rq.get_open_auction_info(
+                order_book_ids, start_date=trading_date, end_date=trading_date,
+                fields=None, market="cn",
+            )
         )
 
     def stock_daily(

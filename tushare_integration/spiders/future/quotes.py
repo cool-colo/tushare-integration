@@ -42,7 +42,7 @@ class FutHoldingSpider(DailySpider):
                 for d in conn.query_df(
                     f"""
                     SELECT DISTINCT cal_date
-                    FROM trade_cal
+                    FROM {self.calendar_sql()}
                     WHERE cal_date NOT IN 
                     (
                         SELECT `trade_date` FROM {self.get_table_name()}
@@ -50,7 +50,7 @@ class FutHoldingSpider(DailySpider):
                     )
                         AND is_open = 1
                         AND cal_date >= '{start_date}'
-                        AND cal_date <= today()
+                        AND cal_date <= {self.request_date_limit_sql()}
                         AND exchange = '{exchange}'
                     ORDER BY cal_date
                                 """

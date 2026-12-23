@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ricequant_integration.matrix_sources import MATRIX_SOURCES
+from ricequant_integration.specs import OPEN_AUCTION_FIELDS
 
 
 METADATA = ("_source", "_api_name", "_batch_id", "_ingest_time", "_record_hash")
@@ -581,6 +582,34 @@ STOCK_DAILY_COLUMNS = [
     *STOCK_DAILY_VALUE_COLUMNS,
     *METADATA,
 ]
+
+
+def stock_open_auction_frame(
+    raw: pd.DataFrame, trading_date: date, batch_id: str
+) -> pd.DataFrame:
+    if raw.empty:
+        raise ValueError(f"empty open auction batch for {trading_date}")
+    frame = _normalise_index(raw)
+    columns = ["order_book_id", "datetime", *OPEN_AUCTION_FIELDS]
+    if not frame.columns.is_unique or set(frame.columns) != set(columns):
+        raise ValueError(f"unexpected open auction fields: {list(frame.columns)}")
+    frame = frame[columns].copy()
+    ids = frame["order_book_id"]
+    if ids.isna().any() or ids.eq("").any() or ids.duplicated().any():
+        raise ValueError("missing or duplicate open auction order_book_id")
+    timestamps = _shanghai_datetime(frame["datetime"])
+    if timestamps.isna().any() or not timestamps.dt.date.eq(trading_date).all():
+        raise ValueError(f"invalid open auction datetime for {trading_date}")
+    if not timestamps.eq(timestamps.dt.floor("ms")).all():
+        raise ValueError("open auction datetime exceeds millisecond precision")
+    frame["datetime"] = timestamps
+    frame.insert(0, "trading_date", trading_date)
+    for field in OPEN_AUCTION_FIELDS:
+        values = pd.to_numeric(frame[field], errors="raise").astype("float64")
+        if np.isinf(values).any() or (values.isna() & frame[field].notna()).any():
+            raise ValueError(f"invalid open auction field: {field}")
+        frame[field] = values.astype(object).where(values.notna(), None)
+    return add_metadata(frame, "get_open_auction_info", batch_id)
 
 
 def stock_daily_frame(

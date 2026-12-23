@@ -1,0 +1,25 @@
+id: 3113
+api_name: performance_forecast
+name: ricequant_stock_performance_forecast
+comment: 米筐A股业绩预告；按公告日采集的源当前值
+dependencies: []
+primary_key: [order_book_id, info_date, end_date, forecast_description]
+indexes: []
+columns:
+  - {name: order_book_id, data_type: str, length: 32, comment: 米筐证券代码}
+  - {name: info_date, data_type: date, comment: 公告日}
+  - {name: end_date, data_type: date, comment: 报告期末}
+  - {name: rice_create_tm, data_type: datetime, nullable: true, comment: 米筐创建时间；非可用时间}
+  - {name: forecast_type, data_type: str, length: 512, nullable: true, comment: 米筐原值 forecast_type}
+  - {name: forecast_description, data_type: str, length: 512, comment: 米筐原值 forecast_description}
+  - {name: forecast_growth_rate_floor, data_type: float, nullable: true, comment: 米筐原值 forecast_growth_rate_floor}
+  - {name: forecast_growth_rate_ceiling, data_type: float, nullable: true, comment: 米筐原值 forecast_growth_rate_ceiling}
+  - {name: forecast_earning_floor, data_type: float, nullable: true, comment: 米筐原值 forecast_earning_floor}
+  - {name: forecast_earning_ceiling, data_type: float, nullable: true, comment: 米筐原值 forecast_earning_ceiling}
+  - {name: forecast_np_floor, data_type: float, nullable: true, comment: 米筐原值 forecast_np_floor}
+  - {name: forecast_np_ceiling, data_type: float, nullable: true, comment: 米筐原值 forecast_np_ceiling}
+  - {name: forecast_eps_floor, data_type: float, nullable: true, comment: 米筐原值 forecast_eps_floor}
+  - {name: forecast_eps_ceiling, data_type: float, nullable: true, comment: 米筐原值 forecast_eps_ceiling}
+  - {name: net_profit_yoy_const_forecast, data_type: float, nullable: true, comment: 米筐原值 net_profit_yoy_const_forecast}
+  - {name: forecast_ne_floor, data_type: float, nullable: true, comment: 米筐原值 forecast_ne_floor}
+  - {name: forecast_ne_ceiling, data_type: float, nullable: true, comment: 米筐原值 forecast_ne_ceiling}

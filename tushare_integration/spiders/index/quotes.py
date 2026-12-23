@@ -67,7 +67,7 @@ class IndexDailySpider(DailySpider):
         trade_dates = conn.query_df(
             f"""
                 SELECT DISTINCT cal_date
-                FROM {db_name}.trade_cal
+                FROM {self.calendar_sql()}
                 WHERE is_open = 1
                   AND cal_date >= '{start_date}'
                   AND cal_date <= '{end_date}'

@@ -23,13 +23,15 @@ TUSHARE_REPLAY = {
     "stock/quotes/adj_factor",
     "stock/quotes/daily_basic",
     "stock/quotes/stk_limit",
+    "stock/quotes/suspend_d",
     "fund/quotes/fund_daily",
     "fund/quotes/fund_adj",
     "stock/special/stk_factor",
 }
 RICEQUANT_DAILY_PROOF = {
     "index_daily", "index_components", "index_weights_ex", "option_daily",
-    "option_contract_property", "stock_daily", "stock_minute", "tick",
+    "option_contract_property", "stock_daily", "stock_open_auction", "stock_minute", "tick",
+    "stock_performance_forecast", "stock_current_performance",
     "stock_connect_holding_details",
     "stock_connect", "stock_securities_margin",
 }
@@ -80,12 +82,12 @@ def ricequant_ready_time(config, publication):
 
 
 def invocation(spec, day, target, *, historical=False):
-    table = spec.name.removesuffix("__morning")
+    table = spec.business_name or spec.name.removesuffix("__morning")
     common = ("python", "main.py")
     if spec.action == "tushare_crawl":
-        spider = spec.name.removesuffix("__late")
+        spider = spec.business_name or spec.name.removesuffix("__late")
         spider = TUSHARE_REGISTERED_NAMES.get(spider, spider)
-        if historical:
+        if historical or spider == "stock/quotes/suspend_d":
             if spider not in TUSHARE_REPLAY or spec.full:
                 raise BusinessError(
                     f"{spec.task_id} has no explicit historical crawl entry point"
@@ -93,7 +95,7 @@ def invocation(spec, day, target, *, historical=False):
             return Invocation(
                 "TUSHARE_BASIC_IMAGE",
                 (*common, "run", "replay", spider, "--trade-date", target.isoformat()),
-                verifies_target=True,
+                verifies_target=spider != "stock/quotes/suspend_d",
             )
         job = {
             "cronjob": [
@@ -178,8 +180,8 @@ def invocation(spec, day, target, *, historical=False):
             else f"TUSHARE_{spec.stage.upper()}_IMAGE"
         )
         verifies_target = spec.require_event_rows_over is not None or (
-            spec.source == "tushare" and not spec.full
-            and (table in TUSHARE_PREVIOUS_DWD or spec.requires_target_coverage)
+            spec.source == "tushare"
+            and (spec.requires_target_coverage or (not spec.full and table in TUSHARE_PREVIOUS_DWD))
         )
         args = (*common, spec.stage, "sync", table)
         report_target = target if spec.source == "ricequant" and spec.action == "dwd" else None

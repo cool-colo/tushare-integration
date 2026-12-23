@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from tushare_integration.dwd import DWDManager
+from tushare_integration.dwd import DWD_CALENDAR_TABLE, DWDManager
 
 
 MAIN_TABLE = "dwd_stock_main_business"
@@ -34,7 +34,7 @@ def candidate_ctes(manager):
     dwd = DWDManager()
     dwd.settings = manager.settings
     return f"""
-{dwd._calendar_map_sql()},
+{dwd._calendar_map_sql(DWD_CALENDAR_TABLE)},
 income_candidates AS (
     SELECT f.ts_code, f.end_date, f.ann_date, f.f_ann_date, f.available_trade_date,
         f.revenue, f.oper_cost, 1 AS candidate_exists,

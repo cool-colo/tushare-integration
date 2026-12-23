@@ -2,11 +2,12 @@
 
 The source is Tushare [`fund_portfolio`, doc_id=121](https://tushare.pro/document/2?doc_id=121), updated quarterly. The spider is `fund/portfolio/fund_portfolio`. It creates the ODS latest table `fund_portfolio` and append-only history `fund_portfolio_raw`; DWD sync publishes `dwd_fund_portfolio` from that raw history.
 
-Run from the repository root with your normal `config.yaml`:
+Run from the repository root with your normal `config.yaml`. Set `TARGET_DATE` to the business cutoff (`YYYY-MM-DD`); the SSE calendar must include that date and a later open day.
 
 ```shell
 python main.py run job fund/portfolio --update-type full
 python main.py run spider stock/basic/trade_cal
+python main.py dwd sync dwd_trade_calendar --require-event-date "${TARGET_DATE:?}" --validation-mode strict
 python main.py dwd sync dwd_fund_portfolio --validation-mode strict
 ```
 
@@ -45,7 +46,7 @@ The business key is `(ts_code, ann_date, end_date, symbol)`. `ts_code` identifie
 
 All four measures use the source float type (Float64 in ClickHouse), with no rounding, integer conversion, unit conversion, or ratio rescaling. DWD SQL uses the repository's ClickHouse conventions. The official sample uses percentage-like values such as `4.37`, but the page does not explicitly label the ratio unit; no fraction conversion or 100-based validation is imposed. Missing measures remain NULL in latest ODS, raw ODS, and DWD. Schema-declared nullable columns now retain NULL through the shared ingestion pipelines; nonnullable columns retain existing default handling.
 
-DWD `available_trade_date` is the first SSE trading day **strictly after** `ann_date`, following the repository's conservative daily visibility convention. An explicit SQL guard fails sync if that calendar date is missing, so the incomplete temporary table is not published. This guard is necessary because ClickHouse can otherwise substitute a default when inserting NULL into a required date. There is no substitution with the report date or ingestion date. Complete the SSE calendar through at least the next open day after the newest announcement before syncing.
+DWD `available_trade_date` is the first SSE trading day **strictly after** `ann_date`, using the current versions in `dwd_trade_calendar`. An explicit SQL guard fails sync if that calendar date is missing, so the incomplete temporary table is not published. This guard is necessary because ClickHouse can otherwise substitute a default when inserting NULL into a required date. There is no substitution with the report date or ingestion date. Complete the DWD calendar through at least the next SSE open day after the newest announcement before syncing.
 
 DWD retains system version windows and source table, batch, and record hash. Backfilled rows do not reconstruct versions that were never observed: for a system-time replay, apply `sys_from <= as_of_timestamp AND as_of_timestamp < sys_to` as well as `available_trade_date <= as_of_trade_date`. An `end_date` filter alone exposes information before disclosure. Tushare may disclose partial quarter portfolios and fuller semiannual/annual portfolios on different announcement dates; this table does not claim each disclosure is a complete portfolio or automatically combine them.
 

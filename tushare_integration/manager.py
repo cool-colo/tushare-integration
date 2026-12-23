@@ -305,7 +305,7 @@ class CrawlManager(object):
         self.raise_for_signal()
 
         stats = crawler.stats.get_stats()
-        completed = stats.get('item_scraped_count', 0)
+        completed = stats.get('item_scraped_count', 0) + stats.get('replay/empty_dates', 0)
         if completed != len(plan.trade_dates):
             raise RuntimeError(
                 f'Replay incomplete: {completed}/{len(plan.trade_dates)} dates written. '

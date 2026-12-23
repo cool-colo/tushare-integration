@@ -28,7 +28,7 @@ class MainBusinessPublicationTest(unittest.TestCase):
                 manager.sync_table("dws_stock_main_business", validation_mode="strict")
         publish.assert_not_called()
         self.assertEqual(manager.get_required_source_tables(manager.load_spec("dws_stock_main_business")),
-                         ["dwd_stock_main_business", "dwd_stock_income", "trade_cal"])
+                         ["dwd_stock_main_business", "dwd_stock_income", "dwd_trade_calendar"])
 
 
 @unittest.skipUnless(shutil.which("clickhouse-local"), "clickhouse-local is required")
@@ -39,10 +39,12 @@ class MainBusinessDatesTest(unittest.TestCase):
         self.dwd.settings.database.db_name = self.dws.settings.database.db_name = "default"
 
     def execute(self, statements):
-        sql = ["CREATE TABLE trade_cal (exchange String, cal_date Date32, is_open Int64) ENGINE=Memory;",
-               "INSERT INTO trade_cal VALUES ('SSE','2026-11-20',1),('SSE','2026-11-20',1),"
-               "('SSE','2026-11-21',0),('SSE','2026-11-22',0),('SSE','2026-11-23',1),"
-               "('SSE','2026-11-24',1),('SSE','2026-11-25',1);"]
+        sql = [ddl("dwd_trade_calendar", self.dwd.build_schema(self.dwd.load_spec("dwd_trade_calendar"))),
+               "INSERT INTO dwd_trade_calendar (exchange,event_date,is_open,sys_to) "
+               "SELECT 'SSE',toDate32('2026-11-20') + number,number NOT IN (1, 2),"
+               "toDateTime64('9999-12-31 00:00:00',3) FROM numbers(6);",
+               insert("dwd_trade_calendar", exchange="SSE", event_date="2026-11-21",
+                      is_open=1, sys_to="2026-11-22 00:00:00")]
         for table in ["dwd_stock_main_business", "dwd_stock_income"]:
             sql.append(ddl(table, self.dwd.build_schema(self.dwd.load_spec(table))))
         sql.append(ddl("dws_stock_main_business", self.dws.build_schema(

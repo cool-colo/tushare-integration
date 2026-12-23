@@ -5,6 +5,7 @@ from unittest import mock
 
 import pandas as pd
 
+from tushare_integration.db_engine import ClickhouseEngine
 from tushare_integration.dwd import DWDManager
 from tushare_integration.quality import QualityManager
 from tushare_integration.settings import TushareIntegrationSettings
@@ -12,7 +13,7 @@ from tushare_integration.spiders.fund.basic import EtfBasicSpider, EtfIndexSpide
 from tushare_integration.spiders.fund.quotes import EtfLimitSpider, FundAdjSpider, FundDailySpider
 
 
-class DummyDB:
+class DummyDB(ClickhouseEngine):
     def __init__(self, responses):
         self.responses = list(responses)
         self.queries = []
@@ -153,7 +154,7 @@ class EtfDwdTest(unittest.TestCase):
             self.assertIn("concat('fund:', src.ts_code) AS `instrument_id`", sql)
             self.assertIn("src.trade_date AS `event_date`", sql)
             self.assertIn("coalesce(calendar_map.next_trade_date, src.trade_date)", sql)
-            self.assertEqual(manager.get_required_source_tables(spec), sorted([source_table, "trade_cal"]))
+            self.assertEqual(manager.get_required_source_tables(spec), sorted([source_table, "dwd_trade_calendar"]))
             for pit_column in ("instrument_id", "event_date", "available_trade_date", "sys_from", "sys_to"):
                 self.assertIn(pit_column, columns)
 
@@ -164,7 +165,7 @@ class EtfDwdTest(unittest.TestCase):
         self.assertIn("FROM default.etf_basic_raw raw", sql)
         self.assertIn("concat('fund:', raw.ts_code) AS `instrument_id`", sql)
         self.assertIn("toDate(raw._ingest_time) AS `event_date`", sql)
-        self.assertEqual(manager.get_required_source_tables(spec), sorted(["etf_basic_raw", "trade_cal"]))
+        self.assertEqual(manager.get_required_source_tables(spec), ["dwd_trade_calendar", "etf_basic_raw"])
 
     def test_etf_index_reference_table_uses_index_prefix(self):
         manager = self._manager()

@@ -4,10 +4,11 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from tushare_integration.db_engine import ClickhouseEngine
 from tushare_integration.spiders.stock.market import DCConceptConsSpider, DCMemberSpider
 
 
-class DummyDB:
+class DummyDB(ClickhouseEngine):
     def __init__(self, responses):
         self.responses = list(responses)
         self.queries = []

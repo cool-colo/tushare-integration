@@ -45,11 +45,13 @@ def test_current_job_inventory(monkeypatch):
             )
         )
         planned = {
-            s.name
+            s.business_name or s.name
             for s in tasks.values()
             if s.stage == layer and s.source == "tushare" and not s.full
         }
         airflow_only = {
+            "dwd_stock_forecast", "dwd_stock_express",
+            "dwd_stock_suspend",
             "dwd_stock_adj_factor__morning", "dwd_stock_margin_trading", "dwd_stock_limit",
             "dwd_stock_st", "dwd_stock_research_report", "dwd_stock_research_report__morning",
         }
@@ -62,6 +64,7 @@ def test_current_job_inventory(monkeypatch):
         s.name for s in tasks.values() if s.source == "ricequant" and s.stage == "dwd"
     }
     assert planned - existing == {
+        "dwd_ricequant_stock_performance_forecast", "dwd_ricequant_stock_current_performance",
         "dwd_ricequant_stock_consensus_indicator",
         "dwd_ricequant_stock_consensus_comp_indicators",
         "dwd_ricequant_stock_securities_margin",
@@ -71,6 +74,89 @@ def test_current_job_inventory(monkeypatch):
         for spec in tasks.values()
         for dep in spec.dependencies
     )
+
+
+def test_deployed_daily_inventory_matches_legacy_batches():
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
+    script = (PROJECT / "scripts/run_daily_market_jobs.sh").read_text()
+    batches = dict(re.findall(r'^\s*"tushare-job-[^|]+\|[^|]+\|([^|"]+)(?:\|(full|all))?"', script, re.M))
+    batches.pop("fund/portfolio")
+    expected = set()
+    for filename in ("jobs.yaml", "pre_job.yaml", "pre_open_job.yaml"):
+        for job in yaml.safe_load((PROJECT / filename).read_text())["cronjob"]:
+            if filename == "jobs.yaml" and job["name"] not in batches and not job["name"].startswith("airflow/"):
+                continue
+            kind = batches.get(job["name"]) or "incremental"
+            for row in job["spiders"]:
+                types = row.get("update_types", [row.get("update_type", "incremental")])
+                if row.get("enabled", True) and (kind == "all" or kind in types):
+                    expected.add(row["name"])
+    paused = {"stock/margin/slb_len_mm", "stock/margin/slb_sec", "stock/margin/slb_sec_detail"}
+    actual = {spec.business_name or spec.name for spec in tasks.values() if spec.action == "tushare_crawl"}
+    assert actual == expected - paused
+    assert not any(spec.full for spec in tasks.values())
+    assert all(not spec.time_of_day for spec in tasks.values() if spec.action == "dwd")
+    assert tasks["tushare.ods.index__basic__index_basic"].time_of_day == "18:05"
+    assert tasks["tushare.ods.stock__quotes__stk_week_month_adj"].time_of_day == "22:05"
+    assert tasks["tushare.ods.stock__basic__bak_basic"].time_of_day == "20:30"
+    assert tasks["tushare.dwd.dwd_stock_dividend"].time_of_day == "21:05"
+    assert "tushare.ods.index__basic__index_basic" in tasks["tushare.ods.index__quotes__index_weight"].dependencies
+    assert "tushare.ods.index__sw__index_classify" in tasks["tushare.ods.index__sw__index_member"].dependencies
+    assert "tushare.ods.stock__quotes__bak_daily" in tasks["tushare.dwd.dwd_stock_eod_quote_metrics"].dependencies
+    assert "tushare.dwd.dwd_stock_research_report" in tasks["tushare.dws.dws_stock_factor_wide_v2"].dependencies
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_suspend_refreshes_are_independent_dated_pairs(schedule_name):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    calendar = load_calendar()
+    day = date(2026, 12, 17)
+    crawls = sorted((spec for spec in tasks.values() if spec.api == "suspend_d"), key=lambda spec: spec.time_of_day)
+    assert [spec.time_of_day for spec in crawls] == [
+        "08:08", "09:03", "09:28", "09:43", "10:38", "11:52", "13:18", "16:08", "21:08", "21:33",
+    ]
+    for crawl in crawls:
+        assert set(crawl.dependencies) == {"tushare.ods.stock__basic__stock_basic", "tushare.dwd.dwd_trade_calendar"}
+        assert invocation(crawl, day, day).args == (
+            "python", "main.py", "run", "replay", "stock/quotes/suspend_d", "--trade-date", str(day),
+        )
+        sync, = [spec for spec in tasks.values() if crawl.task_id in spec.dependencies]
+        assert sync.dependencies == (crawl.task_id,)
+        assert invocation(sync, day, day).args == ("python", "main.py", "dwd", "sync", "dwd_stock_suspend")
+        assert invocation(sync, day, day).table == "dwd_stock_suspend"
+        for spec in (crawl, sync):
+            assert spec.target(day, calendar) == day
+            assert spec.target(date(2026, 10, 5), calendar) is None
+
+
+def test_weekly_uses_final_session_even_before_a_holiday():
+    weekly = build_catalog()["tushare.ods.stock__quotes__weekly"]
+    calendar = load_calendar()
+    assert weekly.target(date(2026, 9, 29), calendar) is None
+    assert weekly.target(date(2026, 9, 30), calendar) == date(2026, 9, 30)
+    assert weekly.target(date(2026, 10, 2), calendar) is None
+    assert weekly.target(date(2026, 12, 18), calendar) == date(2026, 12, 18)
+    assert weekly.target(date(2026, 12, 30), calendar) is None
+    assert weekly.target(date(2026, 12, 31), calendar) == date(2026, 12, 31)
+    assert weekly.target(date(2027, 1, 1), calendar) is None
+    with pytest.raises(ValueError, match="outside the configured exchange calendar"):
+        weekly.target(date(2027, 1, 4), calendar)
+
+
+def test_daily_and_full_calendar_publication_use_business_target():
+    tasks = build_catalog()
+    for group in ("tushare", "tushare_full"):
+        calendar = tasks[f"{group}.dwd.dwd_trade_calendar"]
+        assert calendar.dependencies == (f"{group}.ods.stock__basic__trade_cal",)
+        assert calendar.requires_target_coverage
+        request = invocation(calendar, date(2026, 12, 21), date(2026, 12, 18))
+        assert request.args[-2:] == ("--require-event-date", "2026-12-18")
+        assert request.verifies_target and request.expected_target_date == date(2026, 12, 18)
+        for name in ("dwd_security_master", "dwd_sw_industry_member", "dwd_ci_industry_member"):
+            assert calendar.task_id in tasks[f"{group}.dwd.{name}"].dependencies
+    assert "--require-event-date" not in invocation(
+        tasks["tushare_full.dwd.dwd_stock_eod_price"], date(2026, 12, 21), date(2026, 12, 18)
+    ).args
 
 
 def test_timing_dates_and_direct_dependencies():
@@ -92,12 +178,15 @@ def test_timing_dates_and_direct_dependencies():
     assert minute.dependencies == ()
     assert {
         "tushare.ods.stock__quotes__daily",
-        "tushare.ods.stock__basic__trade_cal",
+        "tushare.dwd.dwd_trade_calendar",
     } <= set(tasks["tushare.dwd.dwd_stock_eod_price"].dependencies)
     assert tasks["ricequant.dwd.dwd_ricequant_stock_valuation"].dependencies == (
         "ricequant.ods.stock_valuation",
     )
-    assert tasks["tushare.dws.dws_stock_factor_wide_v2"].slots == 2
+    v2 = tasks["tushare.dws.dws_stock_factor_wide_v2"]
+    assert v2.slots == 2
+    assert "tushare.dwd.dwd_trade_calendar" in v2.dependencies
+    assert "tushare.ods.stock__basic__trade_cal" not in v2.dependencies
     assert tasks["tushare.dwd.dwd_stock_income"].pool == "market_sync"
     assert rq_margin.pool != tasks["tushare.ods.stock__margin__margin"].pool
 
@@ -108,8 +197,11 @@ def test_enabled_daily_price_and_factor_use_shared_prerequisites_and_verify_targ
     day = date(2026, 12, 17)
     holiday = date(2026, 10, 5)
     basic = "tushare.ods.stock__basic__stock_basic"
-    trade_cal = "tushare.ods.stock__basic__trade_cal"
-    assert tasks[basic].time_of_day == tasks[trade_cal].time_of_day == "08:00"
+    trade_cal = "tushare.dwd.dwd_trade_calendar"
+    source = "tushare.ods.stock__basic__trade_cal"
+    assert tasks[basic].time_of_day == tasks[source].time_of_day == "08:00"
+    assert tasks[trade_cal].dependencies == (source,)
+    assert invocation(tasks[trade_cal], day, day).args[-2:] == ("--require-event-date", str(day))
     assert "tushare.ods.stock__quotes__adj_factor__late" not in tasks
     assert "tushare.dwd.dwd_stock_adj_factor__morning" not in tasks
     for spider, table, time_of_day, inputs, coverage_args in (
@@ -136,7 +228,7 @@ def test_stock_open_schedule_and_target_coverage(schedule_name):
     calendar = load_calendar()
     day = date(2026, 12, 17)
     basic = "tushare.ods.stock__basic__stock_basic"
-    trade_cal = "tushare.ods.stock__basic__trade_cal"
+    trade_cal = "tushare.dwd.dwd_trade_calendar"
     for spider, table, clock, inputs, requires_coverage in (
         ("stock__quotes__stk_limit", "dwd_stock_limit", "09:10", {trade_cal, basic}, True),
         ("stock__basic__stock_st", "dwd_stock_st", "09:21", {trade_cal}, False),
@@ -159,13 +251,38 @@ def test_stock_open_schedule_and_target_coverage(schedule_name):
 
 
 @pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+@pytest.mark.parametrize("api", ["forecast", "express"])
+def test_earnings_disclosure_schedule(schedule_name, api):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    table = f"dwd_stock_{api}"
+    task = tasks[f"tushare.dwd.{table}"]
+    day = date(2026, 10, 5)
+    assert task.deadline(day).strftime("%H:%M %z") == "21:00 +0800"
+    assert task.target(day, load_calendar()) == day
+    assert task.rule == "weekday"
+    assert task.dependencies == ("tushare.dwd.dwd_trade_calendar",)
+    assert task.pool == "market_sync" and task.append_kind == "dated"
+    assert invocation(task, day, day).args == (
+        "python", "main.py", "dwd", "sync-disclosure", table, "--as-of-date", str(day),
+    )
+    assert f"tushare.ods.stock__financial__{api}" not in tasks
+    full = f"tushare_full.dwd.{table}"
+    if schedule_name == "schedule.yaml":
+        assert set(tasks[full].dependencies) == {
+            f"tushare_full.ods.stock__financial__{api}", "tushare_full.dwd.dwd_trade_calendar",
+        }
+    else:
+        assert full not in tasks
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
 def test_research_report_two_independent_refreshes(schedule_name):
     tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
     calendar = load_calendar()
     table = "dwd_stock_research_report"
     evening = tasks[f"tushare.dwd.{table}"]
     morning = tasks[f"tushare.dwd.{table}__morning"]
-    assert evening.dependencies == morning.dependencies == ("tushare.ods.stock__basic__trade_cal",)
+    assert evening.dependencies == morning.dependencies == ("tushare.dwd.dwd_trade_calendar",)
     for day, previous in (
         (date(2026, 12, 17), date(2026, 12, 16)),
         (date(2026, 12, 14), date(2026, 12, 11)),
@@ -207,10 +324,45 @@ def test_real_schedule_includes_all_ricequant_batches(monkeypatch):
     tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / "schedule.margin.yaml")
     ricequant_ods = {spec.name for spec in tasks.values() if spec.source == "ricequant" and spec.stage == "ods"}
     ricequant_dwd = {spec.name for spec in tasks.values() if spec.source == "ricequant" and spec.stage == "dwd"}
-    assert len(ricequant_ods) == 40
+    assert len(ricequant_ods) == 43
     assert ricequant_ods == DATASET_SPECS.keys() - {"instruments", "trading_calendar"}
-    assert len(ricequant_dwd) == 15
+    assert len(ricequant_dwd) == 17
     assert ricequant_dwd == {path.stem for path in (PROJECT / "tushare_integration/schema/dwd").glob("dwd_ricequant_*.yaml")}
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+@pytest.mark.parametrize("api", ["performance_forecast", "current_performance"])
+def test_ricequant_earnings_schedule(schedule_name, api):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    task = tasks[f"ricequant.ods.stock_{api}"]
+    monday = date(2026, 12, 14)
+    assert task.api == api and task.pool == "ricequant_crawl" and task.rule == "weekday"
+    assert task.target(monday, load_calendar()) == monday
+    assert tasks[f"ricequant.dwd.dwd_ricequant_stock_{api}"].dependencies == (task.task_id,)
+    request = invocation(task, monday, monday)
+    assert request.ready_time == "08:10"
+    assert request.args[-6:] == ("--report-target-date", str(monday), "--end", str(monday), "--require-covered-date", str(monday))
+    assert "--start" in invocation(task, monday, monday, historical=True).args
+
+
+@pytest.mark.parametrize("schedule_name", ["schedule.yaml", "schedule.margin.yaml"])
+def test_open_auction_session_and_date_proof(schedule_name):
+    tasks = build_catalog(schedule_path=DAGS_DIR / "market_pipeline" / schedule_name)
+    task = tasks["ricequant.ods.stock_open_auction"]
+    monday = date(2026, 12, 14)
+    assert task.api == "get_open_auction_info"
+    assert task.target(monday, load_calendar()) == monday
+    assert task.target(date(2026, 12, 13), load_calendar()) is None
+    assert task.deadline(monday).strftime("%H:%M %z") == "16:00 +0800"
+    assert task.pool == "ricequant_crawl" and task.dependencies == ()
+    assert not any("open_auction" in name for name in tasks if ".ods." not in name)
+    request = invocation(task, monday, monday)
+    assert request.ready_time == "16:00" and request.report_target_date == monday
+    assert request.args[-6:] == (
+        "--report-target-date", str(monday), "--end", str(monday), "--require-covered-date", str(monday),
+    )
+    replay = invocation(task, monday, monday, historical=True)
+    assert replay.args[-4:] == ("--start", str(monday), "--require-covered-date", str(monday))
 
 
 @pytest.mark.parametrize("capital_flow", ["0", "1"])
@@ -341,7 +493,7 @@ def test_enabled_tasks_filters_by_id_or_group_without_removing_dependencies(monk
     upstream = "ricequant.ods.stock_valuation"
     downstream = "ricequant.dwd.dwd_ricequant_stock_valuation"
     cross_source = "tushare.ods.stock__quotes__daily"
-    cross_source_upstreams = set(original[cross_source].dependencies)
+    cross_source_upstreams = set(original[cross_source].dependencies) | {"tushare.ods.stock__basic__trade_cal"}
     schedule["cross_source_dependencies"] = {downstream: [cross_source]}
     schedule["enabled_tasks"] = ["ricequant.ods", downstream, cross_source, *sorted(cross_source_upstreams)]
     modified.write_text(yaml.safe_dump(schedule))
@@ -448,13 +600,13 @@ def test_business_invocation_date_and_legacy_resume():
         "--end", "2026-12-14", "--resume-dividend-refresh", "--require-data-through", "2026-12-14",
     )
     ts = tasks["tushare.ods.stock__quotes__daily"]
-    assert invocation(ts, monday, monday).args[-2:] == ("--through-date", "2026-12-14")
+    assert invocation(ts, monday, monday).args[-3:] == ("--through-date", "2026-12-14", "--require-coverage")
     for spider in ("stock__margin__margin", "stock__margin__margin_detail", "stock__special__hk_hold"):
         morning = tasks[f"tushare.ods.{spider}"]
         call = invocation(morning, monday, friday)
         assert call.args[-3:] == ("--through-date", "2026-12-11", "--require-coverage")
         assert "--no-dependencies" in call.args
-        assert morning.dependencies == ("tushare.ods.stock__basic__trade_cal",)
+        assert morning.dependencies == ("tushare.dwd.dwd_trade_calendar",)
     assert tasks["tushare_full.ods.stock__basic__namechange"].dependencies == (
         "tushare_full.ods.stock__basic__stock_basic",
     )
@@ -474,12 +626,16 @@ def test_business_invocation_date_and_legacy_resume():
             friday,
             historical=True,
         )
-    assert (
-        invocation(
-            tasks["tushare.dwd.dwd_stock_adj_factor__morning"], monday, monday
-        ).table
-        == "dwd_stock_adj_factor"
-    )
+
+
+def test_optional_factor_rescan_keeps_original_table_name(tmp_path):
+    schedule = yaml.safe_load((DAGS_DIR / "market_pipeline" / "schedule.yaml").read_text())
+    schedule["tushare"]["adj_factor_evening_rescan"] = True
+    path = tmp_path / "schedule.yaml"
+    path.write_text(yaml.safe_dump(schedule))
+    tasks = build_catalog(schedule_path=path)
+    day = date(2026, 12, 14)
+    assert invocation(tasks["tushare.dwd.dwd_stock_adj_factor__morning"], day, day).table == "dwd_stock_adj_factor"
 
 
 def test_scheduled_tushare_jobs_use_registered_spider_names():
@@ -492,12 +648,12 @@ def test_scheduled_tushare_jobs_use_registered_spider_names():
     day = date(2026, 12, 14)
     tasks = build_catalog()
     scheduled = {
-        invocation(spec, day, day).generated_job["cronjob"][0]["spiders"][0]["name"]
+        spec.business_name or invocation(spec, day, day).generated_job["cronjob"][0]["spiders"][0]["name"]
         for spec in tasks.values() if spec.action == "tushare_crawl"
     }
     assert scheduled <= registered
     assert tasks["tushare_full.ods.stock__special__hm_detail"].dependencies == (
-        "tushare_full.ods.stock__basic__trade_cal",
+        "tushare_full.dwd.dwd_trade_calendar",
     )
 
 

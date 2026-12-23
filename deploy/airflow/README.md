@@ -43,8 +43,10 @@ sudo env AIRFLOW_MARKET_UI_PORT=4000 AIRFLOW_MARKET_UI_LAN_IP=172.18.193.207 \
 - 在 `MARKET_SCHEDULE_FILE` 指定独立 YAML 可调整执行时点。`dependencies` 可为节点增加同一来源的任务或阶段（例如 `tushare.dwd`）。`cross_source_dependencies` 可以给下游节点增加另一来源的完整 Task ID。跨源边只在上游成功且数据目标日期匹配时放行。真实运行时，配置行数阈值的上游还必须提供该目标日期的通过证明。
 - `dwd_require_event_rows_over` 可按 DWD 同步任务的完整 Task ID 配置行数阈值。同步时校验目标日期的开放版本行数严格大于该整数。Tushare 和米筐两融分别配置 `3594`、`2832`，以各自 2026-12-16 行数的 80% 向下取整。部署启用这些配置前，先更新对应的 DWD 业务镜像以支持新参数。
 - 米筐更新时间取用户提供的接口表。普通交易所指数采用 16:05。扩大指数范围时，需按实际成分调整 `index_daily` 和 `index_components` 时间，并在 `verified_index_ids` 登记已核实的指数范围。中证、中信等晚更新行业指数按 23:15，米筐 VIX 按 17:25。特色指数成分使用该指数的专表时间。已有多个指数的同一 CLI 任务取所覆盖品种的最晚时点。未核实明确时点的接口保留 18:30。
-- `MARKET_CALENDAR_FILE` 可覆盖内置休市表。内置表适用 2025-12-31 至 2026-12-31。提前按交易所公告更新覆盖期，日常批次在范围外报错。次交易日任务以当前执行日定位上一开市日，共用的交易日历只用于调度，业务仍由自身日历决定。 [上交所 2026 年休市公告](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml)
-- `compose.real.yaml` 默认开启 `RICEQUANT_INCLUDE_TICK`、`RICEQUANT_INCLUDE_CAPITAL_FLOW`、`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY` 和 `RICEQUANT_INCLUDE_CONSENSUS`，默认生产清单启用全部 40 个米筐 ODS 和 15 个 DWD。演练模式默认只开启 Tick 可选项；要演练完整清单，将四个变量均设为 `1`。池容量用 `MARKET_SYNC_SLOTS` 设置，最小值为 2。Pool 限并发，API 频控仍由现有采集器负责。
+- `MARKET_CALENDAR_FILE` 可覆盖内置休市表。内置表覆盖 2025-12-31 至 2027-01-01。2026 年按[上交所休市公告](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml)配置；为判断年末周线，仅补入 2027-01-01 元旦，依据[上交所交易规则第 2.4.1 条](https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml)和[全国年节及纪念日放假办法第二条](https://www.gov.cn/zhengce/content/202411/content_6986380.htm)。后续日期需按交易所公告更新，超出范围仍报错。次交易日任务以当前执行日定位上一开市日，调度日历不替代业务日历。
+- `compose.real.yaml` 默认开启 `RICEQUANT_INCLUDE_TICK`、`RICEQUANT_INCLUDE_CAPITAL_FLOW`、`RICEQUANT_INCLUDE_STOCK_FACTOR_DAILY` 和 `RICEQUANT_INCLUDE_CONSENSUS`，默认生产清单启用全部 43 个米筐 ODS 和 17 个 DWD。演练模式默认只开启 Tick 可选项；要演练完整清单，将四个变量均设为 `1`。池容量用 `MARKET_SYNC_SLOTS` 设置，最小值为 2。Pool 限并发，API 频控仍由现有采集器负责。
+- 两份清单均在周一至周五北京时间 08:10 放行米筐 `stock_performance_forecast` 和 `stock_current_performance`，共享采集单槽，DWD 分别等待对应 ODS。查询截至当天，按 `info_date` 验证覆盖和统计行数，正常零公告日可完成。首次只查目标日，以后回扫 7 个自然日并补缺口，早间尚未发布的公告由后续任务补采。
+- `schedule.yaml` 和 `schedule.margin.yaml` 是二选一的调度清单，均默认启用 `ricequant.ods.stock_open_auction`。交易日北京时间 16:00 起可排队，与 15:50 的分钟线共享米筐单槽池，无直接依赖。任务需要目标日覆盖证明，仅发布 ODS，不加入旧 Cron 脚本。
 
 ### 只启用指定节点
 
@@ -80,9 +82,61 @@ Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一
 
 两轮研报任务发布同一张 `dwd_stock_research_report`，不改历史可用日规则或启动历史回补。晨间节点不单独重建 DWS。若需手动全量，在确认不会与在线发布并发后，运行 `python main.py run job stock/special/research-backfill --update-type full`，再按需同步研报 DWD。
 
-切换时先核对交易日历覆盖期、米筐额度及已有增量游标路径，确认使用支持全部数据集的米筐镜像和支持目标日参数的 Tushare 镜像。停用旧的 `run_pre_open_jobs.sh`、`run_pre_market_jobs.sh`、`run_ricequant_incremental.sh` 及任何重复的米筐 DWD 定时入口，等待在途任务退出。旧 Tushare 晚间任务保留，但需使用新版 `jobs.yaml` 和 `run_daily_market_jobs.sh`，不再采集或发布 ST 列表、涨跌停和研报，其他旧任务保持不变。
+### Tushare 日常增量清单
 
-如果旧研报有待重试文件 `$LOG_DIR/disclosure-incremental/dwd_stock_research_report.json`，在首个 Airflow 研报任务前将其迁入 `$MARKET_RUNTIME_DIR/business-logs/disclosure-incremental/`。若目标文件已存在，按 `report_date` 合并去重，不要覆盖其中的待处理日期。
+默认部署启用 `tushare` 日常分组，不启用 `tushare_full`。保留原批次中每日执行的基础数据全量和 `index/sw` 的 `all`，不展开周六全量、已注释、`enabled: false` 和 `unscheduled_batches` 中的接口。下表时间均为北京时间，表示允许开始排队的时间，不保证到点已入库。依据 [官方总表 108](https://tushare.pro/document/1?doc_id=108)、各接口详情和已有运营配置；接口详情编号对应 `https://tushare.pro/document/2?doc_id=编号`，不要把仓库 schema ID 当成官网文档编号。
+
+| 最早调度 | 接口 | 官方时点或执行依据 |
+| --- | --- | --- |
+| 08:00 工作日 | `stock_basic`、`trade_cal`、`fut_basic`、`etf_basic`、`etf_index` | **时间待核**，早盘前置输入 |
+| 08:05 | `hk_hold` | 108：下个交易日 08:00，取上一交易日 |
+| 08:45 | `etf_limit` | 491：08:40 左右 |
+| 09:06 / 09:10 | `margin_detail` / `margin` | 59、58：上一交易日；沿用明细时点，汇总最晚 09:05 |
+| 09:10 / 09:21 | `stk_limit` / `adj_factor`、`stock_st` | 183、28、397：约 09:00、09:15–09:20、09:20 |
+| 09:25 | `stock_hsgt` | 398：09:20 |
+| 09:30 / 21:20 | `report_rc` | 292：09:15、21:15；晨间取上一交易日，晚间取当天 |
+| 16:00 | `daily` | 27 写至 16:00，108 写至 17:00；沿用现有时点及覆盖门槛，早到数据可能不完整 |
+| 17:05 | `daily_basic`、`fund_adj`、`stk_ah_comparison` | 32、108、399：截至 17:00 |
+| 17:05 每周最后交易日 | `weekly` | 144：每周最后交易日；108 写周五 15:00–17:00，周五休市时按 144 |
+| 18:05 工作日 | `index_basic` | 94：18:00；指数日线、权重和证券主表等待该节点 |
+| 18:15 / 18:35 | `index_daily` / `sw_daily` | 指数日线沿用原时间；327：申万 18:30 |
+| 19:05 | `stk_holdertrade`、`cyq_perf` | 108、293：19:00、18:00–19:00 |
+| 20:05 | `top_list`、`top_inst`、`hsgt_top10` | 108、48：20:00、18:00–20:00 |
+| 21:00 工作日 | `forecast_vip`、`express_vip` | 按公告日回扫 15 个自然日，独立于米筐；同刻冲突保留 RAW 并标记 DWD 择一结果 |
+| 21:05 工作日 | `dividend` | 108 写实时，103 写 20:00–21:00，按后者安排披露增量 |
+| 22:05 | `stk_week_month_adj` | 365：17:00、22:00，只采最后一版 |
+
+未注明工作日的行按交易日执行。**以下更新时间全部待核**，统一沿用工作日 20:30，不表示数据源已完成更新。确认后在两份清单的 `slots` 补充时点、日期规则及来源。
+
+| 类别 | 接口 |
+| --- | --- |
+| 基础及基金 | `bak_basic`、`fund_daily`（盘后）、`margin_secs`（盘前，未给具体时刻） |
+| 指数及周期 | `daily_info`、`sz_daily_info`、`index_dailybasic`、`index_global`、`index_weekly`、`index_monthly`、`index_weight`、`monthly` |
+| 申万 | `index_classify`、`index_member`、`index_member_all` |
+| 市场 | `stk_holdernumber`、`stk_shock`、`stk_high_shock`、`stk_alert` |
+| 板块 | `dc_index`、`dc_member`、`dc_daily`、`dc_concept`、`dc_concept_cons`、`tdx_index`、`tdx_member`、`tdx_daily` |
+| 行情及特色 | `ggt_top10`、`ggt_daily`、`bak_daily`、`stk_factor`、`ccass_hold`、`ccass_hold_detail`、`limit_list_d` |
+| 披露增量 | `income`、`balancesheet`、`cashflow`、`fina_indicator`、`fina_mainbz`、`share_float`、`top10_holders`、`top10_floatholders`、`fund_portfolio` |
+
+`paused_daily` 排除 `slb_len_mm`、`slb_sec_detail`、`slb_sec`。2026-12-22 核查时库内最新交易日分别为 2025-07-25、2024-07-10、2024-09-30，官方接口查询 2026-12-01 至 2026-12-21 均成功返回 0 行。保留历史和手动入口。
+
+### 停复牌与依赖
+
+[停复牌 214](https://tushare.pro/document/2?doc_id=214) 的十个公布时刻见 `suspend_refresh.published`。每个交易日各延迟 5 分钟，在 **08:08、09:03、09:28、09:43、10:38、11:52、13:18、16:08、21:08、21:33** 排队。节点后缀取公布时刻，例如 `tushare.ods.stock__quotes__suspend_d__0803` → `tushare.dwd.dwd_stock_suspend__0803`。各轮独立重试，按源与目标表加锁，不串联十轮，也不等收盘日线。
+
+每轮以 `run replay stock/quotes/suspend_d --trade-date YYYY-MM-DD` 重查当天，不跳过已入库日期。明确成功的空列表允许完成，不删除旧记录，不作为有数据的覆盖证明。返回 5000 行或标记截断时失败。`suspend_d_raw` 保留每次真实入库时间；`dwd_stock_suspend` 按股票、日期、停复牌类型区分事件，不推断公告时间。原 `suspend_d` 最新表仍是股票、日期粒度，同日 S/R 明细应查原始表或 DWD。
+
+`trade_cal` → `dwd_trade_calendar` → 依赖交易日历的 ODS。采集、证券主表及行业成分只读当前有效版本，不回退原表。发布前检查 SSE 日期唯一、连续，`is_open` 非空且为 0 或 1，至少有一个开市日。Airflow 日常和全量任务还要求业务目标日存在，且之后至少有一个开市日；目标日可休市。校验失败不替换正式表。
+
+空库或旧脚本首次使用新版镜像前，先采集 `trade_cal`，再运行 `python main.py dwd sync dwd_trade_calendar --require-event-date YYYY-MM-DD`。手动历史构建请填入业务基准日期；不传日期只做基础检查，不推断系统当天，也不能证明覆盖目标日及其下一交易日。调度休市表独立于业务日历，按周调度需覆盖该周周五。
+
+普通 DWD 只等待本表上游，例如 `daily` → `dwd_stock_eod_price`，`bak_daily` → `dwd_stock_eod_quote_metrics`。披露任务直接用 `sync-disclosure` 采集并发布。季度表和宽表各等自身输入，DQC 等两张宽表。期货日线、中信行业成分使用已有输入，不证明当天已更新。
+
+### 切换与回滚
+
+授权切换前核对日历覆盖、已有输入、增量游标、镜像版本和演练结果；Tushare 基础与普通采集镜像及 DWD 镜像均需更新。停用工作日 20:30 的 `UPDATE_TYPE=incremental .../run_daily_market_jobs.sh` 并等待在途任务结束，已停用的早盘入口不恢复。保留周六 12:30 的 `UPDATE_TYPE=full` 和原脚本。回滚时先切回原 Airflow 清单并等在途写入退出，再恢复旧增量 cron，避免重复写入。米筐调度不变。
+
+切换前逐表核对 `$LOG_DIR/disclosure-incremental/` 下的待重试文件，在相应 Airflow 任务首次运行前迁入 `$MARKET_RUNTIME_DIR/business-logs/disclosure-incremental/`。若目标文件已存在，按各表完整请求参数合并去重（研报按 `report_date`），不要覆盖已有待处理范围。回滚前反向核对两处状态。
 
 暂停新批次，使用原生产 Compose 项目与环境文件，以 `up -d --no-build --pull never --no-deps --force-recreate api-server scheduler dag-processor` 更新环境和单文件挂载；确认 DAG 无导入错误后再放行。首批检查两轮研报截止日、早盘覆盖参数、米筐任务状态和 DWD 发布记录；留意长任务占满米筐采集槽或配额暂停。回退前先停对应 Airflow 节点并等待任务退出，再恢复旧入口，避免同时写入同一张表。
 

@@ -53,9 +53,6 @@ class V2ScalarSQLTest(unittest.TestCase):
             "datetime": "DateTime64(3)",
         }
         for table in STOCK_FACTOR_WIDE_V2_SOURCES + ["dws_stock_factor_wide_v2"]:
-            if table == "trade_cal":
-                cls.ddl.append("CREATE TABLE trade_cal (exchange String,cal_date Date32,is_open Int64) ENGINE=Memory;")
-                continue
             manager = dwd if table.startswith("dwd_") else cls.manager
             schema = manager.build_schema(manager.load_spec(table))
             columns = []
@@ -180,7 +177,15 @@ ORDER BY stock,day FORMAT JSONEachRow;""")
             self.price("2024-01-01", "2024-01-01"),
             self.price("2024-01-03", "2024-01-03"),
             self.price("2024-01-04", "2024-01-04"),
-            "INSERT INTO trade_cal SELECT 'SSE',addDays(toDate32('2023-10-01'), number),1 FROM numbers(100);",
+            "INSERT INTO dwd_trade_calendar (exchange,event_date,is_open) "
+            "SELECT 'SSE',addDays(toDate32('2023-10-01'), number),number != 91 FROM numbers(100);",
+            insert("dwd_trade_calendar", exchange="SSE", event_date="2023-12-31",
+                   is_open=1, sys_to="2024-01-01 00:00:00"),
+            insert("dwd_trade_calendar", exchange="SZSE", event_date="2023-12-31", is_open=1),
+            insert("dwd_stock_eod_quote_metrics", instrument_id="stock:000001.SZ", event_date="2023-12-30",
+                   available_trade_date="2023-12-30", float_share=42),
+            insert("dwd_stock_eod_quote_metrics", instrument_id="stock:000001.SZ", event_date="2023-12-31",
+                   available_trade_date="2023-12-31", float_share=99),
             insert(
                 "dwd_index_eod_price", source_code="H00985.CSI", event_date="2024-01-01",
                 available_trade_date="2024-01-01", pct_chg=1.5, source_record_hash="index",
@@ -229,6 +234,7 @@ ORDER BY stock,day FORMAT JSONEachRow;""")
         self.assertEqual([r["citic_l1_code"] for r in rows], ["CI", "CI", None])
         self.assertEqual([r["st_risk_flag"] for r in rows], [1, 0, None])
         self.assertEqual([r["st_risk_last_60d"] for r in rows], [1, 1, 1])
+        self.assertEqual([row["float_share_lyr_0"] for row in rows], [420000] * 3)
         self.assertEqual([r["cash_dps_trailing_12m"] for r in rows], [0.5, None, None])
         self.assertEqual([r["analyst_np_consensus_same_target_lag_3m_cny"] for r in rows], [20000] * 3)
 
