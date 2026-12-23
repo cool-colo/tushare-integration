@@ -461,6 +461,36 @@ class RiceQuantStorage:
         self.client.command(f"DROP TABLE {self.db}.`{stage}`")
         return PublishResult(row_count=count, content_hash=content)
 
+    def stage_count(self, stage: str) -> int:
+        return int(self.client.query(f"SELECT count() FROM {self.db}.`{stage}`").first_row[0])
+
+    def publish_earnings_history(self, spec, stage, days, expected_rows):
+        self._validate_non_null(stage, spec.primary_key)
+        self._validate_unique(stage, spec.primary_key)
+        records = self.client.query(
+            f"SELECT info_date, count(), lower(hex(groupBitXor(cityHash64(_record_hash)))) "
+            f"FROM {self.db}.`{stage}` GROUP BY info_date"
+        ).result_rows
+        results = {day: PublishResult(count, digest) for day, count, digest in records}
+        if results.keys() - set(days) or sum(result.row_count for result in results.values()) != expected_rows:
+            raise ValueError(f"unexpected dates or row count in {stage}")
+        existing = self.client.query(
+            f"SELECT DISTINCT info_date FROM {self.db}.`{spec.table}` "
+            f"WHERE info_date BETWEEN '{days[0]}' AND '{days[-1]}'"
+        ).result_rows
+        erased = {day for day, in existing}.intersection(days) - results.keys()
+        if erased:
+            raise ValueError(f"refusing to erase {spec.name} announcements on {min(erased)}")
+        empty = PublishResult(0, dataframe_hash(pd.DataFrame(), spec.primary_key))
+        for day in days:
+            if day in results:
+                self.client.command(
+                    f"ALTER TABLE {self.db}.`{spec.table}` REPLACE PARTITION '{day}' FROM {self.db}.`{stage}`"
+                )
+            else:
+                results[day] = empty
+        return results
+
     def publish_daily_stage(
         self,
         spec: DatasetSpec,

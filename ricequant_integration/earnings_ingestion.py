@@ -13,7 +13,7 @@ from ricequant_integration.transform import _shanghai_datetime, add_metadata
 LOGGER = logging.getLogger(__name__)
 
 
-def earnings_frame(dataset, raw, identifiers, day, batch_id):
+def earnings_response(dataset, raw, identifiers, *, cutoff=None, period=None):
     if raw is None:
         return pd.DataFrame()
     if not isinstance(raw, pd.DataFrame) or not raw.columns.is_unique:
@@ -32,16 +32,29 @@ def earnings_frame(dataset, raw, identifiers, day, batch_id):
         if dates.isna().any() or dates.le("1970-01-01").any() or dates.ne(dates.dt.normalize()).any():
             raise ValueError(f"invalid {dataset} {column}")
         frame[column] = dates.dt.date
-    if frame.info_date.gt(day).any():
+    if cutoff is not None and frame.info_date.gt(cutoff).any():
         raise ValueError(f"future {dataset} info_date")
-    frame = frame.loc[frame.info_date.eq(day), columns].copy()
+    if period is not None and frame.end_date.ne(period).any():
+        raise ValueError(f"unexpected {dataset} end_date for {period}")
+    return frame[columns]
+
+
+def earnings_frame(dataset, raw, identifiers, day, batch_id):
+    frame = earnings_response(dataset, raw, identifiers, cutoff=day)
+    if not frame.empty:
+        frame = frame.loc[frame.info_date.eq(day)]
+    return normalize_earnings(dataset, frame, batch_id)
+
+
+def normalize_earnings(dataset, frame, batch_id):
     if frame.empty:
         return frame
+    frame = frame.copy()
     created = _shanghai_datetime(frame.rice_create_tm)
     if (frame.rice_create_tm.notna() & created.isna()).any():
         raise ValueError("invalid rice_create_tm")
     frame["rice_create_tm"] = created.dt.floor("ms")
-    for field in fields:
+    for field in EARNINGS_FIELDS[dataset]:
         if field in {"forecast_type", "forecast_description"}:
             if not frame[field].dropna().map(lambda value: isinstance(value, str)).all():
                 raise ValueError(f"invalid {field}")
@@ -78,28 +91,35 @@ def earnings_start(runner, dataset, mode, start, target):
 
 def sync_earnings(runner, dataset, mode, lower, target, daily):
     spec = DATASET_SPECS[dataset]
+    if mode in {"bootstrap", "backfill"}:
+        from ricequant_integration.earnings_history import sync_history
+
+        return sync_history(runner, spec, mode, lower, target)
     day = lower
     while day <= target:
         if daily:
             runner.state.coverage_event(spec, "daily_progress", "checkpoint",
                                         cursor={"active_target": str(target), "next_day": str(day)})
         latest = runner.state.latest(dataset, str(day))
-        if not (mode == "bootstrap" and latest and latest.status == "complete"):
-            _sync_day(runner, spec, day, latest)
+        _sync_day(runner, spec, day, latest)
         day += timedelta(days=1)
     if daily:
         runner.state.coverage_event(spec, "daily_progress", "checkpoint", cursor={"active_target": str(target)})
 
 
-def _sync_day(runner, spec, day, latest):
-    key = str(day)
-    instruments, quota = runner._fetch("instruments", key, lambda: runner.client.earnings_instruments(day))
+def earnings_stocks(instruments, day):
     if not isinstance(instruments, pd.DataFrame) or "order_book_id" not in instruments:
         raise ValueError(f"invalid earnings universe for {day}")
     if "type" in instruments:
         instruments = instruments.loc[instruments.type == "CS"]
-    universe = sorted({code for code in instruments.order_book_id if code.endswith((".XSHG", ".XSHE", ".BJSE"))
-                       and not code.startswith(("200", "900"))})
+    codes = instruments.order_book_id
+    return instruments.loc[codes.str.endswith((".XSHG", ".XSHE", ".BJSE")) & ~codes.str.startswith(("200", "900"))]
+
+
+def _sync_day(runner, spec, day, latest):
+    key = str(day)
+    instruments, quota = runner._fetch("instruments", key, lambda: runner.client.earnings_instruments(day))
+    universe = sorted(set(earnings_stocks(instruments, day).order_book_id))
     markets = {code.rsplit(".", 1)[-1] for code in universe}
     missing = {"XSHG", "XSHE"} - markets
     if missing:
@@ -124,7 +144,7 @@ def _sync_day(runner, spec, day, latest):
 
     record("partial")
     pending = [code for code in universe if code > last_id]
-    for batch in runner._batches(pending, runner.settings.financial_batch_size):
+    for batch in runner._batches(pending, runner.settings.earnings_batch_size):
         try:
             raw, consumed = runner._fetch(spec.name, f"{key}:{batch[0]}-{batch[-1]}",
                                           lambda ids=batch: runner.client.earnings(spec.name, ids, day))

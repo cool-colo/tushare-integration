@@ -68,8 +68,11 @@ class RqDataClient:
             if not enabled:
                 client.reset(enable_bjse=False, flush_cache=True)
 
-    def earnings_instruments(self, day: date):
+    def earnings_instruments(self, day: date | None):
         return self.rq.all_instruments(type="CS", date=day, market="cn")
+
+    def earnings_forecast(self, identifiers: list[str], period: date):
+        return self.rq.performance_forecast(identifiers, end_date=period.strftime("%Y%m%d"), market="cn")
 
     def earnings(self, dataset: str, identifiers: list[str], day: date):
         return getattr(self.rq, dataset.removeprefix("stock_"))(identifiers, info_date=day, market="cn")

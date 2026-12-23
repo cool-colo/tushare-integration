@@ -54,6 +54,7 @@ class RiceQuantSettings:
     stock_capital_flow_minute_batch_size: int = 200
     option_batch_size: int = 500
     financial_batch_size: int = 20
+    earnings_batch_size: int = 1000
     stock_connect_holding_batch_size: int = 500
     fund_holding_batch_size: int = 500
     fund_holding_rescan_days: int = 365
@@ -119,6 +120,7 @@ class RiceQuantSettings:
             "stock_capital_flow_minute_batch_size",
             "option_batch_size",
             "financial_batch_size",
+            "earnings_batch_size",
             "stock_connect_holding_batch_size",
             "fund_holding_batch_size",
             "fund_holding_rescan_days",
@@ -190,6 +192,7 @@ class RiceQuantSettings:
             ),
             option_batch_size=max(1, int(raw.get("option_batch_size", 500))),
             financial_batch_size=max(1, int(raw.get("financial_batch_size", 20))),
+            earnings_batch_size=max(1, int(raw.get("earnings_batch_size", 1000))),
             stock_connect_holding_batch_size=max(
                 1, int(raw.get("stock_connect_holding_batch_size", 500))
             ),

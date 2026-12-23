@@ -337,9 +337,16 @@ Tick 默认开启且可能消耗较多额度，可通过 `RICEQUANT_INCLUDE_TICK
 
 股票日线（`stock_daily`）日常增量保留原 7 个自然日的覆盖检查窗口：跳过已记录为完整发布的交易日，补采缺日或续跑未完成的交易日。已发布日期仍可通过显式指定日期的补采刷新。
 
-**业绩预告与快报**：`stock_performance_forecast`、`stock_current_performance` 分别调用 `performance_forecast` 和 `current_performance`。按自然日查询当日沪深北 A 股池（单独启用北交所，排除 B 股），只保留 `info_date` 等于请求日的记录。接口返回截至查询日的最近报告，不能还原完整修订历史。预告的 `forecast_description` 区分累计收入、利润等口径。源指标保留原单位与 NULL，不与 Tushare 换算或互补。
+**业绩预告与快报**：`stock_performance_forecast`、`stock_current_performance` 分别调用 `performance_forecast` 和 `current_performance`。两者使用 `earnings_batch_size`（默认 1000），不改变财务报表的 `financial_batch_size`。沪深北 A 股排除 B 股，每个目标自然日的股票池都必须有沪、深两市，2021-11-15 起缺北交所只告警；不要求每个市场当天都有公告。预告的 `forecast_description` 区分累计收入、利润等口径。源指标保留原单位与 NULL，不与 Tushare 换算或互补。
 
-首次日常任务只查询目标日，以后回扫最近 7 个自然日并补停跑缺口。全市场按 `financial_batch_size`（默认 20）分批，配额暂停后按当日证券池校验断点。零公告可完成，但不清空已有非空分区。历史下限为 `financial_start_date`（默认 2015-01-01）；`bootstrap` 跳过已完成日，`backfill` 或显式 `--start` 可刷新，不推进日常进度。例：`python -m ricequant_integration --config ricequant.yaml backfill --dataset stock_current_performance --start 2025-02-28 --end 2025-02-28`。
+`incremental` 按自然日查询当天股票池，只保留 `info_date` 等于请求日的记录。首次日常任务只查询目标日，以后回扫最近 7 个自然日并补停跑缺口。显式 `--start` 重放仍逐日查询，不推进日常进度。
+
+`bootstrap` 跳过已完成公告日，`backfill` 强制刷新。历史下限为 `financial_start_date`（默认 2015-01-01）。从全量证券目录按上市日（含）至退市日（不含）筛选，保留区间内退市股票；两种历史模式均不推进日常进度。
+
+- 预告按报告期 `end_date` 查询，每个公告年度覆盖上年末和当年四个季末，相邻年度共享的年末只查询一次。按实际 `info_date` 筛选，保留提前预告和不同公告日的修订。更早报告期的迟报、非季末报告期不在此查询范围内。
+- 快报按股票从最后一个待补日在市日期倒查 `info_date`，相同截止日合批；取得公告后跳到该公告之前的待补日，直到没有记录或到达下界。不能用季度区间代替，按报告期去重会丢失初版。两个接口都不能保证恢复源端已覆盖的同日修订。
+
+历史批次写入独立暂存表，全部完成后校验行数、主键和日期，禁止将已有非空日刷空，再逐公告日替换分区并记录覆盖。空公告日只记录覆盖。配额暂停后用同一模式、固定 `--start`、`--end` 和批量大小重跑；待补日期、在市范围或暂存行数变化则重新采集未完成范围。例：`python -m ricequant_integration --config ricequant.yaml bootstrap --dataset stock_performance_forecast --dataset stock_current_performance --start 2015-01-01 --end 2026-12-22`。
 
 两张同名 `dwd_` 前缀表以 `end_date` 为报告期，按米筐日历取公告日后首个交易日，可早于报告期末。缺下一交易日则可用日为 NULL 并告警。`rice_create_tm` 为米筐创建时间，不是可用时间；`sys_from` 为本地实际观察时间，仅表示当前值。
 
