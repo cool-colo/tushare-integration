@@ -9,6 +9,7 @@ business_key: [ts_code, end_date]
 sync_shard_key: ts_code
 sync_shards: 16
 strict_version_keys: true
+quarantine_same_time_conflicts: true
 instrument_type: stock
 instrument_id_expr: "concat('stock:', src.ts_code)"
 source_code_expr: src.ts_code

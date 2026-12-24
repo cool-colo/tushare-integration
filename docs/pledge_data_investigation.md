@@ -13,6 +13,8 @@
 
 统计键为 `ts_code, end_date`，保留 `pledge_ratio, pledge_count, unrest_pledge, rest_pledge, total_share`。`unrest_pledge + rest_pledge` 是公司存量质押股数（万股），`pledge_count` 是存量笔数。相邻统计期差值是净变化，不是新增或解押量。缺行不代表归零。2026-12-19 批次 1,767,050 行无重复键，按 `(unrest_pledge + rest_pledge) * 100 / total_share` 验算 `pledge_ratio` 的差异均在 0.0051 个百分点以内；这只验证内部一致性。
 
+统计键在同一 `_ingest_time` 有不同记录哈希时，将该键的整个版本链隔离到 `dwd_stock_pledge_stat_quarantine`。隔离表保留源值和血缘，`available_trade_date` 与 `sys_to` 均为 NULL，不参与 PIT 查询。正式表缺少这些股票的对应统计期；重复下载和完整原始记录可在 `pledge_stat_raw` 复查。
+
 明细键为 `ts_code, ann_date, holder_name, pledge_amount, start_date, end_date, is_release, release_date, pledgor`。`pledge_amount` 保留源数值（样本与公告按万股核对），不按出现次数扩量。可选字段区分 NULL、零、空字符串。`holding_amount, pledged_amount, p_total_ratio, h_total_ratio, is_buyback` 不进明细 DWD，不触发业务版本变更。
 
 同股同公告日按 `_ingest_time, _batch_id` 分快照，对去重后的内容集合排序比较。集合变更时关闭整组旧版本、写入新快照；A→B→A 保留三个版本。某批完全缺少该公告组不关闭旧版。组内缺行会影响当次快照，不能解读为解押。同一观察时刻不同快照冲突时拒绝发布。相同内容取最小 `_record_hash` 对应的代表行用于血缘，不表示它更新或更权威。`source_batch_id, source_record_hash` 指向版本首次观察的代表行，查全部变体须用来源批次、采集时间和九字段做 NULL 安全匹配。无有效公告日期的行只留 RAW，质量规则 `pledge_missing_announcement` 统计并告警。
@@ -83,6 +85,8 @@
 python main.py dwd sync dwd_stock_pledge_stat --validation-mode strict
 python main.py dwd sync dwd_stock_pledge_detail --validation-mode strict
 ```
+
+统计表发布后可用 `SELECT uniqExact(tuple(ts_code, end_date)) FROM dwd_stock_pledge_stat_quarantine` 核对受影响的统计键数。
 
 单批次验收（不是全历史版本表总行数）：
 

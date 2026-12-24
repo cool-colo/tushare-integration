@@ -33,14 +33,23 @@ def build(manager, table, rows, sharded=True):
     statements = [calendar_row(18, 1), calendar_row(19, 0), calendar_row(20, 0),
                   calendar_row(21, 1), calendar_row(22, 1), ddl(raw, schema), *rows,
                   ddl(table, manager.build_schema(spec))]
+    quarantine = spec.get('quarantine_same_time_conflicts')
+    quarantine_table = table + '_quarantine'
+    if quarantine:
+        statements.append(ddl(quarantine_table, manager.build_quarantine_schema(spec)))
     if not sharded:
-        return statements + [manager.render_sync_sql(table) + ';']
+        statements.append(manager.render_sync_sql(table) + ';')
+        if quarantine:
+            statements.append(manager.render_quarantine_sql(table) + ';')
+        return statements
     spec['sync_shards'] = 2
     statements.extend([ddl('stage', manager.build_sharded_source_schema(spec)),
                        manager.render_sharded_source_sql(spec, 'stage') + ';'])
     for shard in range(2):
         part = manager.sharded_source_spec(spec, 'stage', shard)
         statements.append(manager._render_generic_sync_sql(part, table) + ';')
+        if quarantine:
+            statements.append(manager._render_generic_sync_sql(part, quarantine_table, quarantine=True) + ';')
     return statements
 
 
@@ -88,6 +97,30 @@ def test_stat_second_open_day_and_version_recovery(manager):
     statements = build(manager, table, rows)
     statements.append(f'SELECT pledge_count, toDayOfMonth(sys_from), available_trade_date FROM {table} ORDER BY sys_from;')
     assert execute(manager, statements) == ['2\t18\t2026-12-22', '3\t20\t2026-12-22', '2\t21\t2026-12-22']
+
+
+@pytest.mark.parametrize('sharded', [False, True])
+def test_stat_quarantines_same_time_conflicts_without_selecting_a_value(manager, sharded):
+    table = 'dwd_stock_pledge_stat'
+    rows = [
+        observation('pledge_stat_raw', day, digest, end_date='2026-12-18', pledge_count=count)
+        for day, digest, count in [(18, 'a', 2), (19, 'b', 3), (19, 'c', 4), (20, 'd', 5)]
+    ]
+    duplicate = observation('pledge_stat_raw', 19, 'clean', end_date='2026-12-19', pledge_count=7)
+    statements = build(manager, table, rows + [duplicate, duplicate], sharded)
+    statements.extend([
+        f"SELECT end_date, pledge_count, sys_to = {FAR_FUTURE_TS_SQL} FROM {table};",
+        f"""SELECT pledge_count, toDayOfMonth(sys_from), source_batch_id, source_record_hash,
+                   source_table, isNull(available_trade_date), isNull(sys_to), quarantine_reason
+            FROM {table}_quarantine ORDER BY pledge_count;""",
+    ])
+    assert execute(manager, statements) == [
+        '2026-12-19\t7\t1',
+        '2\t18\t18\ta\tpledge_stat_raw\t1\t1\tambiguous_same_time_versions',
+        '3\t19\t19\tb\tpledge_stat_raw\t1\t1\tambiguous_same_time_versions',
+        '4\t19\t19\tc\tpledge_stat_raw\t1\t1\tambiguous_same_time_versions',
+        '5\t20\t20\td\tpledge_stat_raw\t1\t1\tambiguous_same_time_versions',
+    ]
 
 
 @pytest.mark.parametrize('sharded', [False, True])
