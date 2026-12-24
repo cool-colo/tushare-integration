@@ -3,7 +3,9 @@ import datetime
 import pandas as pd
 
 from tushare_integration.items import TushareIntegrationItem
-from tushare_integration.spiders.tushare import DailySpider, FinancialReportSpider, TSCodeSpider, TushareSpider
+from tushare_integration.spiders.tushare import (
+    FULL_HISTORY_START, DailySpider, FinancialReportSpider, TSCodeSpider, TushareSpider,
+)
 
 # 这玩意儿后面停用了
 # class MarginTargetSpider(TSCodeSpider):
@@ -51,8 +53,10 @@ class PledgeStatSpider(TSCodeSpider):
 class PledgeDetailSpider(TSCodeSpider):
     name = "stock/market/pledge_detail"
     api_name = "pledge_detail"
-    full_start_date_format = "%Y%m%d"
     custom_settings = {"TABLE_NAME": "pledge_detail", "BASIC_TABLE": "stock_basic"}
+
+    def get_ts_code_params(self, ts_code: str) -> dict[str, str]:
+        return {"ts_code": ts_code, "start_date": FULL_HISTORY_START.strftime("%Y%m%d")}
 
 
 class RepurchaseSpider(TSCodeSpider):

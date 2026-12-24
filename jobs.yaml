@@ -159,9 +159,9 @@ cronjob:
       - name: stock/market/top_list
       - name: stock/market/top_inst
       - name: stock/market/pledge_stat
-        update_type: full
+        update_types: [incremental, full]
       - name: stock/market/pledge_detail
-        update_type: full
+        update_types: [incremental, full]
       - name: stock/market/repurchase
         update_type: full
       - name: stock/market/share_float

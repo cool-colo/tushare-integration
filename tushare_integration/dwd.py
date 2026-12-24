@@ -201,9 +201,9 @@ class DWDManager:
 
     def build_sharded_source_schema(self, spec: dict[str, Any]) -> dict[str, Any]:
         source = self.load_source_schema(spec["source"]["schema_name"])
-        keys = spec.get("business_key") or source["primary_key"]
+        keys = spec.get("snapshot_key") or spec.get("business_key") or source["primary_key"]
         shard_key = spec["sync_shard_key"]
-        if shard_key not in keys or spec.get("nullable_business_key"):
+        if shard_key not in keys or set(keys).intersection(spec.get("nullable_business_key", [])):
             raise ValueError("Sharded DWD staging requires a non-null business-key component")
         schema = build_raw_schema(source)
         schema["columns"] = [c for c in schema["columns"] if c["name"] not in {"_raw_json", "_api_name"}]
@@ -216,9 +216,12 @@ class DWDManager:
 
     def render_sharded_source_sql(self, spec: dict[str, Any], target_table_name: str) -> str:
         source = self.load_source_schema(spec["source"]["schema_name"])
-        keys = spec.get("business_key") or source["primary_key"]
+        keys = spec.get("snapshot_key") or spec.get("business_key") or source["primary_key"]
         columns = self.build_sharded_source_schema(spec)["columns"]
         filters = [f"src.`{key}` IS NOT NULL" for key in keys]
+        if spec.get("strict_version_keys"):
+            valid_key = " AND ".join(filters)
+            filters = [f"throwIf(NOT ({valid_key}), 'Missing business key in raw history') = 0"]
         filters.extend(f"({f})" for f in spec.get("source_filters", []))
         if _schema_has_column(source, "trade_date"):
             filters.append(f"src.trade_date >= {MIN_LAYER_TRADE_DATE_SQL}")
@@ -272,6 +275,44 @@ calendar_map AS (
         ) AS next_trade_date
     FROM ({calendar_source})
 )"""
+
+    def _announcement_versions_sql(self, spec: dict[str, Any], source: str) -> str:
+        keys = spec["snapshot_key"]
+        group = ", ".join(map(_quote_column, keys))
+        fields = [name for name in spec["business_key"] if name not in keys]
+        payload = ", ".join(map(_quote_column, fields))
+        projection = ", ".join(
+            f"detail.1.{index} AS {_quote_column(name)}" for index, name in enumerate(fields, 1)
+        )
+        window = f"""PARTITION BY {group} ORDER BY _ingest_time, _batch_id
+            ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING"""
+        return f"""
+    SELECT {group}, {projection}, _ingest_time, _batch_id, _next_sys_from,
+           detail.2.1 AS _record_hash, detail.2.2 AS _source,
+           ann_date AS _calendar_lookup_date
+    FROM (
+        SELECT *, leadInFrame(_ingest_time, 1, {FAR_FUTURE_TS_SQL}) OVER ({window}) AS _next_sys_from
+        FROM (
+            SELECT *, arrayMap(row -> row.1, details) AS contents,
+                   lagInFrame(contents) OVER ({window}) AS previous_contents,
+                   lagInFrame(_ingest_time) OVER ({window}) AS previous_time
+            FROM (
+                SELECT {group}, _ingest_time, _batch_id,
+                       arraySort(groupArray(tuple(payload, lineage))) AS details
+                FROM (
+                    SELECT {group}, _ingest_time, _batch_id, tuple({payload}) AS payload,
+                           min(tuple(_record_hash, _source)) AS lineage
+                    FROM {source}
+                    GROUP BY {group}, _ingest_time, _batch_id, payload
+                )
+                GROUP BY {group}, _ingest_time, _batch_id
+            )
+        )
+        WHERE contents != previous_contents AND throwIf(
+            previous_time = _ingest_time AND contents != previous_contents,
+            'Conflicting pledge snapshots at same time') = 0
+    )
+    ARRAY JOIN details AS detail"""
 
     def _render_generic_sync_sql(
         self, spec: dict[str, Any], target_table_name: str, *, quarantine: bool = False
@@ -363,6 +404,8 @@ calendar_map AS (
             if spec.get("calendar_date_expr")
             else ""
         )
+        if spec.get("calendar_offset") == 2:
+            calendar_join += "\nLEFT JOIN calendar_map second_day ON second_day.calendar_date = calendar_map.next_trade_date"
         calendar_lookup_select = (
             f",\n        {spec['calendar_date_expr']} AS _calendar_lookup_date" if spec.get("calendar_date_expr") else ""
         )
@@ -390,6 +433,16 @@ FROM (
         previous_time_select = ""
         conflict_filter = ""
         window_source = f"{db_name}.{spec['source']['table_name']} {source_alias} WHERE {source_filter_sql}"
+        if spec.get("builder") == "announcement_snapshot":
+            return f"""
+INSERT INTO {db_name}.{target_table_name}
+{with_clause}
+SELECT
+    {source_column_select},
+    {derived_column_select}
+FROM ({self._announcement_versions_sql(spec, window_source)}) {source_alias}
+{calendar_join}
+"""
         version_value = "_record_hash"
         if spec.get("select_same_time_by_hash"):
             observation = f"PARTITION BY {business_key_partition}, _ingest_time"

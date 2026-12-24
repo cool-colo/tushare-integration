@@ -1,0 +1,27 @@
+id: 2044
+name: dwd_stock_pledge_detail
+comment: 股权质押公告内容快照；相同明细仅一行，非合同笔数，解押状态可能事后修订
+builder: announcement_snapshot
+source:
+  table_name: pledge_detail_raw
+  schema_name: stock/market/pledge_detail
+snapshot_key: [ts_code, ann_date]
+business_key: [ts_code, ann_date, holder_name, pledge_amount, start_date, end_date, is_release, release_date, pledgor]
+nullable_business_key: [holder_name, pledge_amount, start_date, end_date, is_release, release_date, pledgor]
+source_column_excludes: [holding_amount, pledged_amount, p_total_ratio, h_total_ratio, is_buyback]
+source_filters: ["src.ann_date > toDate32('1970-01-01')"]
+sync_shard_key: ts_code
+sync_shards: 8
+instrument_type: stock
+instrument_id_expr: "concat('stock:', src.ts_code)"
+source_code_expr: src.ts_code
+exchange_expr: "arrayElement(splitByChar('.', assumeNotNull(src.ts_code)), 2)"
+event_date_expr: src.ann_date
+calendar_date_expr: src.ann_date
+available_trade_date_expr: >-
+  addDays(assumeNotNull(calendar_map.next_trade_date),
+    throwIf(isNull(calendar_map.next_trade_date), 'Missing SSE trading day for pledge announcement'))
+partition_key: [toYear(event_date)]
+indexes:
+  - name: dwd_stock_pledge_detail_idx
+    columns: [instrument_id, event_date, sys_from]

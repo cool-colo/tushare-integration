@@ -1,0 +1,25 @@
+id: 2043
+name: dwd_stock_pledge_stat
+comment: 公司级质押统计；可用日按截止日后第二个SSE交易日估计，非实际发布日期
+builder: raw_versioned
+source:
+  table_name: pledge_stat_raw
+  schema_name: stock/market/pledge_stat
+business_key: [ts_code, end_date]
+sync_shard_key: ts_code
+sync_shards: 16
+strict_version_keys: true
+instrument_type: stock
+instrument_id_expr: "concat('stock:', src.ts_code)"
+source_code_expr: src.ts_code
+exchange_expr: "arrayElement(splitByChar('.', assumeNotNull(src.ts_code)), 2)"
+event_date_expr: src.end_date
+calendar_date_expr: src.end_date
+calendar_offset: 2
+available_trade_date_expr: >-
+  addDays(assumeNotNull(second_day.next_trade_date),
+    throwIf(isNull(second_day.next_trade_date), 'Missing second SSE trading day for pledge statistics'))
+partition_key: [toYear(event_date)]
+indexes:
+  - name: dwd_stock_pledge_stat_idx
+    columns: [instrument_id, event_date, sys_from]

@@ -111,7 +111,11 @@ tushare:
     - time: "19:05"
       rule: session
       source: "Tushare table supplied by operator; https://tushare.pro/document/2?doc_id=293"
-      tasks: [stock/market/stk_holdertrade, stock/special/cyq_perf]
+      tasks: [stock/market/stk_holdertrade]
+    - time: "19:40"
+      rule: session
+      source: "Tushare table supplied by operator; https://tushare.pro/document/2?doc_id=293"
+      tasks: [stock/special/cyq_perf]
     - time: "20:05"
       rule: session
       source: "Tushare table supplied by operator: 20:00"
@@ -124,6 +128,10 @@ tushare:
       rule: weekday
       source: "operator schedule: earnings disclosures"
       tasks: [stock/financial/forecast, stock/financial/express]
+    - time: "21:00"
+      rule: weekday
+      source: "operator schedule: stock pledges"
+      tasks: [stock/market/pledge_stat, stock/market/pledge_detail]
     - time: "21:05"
       rule: weekday
       source: "Tushare 103: 20:00–21:00"
@@ -140,6 +148,7 @@ tushare:
     dwd_stock_eod_quote_metrics, dwd_stock_limit, dwd_stock_st, dwd_stock_financial_indicator,
     dwd_stock_income, dwd_stock_balance_sheet, dwd_stock_cashflow, dwd_stock_dividend,
     dwd_stock_forecast, dwd_stock_express,
+    dwd_stock_pledge_stat, dwd_stock_pledge_detail,
     dwd_stock_northbound_holding, dwd_stock_margin_trading, dwd_stock_chip_distribution,
     dwd_stock_share_float, dwd_stock_research_report, dwd_stock_holder_number,
     dwd_stock_top_list, dwd_stock_top10_holders, dwd_stock_top10_floatholders,

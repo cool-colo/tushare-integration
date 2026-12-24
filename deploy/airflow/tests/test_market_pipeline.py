@@ -51,6 +51,7 @@ def test_current_job_inventory(monkeypatch):
         }
         airflow_only = {
             "dwd_stock_forecast", "dwd_stock_express",
+            "dwd_stock_pledge_stat", "dwd_stock_pledge_detail",
             "dwd_stock_suspend",
             "dwd_stock_adj_factor__morning", "dwd_stock_margin_trading", "dwd_stock_limit",
             "dwd_stock_st", "dwd_stock_research_report", "dwd_stock_research_report__morning",
@@ -74,6 +75,28 @@ def test_current_job_inventory(monkeypatch):
         for spec in tasks.values()
         for dep in spec.dependencies
     )
+
+
+@pytest.mark.parametrize('schedule', ['schedule.yaml', 'schedule.margin.yaml'])
+def test_pledges_use_weekday_crawls_and_independent_rebuilds(schedule):
+    tasks = build_catalog(schedule_path=DAGS_DIR / 'market_pipeline' / schedule)
+    day = date(2026, 12, 23)
+    for api in ('pledge_stat', 'pledge_detail'):
+        for group in ('tushare', 'tushare_full'):
+            if group == 'tushare_full' and schedule == 'schedule.margin.yaml':
+                assert f'{group}.ods.stock__market__{api}' not in tasks
+                continue
+            crawl = tasks[f'{group}.ods.stock__market__{api}']
+            sync = tasks[f'{group}.dwd.dwd_stock_{api}']
+            assert crawl.dependencies == (f'{group}.ods.stock__basic__stock_basic',)
+            assert set(sync.dependencies) == {crawl.task_id, f'{group}.dwd.dwd_trade_calendar'}
+            assert sync.action == 'dwd' and sync.append_kind == 'rebuild'
+            assert '--require-event-date' not in invocation(sync, day, day).args
+            if group == 'tushare':
+                assert (crawl.time_of_day, crawl.rule, crawl.job_type) == ('21:00', 'weekday', 'incremental')
+                assert not crawl.requires_target_coverage
+            else:
+                assert crawl.job_type == 'full'
 
 
 def test_deployed_daily_inventory_matches_legacy_batches():

@@ -35,6 +35,7 @@ DWD_EVENT_ROW_COUNT = "dwd_event_row_count"
 STRICT_DWD_TABLES = {
     "dwd_stock_margin_trading", "dwd_ricequant_stock_securities_margin",
     "dwd_stock_forecast", "dwd_stock_express",
+    "dwd_stock_pledge_stat", "dwd_stock_pledge_detail",
     "dwd_ricequant_stock_performance_forecast", "dwd_ricequant_stock_current_performance",
 }
 TRADE_VALIDATION_MIN_DATE_SQL = "toDate32('2010-01-01')"
@@ -1434,6 +1435,13 @@ class QualityManager:
         validation_filter: str | None = None,
     ) -> list[ValidationRule]:
         rules: list[ValidationRule] = []
+        if table_name == "dwd_stock_pledge_detail":
+            rules.append(ValidationRule(
+                rule_id="pledge_missing_announcement", severity="WARN",
+                description="Raw pledge rows excluded because announcement date is missing",
+                issue_count_sql=f"SELECT count() AS issue_count FROM {self.settings.database.db_name}.pledge_detail_raw "
+                "WHERE ann_date IS NULL OR ann_date <= toDate32('1970-01-01')",
+            ))
         if table_name in {"dwd_stock_forecast", "dwd_stock_express"}:
             rules.append(ValidationRule(
                 rule_id="earnings_disclosure_identity_and_dates",

@@ -100,9 +100,11 @@ Tushare 早盘的 `hk_hold`、`margin` 和 `margin_detail` 以调度日的上一
 | 17:05 每周最后交易日 | `weekly` | 144：每周最后交易日；108 写周五 15:00–17:00，周五休市时按 144 |
 | 18:05 工作日 | `index_basic` | 94：18:00；指数日线、权重和证券主表等待该节点 |
 | 18:15 / 18:35 | `index_daily` / `sw_daily` | 指数日线沿用原时间；327：申万 18:30 |
-| 19:05 | `stk_holdertrade`、`cyq_perf` | 108、293：19:00、18:00–19:00 |
+| 19:05 | `stk_holdertrade` | 108：19:00 |
+| 19:40 | `cyq_perf` | 293：18:00–19:00，按实际到数情况延后调度 |
 | 20:05 | `top_list`、`top_inst`、`hsgt_top10` | 108、48：20:00、18:00–20:00 |
 | 21:00 工作日 | `forecast_vip`、`express_vip` | 按公告日回扫 15 个自然日，独立于米筐；同刻冲突保留 RAW 并标记 DWD 择一结果 |
+| 21:00 周一至周五 | `pledge_stat`、`pledge_detail` | 逐股拉取历史，分别构建 DWD；[明细去重和可用日口径](../../docs/pledge_data_investigation.md) |
 | 21:05 工作日 | `dividend` | 108 写实时，103 写 20:00–21:00，按后者安排披露增量 |
 | 22:05 | `stk_week_month_adj` | 365：17:00、22:00，只采最后一版 |
 

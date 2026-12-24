@@ -4,6 +4,8 @@ import unittest
 
 import yaml
 
+from deploy.airflow.dags.market_pipeline.catalog import build_catalog
+
 
 class DailyMarketJobsScriptTest(unittest.TestCase):
     def setUp(self):
@@ -26,10 +28,15 @@ class DailyMarketJobsScriptTest(unittest.TestCase):
             )
         }
         scheduled_tables = set(
-            re.findall(r'"tushare-dwd-sync-[^"]+\|\$DWD_SYNC_IMAGE\|([^"]+)"', self.script)
+            re.findall(r'^\s*"tushare-dwd-sync-[^"]+\|\$DWD_SYNC_IMAGE\|([^"]+)"', self.script, re.M)
         )
-
-        self.assertEqual(expected_tables - {"dwd_stock_margin_trading"}, scheduled_tables)
+        schedule = self.root_dir / "deploy/airflow/dags/market_pipeline/schedule.yaml"
+        tasks = build_catalog(project=self.root_dir, schedule_path=schedule)
+        airflow_tables = {
+            task.business_name or task.name.removesuffix("__morning") for task in tasks.values()
+            if task.source == "tushare" and task.stage == "dwd" and not task.full
+        }
+        self.assertEqual(expected_tables, scheduled_tables | airflow_tables)
 
     def test_daily_script_uses_shared_runner(self):
         self.assertIn('source "$SCRIPT_DIR/lib/market_job_runner.sh"', self.script)
